@@ -1,0 +1,23 @@
+/* Aged paper surface shared by the poster, journal, bounties, telegram and dossier */
+.paper {
+    --paper-noise: url('../../assets/img/paper-noise.svg');
+    background-color: var(--parchment);
+    background-image:
+        radial-gradient(ellipse at center, transparent 55%, rgba(107, 68, 35, .35) 100%),
+        var(--paper-noise);
+    color: var(--ink);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 18px 40px -12px rgba(0, 0, 0, .7);
+}
+
+/* Nail or pin holding a sheet to the wall */
+.nail {
+    position: absolute;
+    top: .8rem;
+    left: 50%;
+    width: .75rem;
+    height: .75rem;
+    margin-left: -.375rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #9a8a74, #3b2c1e 70%);
+    box-shadow: 0 2px 2px rgba(0, 0, 0, .5);
+}

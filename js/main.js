@@ -1,0 +1,31 @@
+/* Entry point: wires data and modules to the markup in index.html. */
+import { projects } from './data/projects.js';
+import { satchel } from './data/satchel.js';
+import { dispatches } from './data/dispatches.js';
+import { landmarks } from './data/territory.js';
+import { $ } from './utils/dom.js';
+import { initTimeOfDay } from './modules/time-of-day.js';
+import { initParticles } from './modules/particles.js';
+import { initAmbient } from './modules/ambient.js';
+import { initNav } from './modules/nav.js';
+import { renderBounties } from './modules/bounties.js';
+import { initDossier } from './modules/dossier.js';
+import { renderTerritory } from './modules/territory.js';
+import { renderGazette } from './modules/gazette.js';
+import { renderSatchel } from './modules/satchel.js';
+import { createBanner } from './modules/banner.js';
+import { initTelegraph } from './modules/telegraph.js';
+
+initTimeOfDay($('#time-toggle'));
+initAmbient($('#sound-toggle'));
+initParticles($('#hero-particles'));
+initNav($('#menu-btn'), $('#nav-links'));
+
+const openDossier = initDossier($('#dossier'), projects);
+renderBounties($('#bounty-list'), projects, openDossier);
+renderTerritory($('#territory-map'), $('#territory-caption'), landmarks, openDossier);
+renderGazette($('#gazette-stories'), dispatches);
+renderSatchel($('#satchel-grid'), $('#satchel-detail'), satchel);
+initTelegraph($('#telegram-form'), createBanner($('#banner')));
+
+$('#year').textContent = String(new Date().getFullYear());

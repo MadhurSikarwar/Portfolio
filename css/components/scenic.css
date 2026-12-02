@@ -1,0 +1,51 @@
+/*
+ * Full-width band with an RDR2 scenery photo behind a section.
+ * The photo is darkened and fades into the page colour at top and bottom.
+ * Add a modifier (e.g. .scenic--mountains) to pick the image.
+ */
+.scenic {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--night);
+}
+
+.scenic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--scenic-image);
+    background-size: cover;
+    background-position: var(--scenic-position, center);
+}
+
+.scenic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Built from --night so it follows the day/night colour change */
+    background: linear-gradient(to bottom,
+            var(--night) 0%,
+            color-mix(in srgb, var(--night) 55%, transparent) 14%,
+            color-mix(in srgb, var(--night) 35%, transparent) 50%,
+            color-mix(in srgb, var(--night) 55%, transparent) 86%,
+            var(--night) 100%);
+}
+
+/* Snowy pass: a tall crop (700x1080) of the left edge of the shot, landscape only */
+.scenic--mountains {
+    --scenic-image: image-set(url('../../assets/img/scenery/mountain-pass.webp') type('image/webp'),
+            url('../../assets/img/scenery/mountain-pass.jpg') type('image/jpeg'));
+    --scenic-position: center 30%;
+}
+
+/* Headings over a photo need a little lift */
+.scenic .section__title,
+.scenic .section__lede {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
+}
+
+.scenic .section__lede {
+    color: var(--text-on-night);
+}

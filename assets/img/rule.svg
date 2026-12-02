@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="14">
+  <path d="M0 7h86M114 7h86" stroke="#b8893f" stroke-opacity=".5" />
+  <path d="M100 1l6 6-6 6-6-6z" fill="none" stroke="#b8893f" stroke-opacity=".7" />
+</svg>

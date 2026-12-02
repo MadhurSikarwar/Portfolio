@@ -1,0 +1,31 @@
+/*
+ * Fonts
+ *
+ * The whole site uses one typeface, set in tokens.css as --font.
+ *
+ * Oswald (SIL Open Font License, see assets/fonts/OFL.txt) is a free,
+ * self-hosted stand-in for Chinese Rocks, the face behind the RDR2 lettering.
+ *
+ * To switch to Chinese Rocks after buying its webfont license:
+ *   1. Put the file at assets/fonts/chinese-rocks.woff2
+ *   2. Uncomment the @font-face block below.
+ * tokens.css already lists 'Chinese Rocks' first, so nothing else changes.
+ */
+
+@font-face {
+    font-family: 'Oswald';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('../../assets/fonts/oswald-latin-variable.woff2') format('woff2');
+}
+
+/*
+@font-face {
+    font-family: 'Chinese Rocks';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../../assets/fonts/chinese-rocks.woff2') format('woff2');
+}
+*/

@@ -1,0 +1,115 @@
+/* Hackathons as a frontier newspaper front page */
+.gazette {
+    max-width: 60rem;
+    padding: 2rem 2.2rem 2.2rem;
+    transform: rotate(-.3deg);
+}
+
+.gazette__masthead {
+    text-align: center;
+    border-bottom: 4px double var(--ink);
+    padding-bottom: .6rem;
+    margin-bottom: .4rem;
+}
+
+.gazette__name {
+    margin: 0;
+    font-size: clamp(2.2rem, 7vw, 4rem);
+    letter-spacing: .08em;
+    color: var(--ink);
+}
+
+.gazette__strap {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 1.4rem;
+    padding: .2rem 0;
+    border-bottom: 1px solid var(--ink);
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--ink-soft);
+}
+
+.gazette__dateline {
+    margin: 0 0 .3rem;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--red);
+}
+
+.gazette__headline {
+    margin: 0 0 .5rem;
+    color: var(--ink);
+    line-height: 1.05;
+}
+
+.gazette__body {
+    margin: 0 0 .6rem;
+    line-height: 1.6;
+}
+
+.gazette__link {
+    font-size: .95rem;
+    color: var(--ink-soft);
+    text-underline-offset: 3px;
+}
+
+.gazette__link:hover {
+    color: var(--red);
+}
+
+.gazette__lead {
+    padding-bottom: 1.4rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 2px solid var(--ink);
+}
+
+.gazette__lead .gazette__headline {
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.gazette__lead .gazette__body {
+    font-size: 1.2rem;
+    max-width: 42rem;
+}
+
+.gazette__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.gazette__story {
+    padding: 0 1.2rem;
+    border-left: 1px solid rgba(43, 29, 18, .45);
+}
+
+.gazette__story:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.gazette__story .gazette__headline {
+    font-size: 1.5rem;
+}
+
+@media (max-width: 760px) {
+    .gazette {
+        padding: 1.5rem 1.3rem;
+    }
+
+    .gazette__story {
+        padding: 1rem 0 0;
+        margin-top: 1rem;
+        border-left: 0;
+        border-top: 1px solid rgba(43, 29, 18, .45);
+    }
+
+    .gazette__story:first-child {
+        margin-top: 0;
+        border-top: 0;
+        padding-top: 0;
+    }
+}

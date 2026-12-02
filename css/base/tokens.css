@@ -1,0 +1,51 @@
+/* Design tokens: colour, type and motion. Night is the default; html.day overrides. */
+
+/*
+ * Registering --night as a real colour lets it animate. Without this, every
+ * surface using it would snap to the new colour while the photos fade.
+ */
+@property --night {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #1b130d;
+}
+
+:root {
+    /* Day/night change */
+    --time-shift: 1.6s;
+    --ease-dawn: cubic-bezier(.45, 0, .2, 1);
+    transition: --night var(--time-shift) var(--ease-dawn);
+
+    /* Surfaces */
+    --night: #1b130d;
+    --parchment: #e8d9b8;
+    --wood: #3a2616;
+    --wood-dark: #2a1b10;
+
+    /* Ink */
+    --ink: #2b1d12;
+    --ink-soft: #4a3522;
+    --red: #8f1d14;
+    --brass: #b8893f;
+    --brass-line: rgba(184, 137, 63, .3);
+    --text-on-night: #e9dcc2;
+    --muted-on-night: #b5a283;
+
+    /* Type: one family for everything */
+    --font: 'Chinese Rocks', 'Oswald', 'Arial Narrow', sans-serif;
+
+    --step--1: 0.95rem;
+    --step-0: 1.12rem;
+    --step-1: 1.4rem;
+    --step-2: 2rem;
+    --step-3: clamp(2.4rem, 5vw, 3.2rem);
+    --step-4: clamp(3.4rem, 9vw, 5.2rem);
+
+    --tracking-display: .06em;
+    --content-width: 72rem;
+    --header-height: 58px;
+}
+
+html.day {
+    --night: #3a2716;
+}

@@ -1,44 +1,107 @@
-Madhur Sikarwar - Personal Portfolio
-A dynamic and fully responsive personal portfolio website designed to showcase my skills, projects, and journey as a software developer.
+# Madhur Rishi Sikarwar · Portfolio
 
-✨ About This Project
-This project is a single-page portfolio built from the ground up to create a memorable and engaging user experience. It features a futuristic "aurora glow" theme, smooth animations, and a dual light/dark mode, all while maintaining a clean and professional layout to effectively present my work and capabilities.
+A single-page portfolio with an old-west frontier theme inspired by Red Dead Redemption 2: aged paper,
+condensed wood-type lettering, and real scenery from the game.
 
-🚀 Key Features
-🎨 Dual-Theme: A sleek theme switcher allows users to toggle between a futuristic dark mode and a clean light mode, with their preference saved for future visits.
+## Features
 
-🌌 Dynamic Aurora Background: An interactive background effect in dark mode that subtly reacts to the user's mouse movements.
+- **Wanted poster hero** over real RDR2 scenery, with campfire embers rising at night and dust drifting by day.
+- **Day and night**: follows the visitor's clock on the first visit (day 06:00 to 17:59), then the button.
+  Switching crossfades the scenery, particles, page colour and sound together.
+- **Ambient sound**, off by default: crickets and a campfire at night, wind and birdsong by day. It is
+  synthesised live with the Web Audio API, so there are no audio files.
+- **Sections**: a journal (about), a bounty board (projects), a hand-drawn map of the territory, the Frontier
+  Gazette (hackathons), a satchel inventory (skills) and a telegraph office (contact).
+- **Cutscene project view**: letterbox bars slide in when a bounty or map pin is opened.
+- **RDR2-style selection**: a red brush stroke marks the current section in the menu and the main buttons.
+- **Telegram stamp**: sending the form stamps it "Wired", shows a mission-style banner, then opens the
+  visitor's mail app with the message filled in.
+- **Responsive and accessible**: phones to wide screens, keyboard support (arrow keys in the satchel),
+  skip link, screen-reader announcements, and all motion and particles off for reduced-motion users.
+- Plain HTML, CSS and JavaScript modules. No framework and no build step.
 
-📱 Fully Responsive: The layout is mobile-first and adapts seamlessly to all screen sizes, from small phones to large desktop monitors.
+## Project structure
 
-🎬 Smooth Scroll Animations: Sections and elements gracefully fade in as the user scrolls down the page.
+```text
+index.html                 Markup only; links every stylesheet in cascade order
+css/
+  base/                    fonts, design tokens, reset, typography
+  components/              reusable pieces: paper, buttons, scenic photo bands, banner
+  layout/                  header, sections, footer
+  sections/                one file per page section (hero, bounties, territory, gazette, satchel, ...)
+js/
+  boot.js                  Tiny blocking script: sets day or night before first paint
+  main.js                  Entry point; wires data and modules to the page
+  config.js                Contact email and storage keys
+  data/                    All page content: projects, satchel, dispatches, territory
+  modules/                 one behaviour per file (particles, ambient sound, dossier, satchel, ...)
+  utils/dom.js             Small DOM helpers (builds elements without innerHTML)
+assets/
+  fonts/                   Self-hosted webfont and its license
+  img/                     Portrait, map, brush stroke, paper texture, divider
+  img/scenery/             RDR2 screenshots (WebP + JPEG fallback, 1920 and 960 wide)
+  icons/                   Favicon
+```
 
-📂 Interactive Project Display: Clicking on a project opens a detailed view with more information, all without leaving the page.
+## Editing content
 
-🛠️ Built with Modern Tools: Crafted with clean HTML5, styled with the powerful Tailwind CSS utility-first framework, and brought to life with vanilla JavaScript.
+Everything on the page comes from the files in `js/data/`:
 
-🛠️ Tech Stack
-This portfolio was built using the following technologies:
+| File | Controls |
+| --- | --- |
+| `projects.js` | Bounty posters and their detail views |
+| `territory.js` | Map pins (coordinates match `assets/img/territory-map.svg`, 1000 x 625) |
+| `dispatches.js` | Gazette stories. The first is the lead. Add `result` and `date` to print them |
+| `satchel.js` | Skills: the mark in each slot, name, category and note |
 
-🔧 Getting Started
-To run this project locally, follow these simple steps:
+**Your photo**: save it as `assets/img/portrait.jpg` and change the poster's `<img src>` in `index.html`.
+Any photo (not the SVG sketch) is automatically printed in sepia, like an old wanted poster.
 
-Clone the repository:
+## Scenery and credits
 
-git clone [https://github.com/MadhurSikarwar/Portfolio.git](https://github.com/MadhurSikarwar/Portfolio.git)
+The background photos are official Red Dead Redemption 2 screenshots, published by Rockstar Games on the
+game's Steam store page. They are © Rockstar Games. Rockstar's
+[policy on copyrighted material](https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material)
+allows non-commercial fan use, and says they can ask for removal at any time. The footer credits them and
+states the site isn't affiliated with Rockstar.
 
-Navigate to the project directory:
+| File | Used for |
+| --- | --- |
+| `camp-night-*` | Hero, night |
+| `fields-day-*` | Hero, day |
+| `mountain-pass.*` | Behind the bounty board (cropped to the landscape, no characters) |
 
-cd Portfolio
+To use your own Photo Mode shots instead, export them at 1920 wide, save them with the same names, and
+add WebP and JPEG versions.
 
-Open the index.html file in your browser.
-No complex setup or dependencies are required!
+## Font
 
-📬 Let's Connect!
-I'm always open to connecting with fellow developers, students, and potential collaborators. Feel free to reach out!
+The whole site uses one typeface, set as `--font` in `css/base/tokens.css`.
 
-LinkedIn: @madhur-sikarwar
+RDR2's lettering is based on **Chinese Rocks** (Typodermic). Its free download covers desktop use only.
+Putting it on a website needs a paid webfont license from MyFonts. Until then, the site uses
+**Oswald**, a free condensed face with a similar shape (SIL Open Font License, `assets/fonts/OFL.txt`).
+A slight SVG roughness filter gives the headings worn edges.
 
-GitHub: @MadhurSikarwar
+To switch to Chinese Rocks after buying the webfont license:
 
-Email: madhursikarwar1234@gmail.com
+1. Save the file as `assets/fonts/chinese-rocks.woff2`.
+2. Uncomment the `@font-face` block in `css/base/fonts.css`.
+
+## Running locally
+
+The scripts are ES modules, so browsers won't run them from a `file://` path. Serve the folder instead:
+
+```bash
+python -m http.server 8000
+# or
+npx serve .
+```
+
+Then open http://localhost:8000.
+
+## Contact
+
+- LinkedIn: [madhur-sikarwar](https://www.linkedin.com/in/madhur-sikarwar-025b87342/)
+- GitHub: [@MadhurSikarwar](https://github.com/MadhurSikarwar)
+- Email: madhur.sikarwar3095@gmail.com

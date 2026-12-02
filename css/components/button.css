@@ -1,0 +1,55 @@
+.btn {
+    display: inline-block;
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    text-decoration: none;
+    padding: .5rem 1.3rem;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.btn:hover {
+    background: var(--ink);
+    color: var(--parchment);
+}
+
+/* Primary action: painted on with the same red brush stroke as the menu */
+.btn--red {
+    border-color: transparent;
+    padding-inline: 1.6rem;
+    background: url('../../assets/img/brush-stroke.svg') center / 100% 100% no-repeat;
+    color: #f6e9cf;
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.btn--red:hover {
+    background: url('../../assets/img/brush-stroke.svg') center / 100% 100% no-repeat;
+    color: #fff3dc;
+    filter: brightness(1.15);
+    transform: scale(1.04) rotate(-.6deg);
+}
+
+.btn--ghost {
+    border: 1px solid rgba(184, 137, 63, .45);
+    color: var(--parchment);
+    font-size: .95rem;
+    padding: .3rem .8rem;
+}
+
+.btn--ghost:hover {
+    background: rgba(184, 137, 63, .15);
+    color: var(--parchment);
+}
+
+.btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: center;
+}

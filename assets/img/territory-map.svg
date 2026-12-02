@@ -1,0 +1,129 @@
+<!-- Hand-drawn style territory map, 1000 x 625. Landmark pins and trails are
+     added on top by js/modules/territory.js using the same coordinates
+     (js/data/territory.js), so terrain is placed around those points:
+     mountains top-left (ResQMesh Pass) and top-right (Fort LatticeLock),
+     forest left (Swaralaya Springs), town right (fIndia Exchange),
+     coast and sea along the bottom (Kraken Bay), home camp in the middle. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 625">
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="2" />
+      <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .18 0" />
+    </filter>
+    <filter id="wobble">
+      <feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="5" />
+      <feDisplacementMap in="SourceGraphic" scale="6" />
+    </filter>
+    <radialGradient id="burn" cx="50%" cy="50%" r="70%">
+      <stop offset="60%" stop-color="#6b4423" stop-opacity="0" />
+      <stop offset="100%" stop-color="#6b4423" stop-opacity=".55" />
+    </radialGradient>
+    <pattern id="sea" width="26" height="14" patternUnits="userSpaceOnUse">
+      <path d="M2 9 q5 -5 10 0 t10 0" fill="none" stroke="#4a3522" stroke-width="1.1" stroke-opacity=".55" />
+    </pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#2b1d12" stroke-width="1" stroke-opacity=".55" />
+    </pattern>
+    <symbol id="peak" viewBox="0 0 60 44">
+      <path d="M2 42 L28 4 L58 42" fill="#e3d2ab" stroke="#2b1d12" stroke-width="2.2" stroke-linejoin="round" />
+      <path d="M28 4 L40 42 L58 42 Z" fill="url(#hatch)" />
+      <path d="M20 16 L28 4 L36 15 L31 13 L28 17 L24 13 Z" fill="#f4ead2" stroke="#2b1d12" stroke-width="1.2" />
+    </symbol>
+    <symbol id="tree" viewBox="0 0 20 30">
+      <path d="M10 2 L18 20 L2 20 Z" fill="#cdb98c" stroke="#2b1d12" stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M10 20 V28" stroke="#2b1d12" stroke-width="1.6" />
+    </symbol>
+    <symbol id="house" viewBox="0 0 24 22">
+      <path d="M2 10 L12 2 L22 10 V20 H2 Z" fill="#e3d2ab" stroke="#2b1d12" stroke-width="1.6" stroke-linejoin="round" />
+      <rect x="9" y="13" width="6" height="7" fill="#2b1d12" />
+    </symbol>
+  </defs>
+
+  <!-- Paper -->
+  <rect width="1000" height="625" fill="#e8d9b8" />
+  <rect width="1000" height="625" filter="url(#paper)" />
+
+  <g filter="url(#wobble)">
+    <!-- Sea and coastline along the bottom -->
+    <path d="M0 520 C 90 500, 170 540, 260 528 S 420 490, 500 512 S 640 560, 720 532 S 880 496, 1000 515 V625 H0 Z" fill="#d6c095" />
+    <path d="M0 520 C 90 500, 170 540, 260 528 S 420 490, 500 512 S 640 560, 720 532 S 880 496, 1000 515 V625 H0 Z" fill="url(#sea)" />
+    <path d="M0 520 C 90 500, 170 540, 260 528 S 420 490, 500 512 S 640 560, 720 532 S 880 496, 1000 515" fill="none" stroke="#2b1d12" stroke-width="2.4" />
+    <path d="M0 532 C 90 512, 170 552, 260 540 S 420 502, 500 524 S 640 572, 720 544 S 880 508, 1000 527" fill="none" stroke="#2b1d12" stroke-width="1" stroke-opacity=".4" />
+
+    <!-- River from the northern hills down to the bay -->
+    <path d="M520 0 C 500 70, 560 110, 540 170 S 450 250, 470 300 S 580 380, 545 440 S 560 500, 575 520" fill="none" stroke="#4a3522" stroke-width="5" stroke-opacity=".75" stroke-linecap="round" />
+    <path d="M520 0 C 500 70, 560 110, 540 170 S 450 250, 470 300 S 580 380, 545 440 S 560 500, 575 520" fill="none" stroke="#e8d9b8" stroke-width="1.6" stroke-linecap="round" />
+
+    <!-- A lake near the springs -->
+    <path d="M150 470 C 150 448, 196 440, 222 452 S 262 486, 232 498 S 150 494, 150 470 Z" fill="#d6c095" stroke="#2b1d12" stroke-width="1.8" />
+    <path d="M150 470 C 150 448, 196 440, 222 452 S 262 486, 232 498 S 150 494, 150 470 Z" fill="url(#sea)" />
+  </g>
+
+  <!-- Mountains: north-west range (ResQMesh Pass) -->
+  <use href="#peak" x="110" y="80" width="80" height="60" />
+  <use href="#peak" x="160" y="58" width="96" height="72" />
+  <use href="#peak" x="250" y="88" width="70" height="52" />
+  <use href="#peak" x="300" y="110" width="58" height="44" />
+  <use href="#peak" x="70" y="140" width="64" height="48" />
+  <use href="#peak" x="280" y="200" width="60" height="44" />
+
+  <!-- Mountains: north-east range (Fort LatticeLock) -->
+  <use href="#peak" x="640" y="70" width="70" height="52" />
+  <use href="#peak" x="820" y="50" width="96" height="72" />
+  <use href="#peak" x="880" y="110" width="70" height="52" />
+  <use href="#peak" x="690" y="190" width="56" height="42" />
+  <use href="#peak" x="860" y="190" width="60" height="44" />
+
+  <!-- Fort walls -->
+  <g stroke="#2b1d12" stroke-width="2" fill="#e3d2ab">
+    <rect x="742" y="112" width="56" height="34" />
+    <path d="M742 112 v-8 h8 v8 m8 0 v-8 h8 v8 m8 0 v-8 h8 v8 m8 0 v-8 h8 v8" fill="none" />
+  </g>
+
+  <!-- Forest around the springs -->
+  <g>
+    <use href="#tree" x="80" y="330" width="18" height="27" />
+    <use href="#tree" x="104" y="348" width="20" height="30" />
+    <use href="#tree" x="130" y="326" width="18" height="27" />
+    <use href="#tree" x="150" y="356" width="20" height="30" />
+    <use href="#tree" x="176" y="334" width="18" height="27" />
+    <use href="#tree" x="96" y="388" width="18" height="27" />
+    <use href="#tree" x="268" y="372" width="20" height="30" />
+    <use href="#tree" x="292" y="400" width="18" height="27" />
+    <use href="#tree" x="254" y="414" width="18" height="27" />
+    <use href="#tree" x="60" y="420" width="20" height="30" />
+    <use href="#tree" x="380" y="250" width="18" height="27" />
+    <use href="#tree" x="402" y="268" width="18" height="27" />
+    <use href="#tree" x="620" y="300" width="18" height="27" />
+    <use href="#tree" x="640" y="282" width="20" height="30" />
+  </g>
+
+  <!-- Town on the eastern plain (fIndia Exchange) -->
+  <use href="#house" x="770" y="350" width="26" height="24" />
+  <use href="#house" x="800" y="342" width="30" height="28" />
+  <use href="#house" x="836" y="356" width="26" height="24" />
+  <use href="#house" x="790" y="414" width="26" height="24" />
+  <use href="#house" x="852" y="410" width="22" height="20" />
+
+  <!-- Home camp: tents -->
+  <g stroke="#2b1d12" stroke-width="2" stroke-linejoin="round">
+    <path d="M462 318 L478 292 L494 318 Z" fill="#e3d2ab" />
+    <path d="M506 316 L524 286 L542 316 Z" fill="#e3d2ab" />
+    <path d="M478 292 L478 318 M524 286 L524 316" />
+  </g>
+
+  <!-- Compass rose -->
+  <g transform="translate(920 300)" stroke="#2b1d12" stroke-width="1.6">
+    <circle r="34" fill="none" stroke-opacity=".6" />
+    <circle r="27" fill="none" stroke-dasharray="2 4" stroke-opacity=".6" />
+    <path d="M0 -44 L8 0 L0 44 L-8 0 Z" fill="#e3d2ab" />
+    <path d="M0 -44 L8 0 L-8 0 Z" fill="#8f1d14" />
+    <path d="M-44 0 L0 -6 L44 0 L0 6 Z" fill="#e3d2ab" />
+    <text y="-50" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#2b1d12" stroke="none">N</text>
+  </g>
+
+  <!-- Burnt edges and border -->
+  <rect width="1000" height="625" fill="url(#burn)" />
+  <rect x="14" y="14" width="972" height="597" fill="none" stroke="#2b1d12" stroke-width="2" stroke-opacity=".7" />
+  <rect x="22" y="22" width="956" height="581" fill="none" stroke="#2b1d12" stroke-width="1" stroke-opacity=".5" />
+</svg>

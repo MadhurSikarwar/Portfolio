@@ -1,0 +1,201 @@
+/* Hero: a wanted poster nailed up over real RDR2 scenery */
+.hero {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - var(--header-height));
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.25rem 5rem;
+    overflow: hidden;
+    background: var(--night);
+}
+
+/*
+ * Two stacked photos crossfade when html.day toggles. The incoming scene also
+ * brightens and settles from a slight zoom, like light coming up over the hills.
+ */
+.hero__scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    transition:
+        opacity var(--time-shift) var(--ease-dawn),
+        filter var(--time-shift) var(--ease-dawn),
+        transform calc(var(--time-shift) * 1.4) var(--ease-dawn);
+}
+
+/* Darken the edges so the poster reads, and fade into the page at the bottom */
+.hero__scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 70% at 50% 45%, transparent 0%, rgba(15, 10, 6, .55) 100%),
+        linear-gradient(to bottom, transparent 60%, var(--night) 100%);
+}
+
+.hero__scene--night {
+    background-image: image-set(url('../../assets/img/scenery/camp-night-1920.webp') type('image/webp'),
+            url('../../assets/img/scenery/camp-night-1920.jpg') type('image/jpeg'));
+    background-position: 60% center;
+}
+
+/*
+ * The day image is always set (so it is downloaded and ready before the first
+ * toggle, otherwise the fade starts before the picture arrives) but hidden.
+ */
+.hero__scene--day {
+    opacity: 0;
+    filter: brightness(.55) saturate(.7);
+    transform: scale(1.06);
+    background-image: image-set(url('../../assets/img/scenery/fields-day-1920.webp') type('image/webp'),
+            url('../../assets/img/scenery/fields-day-1920.jpg') type('image/jpeg'));
+}
+
+html.day .hero__scene--day {
+    opacity: 1;
+    filter: none;
+    transform: none;
+}
+
+html.day .hero__scene--night {
+    filter: brightness(1.4) saturate(.6);
+    transform: scale(1.04);
+}
+
+@media (max-width: 760px) {
+    .hero__scene--night {
+        background-image: image-set(url('../../assets/img/scenery/camp-night-960.webp') type('image/webp'),
+                url('../../assets/img/scenery/camp-night-960.jpg') type('image/jpeg'));
+    }
+
+    .hero__scene--day {
+        background-image: image-set(url('../../assets/img/scenery/fields-day-960.webp') type('image/webp'),
+                url('../../assets/img/scenery/fields-day-960.jpg') type('image/jpeg'));
+    }
+}
+
+/* Embers by night, dust by day (js/modules/particles.js); sits between photo and poster */
+.hero__particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.poster {
+    position: relative;
+    z-index: 2;
+    width: min(30rem, 100%);
+    padding: 2.2rem 2.2rem 2rem;
+    text-align: center;
+    transform: rotate(-1.6deg);
+    transform-origin: 50% 0;
+    clip-path: polygon(0 1%, 4% 0, 30% 1.2%, 55% 0, 80% .8%, 100% 0, 99.3% 30%, 100% 62%, 99% 100%, 70% 99%, 42% 100%, 14% 98.8%, 0 100%, .8% 60%);
+}
+
+.poster__title {
+    margin: .7rem 0 0;
+    font-size: var(--step-4);
+    color: var(--ink);
+    letter-spacing: .12em;
+}
+
+.poster__charge {
+    font-size: var(--step-0);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    line-height: 1.3;
+    margin: .5rem 0 1.1rem;
+    padding: .3rem 0;
+    color: var(--ink-soft);
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+}
+
+.poster__portrait {
+    width: min(52%, 30vh);
+    margin: 0 auto .9rem;
+    border: 3px solid var(--ink);
+    background: #d9c69d;
+    aspect-ratio: 4 / 4.4;
+    overflow: hidden;
+}
+
+.poster__portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* A real photo gets printed like an old wanted poster; the SVG sketch is left alone */
+.poster__portrait img:not([src$='.svg']) {
+    filter: sepia(.85) contrast(1.15) brightness(.92) grayscale(.15);
+    mix-blend-mode: multiply;
+}
+
+.poster__name {
+    font-size: var(--step-2);
+    margin: 0;
+    color: var(--ink);
+}
+
+.poster__alias {
+    margin: .4rem 0 1rem;
+    font-weight: 300;
+    color: var(--ink-soft);
+}
+
+.poster__reward {
+    font-size: var(--step-2);
+    color: var(--red);
+    margin: 0;
+}
+
+.poster__terms {
+    margin: .4rem 0 1.3rem;
+    font-size: var(--step--1);
+    font-weight: 300;
+    color: var(--ink-soft);
+}
+
+/* The one orchestrated motion: the poster swings in and settles on its nail */
+@media (prefers-reduced-motion: no-preference) {
+    .poster {
+        animation: poster-hang 1.6s cubic-bezier(.2, .9, .25, 1) .25s both;
+    }
+}
+
+@keyframes poster-hang {
+    0% {
+        opacity: 0;
+        transform: translateY(-40px) rotate(-9deg);
+    }
+
+    45% {
+        opacity: 1;
+        transform: translateY(0) rotate(3deg);
+    }
+
+    70% {
+        transform: rotate(-3deg);
+    }
+
+    85% {
+        transform: rotate(-.6deg);
+    }
+
+    100% {
+        transform: rotate(-1.6deg);
+    }
+}
+
+@media (max-width: 520px) {
+    .poster {
+        padding: 2rem 1.3rem 1.6rem;
+    }
+}

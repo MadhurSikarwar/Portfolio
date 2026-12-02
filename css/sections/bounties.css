@@ -1,0 +1,92 @@
+/* Projects: wanted posters pinned to a plank board */
+.board {
+    padding: 2.5rem 1.5rem;
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 160px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 7px),
+        linear-gradient(#4a311d, var(--wood));
+    border: 10px solid var(--wood-dark);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, .6);
+}
+
+.bounties {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    /* Flex rather than grid so an incomplete last row sits centred on the board */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.5rem 2rem;
+}
+
+.bounty {
+    --tilt: 0deg;
+    flex: 0 1 20rem;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.9rem 1.4rem 1.4rem;
+    text-align: center;
+    transform: rotate(var(--tilt));
+    transition: transform .25s ease;
+}
+
+.bounty:nth-child(3n + 1) {
+    --tilt: -1.4deg;
+}
+
+.bounty:nth-child(3n + 2) {
+    --tilt: 1deg;
+}
+
+.bounty:nth-child(3n) {
+    --tilt: -.5deg;
+}
+
+.bounty:hover,
+.bounty:focus-within {
+    transform: rotate(0deg) translateY(-4px);
+}
+
+.bounty__title {
+    font-size: 1.7rem;
+    margin: .4rem 0 .5rem;
+}
+
+.bounty__for {
+    margin: 0 0 .8rem;
+    padding-bottom: .5rem;
+    font-size: .95rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink-soft);
+    border-bottom: 1px solid rgba(43, 29, 18, .4);
+}
+
+.bounty__summary {
+    flex-grow: 1;
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+.bounty__tools {
+    margin: 0 0 1rem;
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--red);
+}
+
+.bounty .btn {
+    align-self: center;
+    font-size: .95rem;
+}
+
+@media (max-width: 520px) {
+    .board {
+        padding: 2rem 1rem;
+        border-width: 6px;
+    }
+}

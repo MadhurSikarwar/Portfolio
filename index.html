@@ -1,399 +1,305 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Madhur Sikarwar - Portfolio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <title>Madhur Rishi Sikarwar · Portfolio</title>
+    <meta name="description"
+        content="Portfolio of Madhur Rishi Sikarwar, Information Science student at RVCE and software developer.">
+    <meta name="theme-color" content="#1b130d">
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
 
-    <style>
-        :root {
-            /* Shared Colors */
-            --primary-cyan: #00FFFF;
-            --primary-magenta: #FF00FF;
-            --primary-purple: #9B59B6;
+    <!-- Link previews (LinkedIn, WhatsApp, X, Discord) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Madhur Rishi Sikarwar · Wanted for building software">
+    <meta property="og:description"
+        content="Information Science student at RVCE. Mesh networks, post-quantum security, FinBERT and more.">
+    <meta property="og:url" content="https://portfolio-three-flame-55.vercel.app/">
+    <meta property="og:image" content="https://portfolio-three-flame-55.vercel.app/assets/img/og-preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A wanted poster for Madhur Rishi Sikarwar over a misty campsite at night">
+    <meta name="twitter:card" content="summary_large_image">
 
-            /* Dark Theme (Default) */
-            --bg: #0D0D1A;
-            --surface: #121223;
-            --text-primary: #EAEAEA;
-            --text-secondary: #A0A0B4;
-            --border-color: rgba(255, 255, 255, 0.1);
-            --glow-shadow: 0 0 15px rgba(0, 255, 255, 0.2), 0 0 30px rgba(255, 0, 255, 0.2);
-            --grid-dot-color: rgba(255, 255, 255, 0.05);
-            --header-bg: rgba(13, 13, 26, 0.7);
-        }
+    <!-- Fetch what the first screen needs early, in parallel -->
+    <link rel="preload" href="assets/fonts/oswald-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/img/scenery/camp-night-1920.webp" as="image" type="image/webp"
+        media="(min-width: 761px)">
+    <link rel="preload" href="assets/img/scenery/camp-night-960.webp" as="image" type="image/webp"
+        media="(max-width: 760px)">
 
-        html.light {
-            /* Light Theme */
-            --bg: #F7F7FC;
-            --surface: #FFFFFF;
-            --text-primary: #121223;
-            --text-secondary: #5A5A72;
-            --border-color: rgba(0, 0, 0, 0.1);
-            --glow-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-            --grid-dot-color: rgba(0, 0, 0, 0.05);
-            --header-bg: rgba(255, 255, 255, 0.7);
-        }
+    <!-- Sets day or night before first paint (blocking on purpose; it is tiny) -->
+    <script src="js/boot.js"></script>
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg);
-            color: var(--text-primary);
-            background-image:
-                radial-gradient(circle at 1px 1px, var(--grid-dot-color) 1px, transparent 0);
-            background-size: 2rem 2rem;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
+    <!--
+        Stylesheets, in cascade order: base, components, layout, sections.
+        Listed here (not @import-ed from one file) so the browser fetches them in parallel.
+    -->
+    <link rel="stylesheet" href="css/base/fonts.css">
+    <link rel="stylesheet" href="css/base/tokens.css">
+    <link rel="stylesheet" href="css/base/reset.css">
+    <link rel="stylesheet" href="css/base/typography.css">
+    <link rel="stylesheet" href="css/components/paper.css">
+    <link rel="stylesheet" href="css/components/button.css">
+    <link rel="stylesheet" href="css/components/scenic.css">
+    <link rel="stylesheet" href="css/components/banner.css">
+    <link rel="stylesheet" href="css/layout/header.css">
+    <link rel="stylesheet" href="css/layout/section.css">
+    <link rel="stylesheet" href="css/sections/hero.css">
+    <link rel="stylesheet" href="css/sections/journal.css">
+    <link rel="stylesheet" href="css/sections/bounties.css">
+    <link rel="stylesheet" href="css/sections/territory.css">
+    <link rel="stylesheet" href="css/sections/gazette.css">
+    <link rel="stylesheet" href="css/sections/satchel.css">
+    <link rel="stylesheet" href="css/sections/telegraph.css">
+    <link rel="stylesheet" href="css/sections/dossier.css">
 
-        /* Animated Aurora Background (Dark Mode Only) */
-        .aurora-background {
-            position: relative;
-            overflow: hidden;
-        }
-
-        html:not(.light) .aurora-background::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 255, 255, 0.15), transparent 40%),
-                radial-gradient(600px circle at calc(var(--mouse-x, 50%) + 100px) calc(var(--mouse-y, 50%) + 100px), rgba(255, 0, 255, 0.15), transparent 40%);
-            z-index: -1;
-            transition: background 0.3s ease-out;
-            will-change: background;
-        }
-
-        .glass-header {
-            background: var(--header-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--border-color);
-            transition: background-color 0.3s ease, border-color 0.3s ease;
-        }
-
-        .gradient-text {
-            background: linear-gradient(90deg, var(--primary-cyan), var(--primary-magenta), var(--primary-cyan));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-size: 200% auto;
-            animation: gradient-flow 5s linear infinite;
-        }
-
-        @keyframes gradient-flow {
-            0% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-
-            100% {
-                background-position: 0% 50%;
-            }
-        }
-
-        .glow-button {
-            position: relative;
-            transition: all 0.3s ease;
-            box-shadow: 0 0 5px var(--primary-cyan), 0 0 10px var(--primary-cyan);
-        }
-
-        .glow-button:hover {
-            box-shadow: 0 0 15px var(--primary-cyan), 0 0 30px var(--primary-cyan);
-            transform: translateY(-2px);
-        }
-
-        .project-card {
-            background: var(--surface);
-            border: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .project-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-            border-color: var(--primary-cyan);
-        }
-
-        html.light .project-card:hover {
-            border-color: var(--primary-purple);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(50px);
-            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-            will-change: opacity, transform;
-        }
-
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    </style>
+    <script type="module" src="js/main.js"></script>
 </head>
 
-<body class="antialiased aurora-background">
+<body>
+    <!-- Roughens the edges of display lettering (used by .display in typography.css) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="rough">
+            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" />
+        </filter>
+    </svg>
 
-    <!-- Header -->
-    <header class="glass-header sticky top-0 z-50">
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="#" class="text-2xl font-black tracking-wider gradient-text">MS</a>
-            <div class="hidden md:flex items-center space-x-8">
-                <a href="#about"
-                    class="text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">About</a>
-                <a href="#projects"
-                    class="text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">Projects</a>
-                <a href="#skills"
-                    class="text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">Skills</a>
-                <a href="#contact"
-                    class="text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">Contact</a>
-            </div>
-            <div class="flex items-center gap-4">
-                <button id="theme-toggle"
-                    class="text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">
-                    <i id="theme-icon-sun" data-lucide="sun" class="w-6 h-6"></i>
-                    <i id="theme-icon-moon" data-lucide="moon" class="w-6 h-6 hidden"></i>
+    <a class="skip-link" href="#journal">Skip to content</a>
+
+    <header class="site-header">
+        <nav class="nav" aria-label="Main">
+            <a href="#top" class="nav__brand display">Madhur Sikarwar</a>
+            <ul class="nav__links" id="nav-links">
+                <li><a href="#journal">Journal</a></li>
+                <li><a href="#bounties">Bounties</a></li>
+                <li><a href="#territory">Map</a></li>
+                <li><a href="#gazette">Gazette</a></li>
+                <li><a href="#satchel">Satchel</a></li>
+                <li><a href="#telegraph">Telegraph</a></li>
+            </ul>
+            <div class="nav__tools">
+                <button class="btn btn--ghost sound-btn" id="sound-toggle" type="button" aria-pressed="false"
+                    aria-label="Turn ambient sound on">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+                        <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+                        <path class="mute" d="M17 9.5l5 5M22 9.5l-5 5" />
+                    </svg>
                 </button>
-                <button id="mobile-menu-button" class="md:hidden text-slate-500 dark:text-slate-300">
-                    <i data-lucide="menu" class="w-6 h-6"></i>
-                </button>
+                <button class="btn btn--ghost" id="time-toggle" type="button" aria-pressed="false">Day</button>
+                <button class="btn btn--ghost nav__menu-btn" id="menu-btn" type="button" aria-expanded="false"
+                    aria-controls="nav-links">Menu</button>
             </div>
         </nav>
-        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4 space-y-2">
-            <a href="#about"
-                class="block text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">About</a>
-            <a href="#projects"
-                class="block text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">Projects</a>
-            <a href="#skills"
-                class="block text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">Skills</a>
-            <a href="#contact"
-                class="block text-slate-500 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300">Contact</a>
-        </div>
     </header>
 
-    <div id="main-content">
-        <main class="container mx-auto px-6">
-            <!-- Hero Section -->
-            <section id="home" class="min-h-[calc(100vh-74px)] flex items-center justify-center text-center reveal">
-                <div class="max-w-4xl">
-                    <h1 class="text-5xl md:text-7xl font-black mb-4">
-                        <span class="text-text-primary">Hi, I'm </span><span class="gradient-text">Madhur
-                            Sikarwar</span>
-                    </h1>
-                    <p class="text-xl md:text-2xl text-text-secondary mb-8 max-w-2xl mx-auto">
-                        A driven Software Engineer & Tech Enthusiast from RVCE ('28), dedicated to building innovative
-                        and impactful digital solutions.
-                    </p>
-                    <div
-                        class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
-                        <a href="#projects"
-                            class="w-full sm:w-auto bg-cyan-500 text-black font-bold px-8 py-3 rounded-lg transition-all duration-300 flex items-center justify-center space-x-2 glow-button">
-                            <i data-lucide="folder-kanban" class="w-5 h-5"></i>
-                            <span>View My Work</span>
-                        </a>
-                        <a href="https://github.com/MadhurSikarwar" target="_blank"
-                            class="w-full sm:w-auto border-2 border-cyan-500 text-cyan-500 font-bold px-8 py-3 rounded-lg hover:bg-cyan-500/10 transition-all duration-300 flex items-center justify-center space-x-2">
-                            <i data-lucide="github" class="w-5 h-5"></i>
-                            <span>GitHub</span>
-                        </a>
-                    </div>
+    <noscript>
+        <p class="noscript">The projects, map, newspaper and skills on this page need JavaScript. Everything is
+            also on <a href="https://github.com/MadhurSikarwar">GitHub</a>.</p>
+    </noscript>
+
+    <main>
+        <!-- Hero: wanted poster over RDR2 scenery (night camp / day fields, see hero.css) -->
+        <section class="hero" id="top" aria-label="Introduction">
+            <div class="hero__scene hero__scene--night" aria-hidden="true"></div>
+            <div class="hero__scene hero__scene--day" aria-hidden="true"></div>
+            <canvas class="hero__particles" id="hero-particles" aria-hidden="true"></canvas>
+
+            <article class="poster paper">
+                <span class="nail" aria-hidden="true"></span>
+                <h1 class="poster__title display">Wanted</h1>
+                <p class="poster__charge">For building software that works</p>
+
+                <div class="poster__portrait">
+                    <!-- Swap for a real photo: assets/img/portrait.jpg -->
+                    <img src="assets/img/portrait.svg" alt="Sketch of a figure in a wide-brimmed hat" width="200"
+                        height="220">
+                </div>
+
+                <p class="poster__name display">Madhur Rishi Sikarwar</p>
+                <p class="poster__alias">Information Science student, R.V. College of Engineering, class of 2028</p>
+
+                <p class="poster__reward display">Reward: An interview</p>
+                <p class="poster__terms">Last seen shipping C, C++, Python and TypeScript. Approach with an
+                    internship offer.</p>
+
+                <div class="btn-row">
+                    <a href="#bounties" class="btn btn--red">See the bounties</a>
+                    <a href="https://github.com/MadhurSikarwar" target="_blank" rel="noopener" class="btn">GitHub</a>
+                </div>
+            </article>
+        </section>
+
+        <!-- About -->
+        <section class="section" id="journal" aria-labelledby="journal-title">
+            <h2 class="section__title display" id="journal-title">From the journal</h2>
+            <p class="section__lede">A few lines on who I am and what keeps me riding.</p>
+
+            <article class="journal paper">
+                <p class="journal__date">Bengaluru, written by lamplight</p>
+                <p>My name is Madhur Rishi Sikarwar. I'm studying Information Science at
+                    <strong>R.V. College of Engineering</strong> and I'll graduate in 2028. What draws me to this work
+                    is simple: a program is a way to take a real problem and make it smaller.
+                </p>
+                <p>So far that has meant a mesh network that keeps rescuers talking when the phone towers fall, files
+                    locked against quantum attacks, a FinBERT model reading the Indian markets, and a practice studio
+                    for Indian classical musicians. I like the low end, where radios and memory live, as much as the
+                    web end, where people actually use the thing.</p>
+                <p>I learn fastest by building, and I'm always glad of a good crew. If you've got a project worth the
+                    ride, send word.</p>
+                <p class="journal__sign display">Madhur Sikarwar</p>
+            </article>
+        </section>
+
+        <!-- Projects (rendered from js/data/projects.js), over the mountain-pass scenery -->
+
+        <div class="scenic scenic--mountains">
+            <section class="section" id="bounties" aria-labelledby="bounties-title">
+                <h2 class="section__title display" id="bounties-title">The bounty board</h2>
+                <p class="section__lede">Projects I've tracked down and brought in. Open a poster for the full
+                    account.</p>
+                <div class="board">
+                    <ul class="bounties" id="bounty-list"></ul>
                 </div>
             </section>
-
-            <div id="about" class="reveal"></div>
-            <div id="projects" class="reveal"></div>
-            <div id="skills" class="reveal"></div>
-            <div id="contact" class="reveal"></div>
-        </main>
-
-        <footer class="border-t border-border-color mt-32">
-            <div class="container mx-auto px-6 py-6 text-center text-text-secondary">
-                <p>&copy; 2024 Madhur Sikarwar. Designed with passion.</p>
-            </div>
-        </footer>
-    </div>
-
-    <!-- Project Detail View (Initially Hidden) -->
-    <div id="project-detail-view" class="hidden">
-        <div class="container mx-auto px-6 py-20 md:py-32">
-            <button id="back-to-main"
-                class="flex items-center space-x-2 text-text-secondary hover:text-cyan-300 font-semibold mb-8 transition-colors">
-                <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                <span>All Projects</span>
-            </button>
-            <div class="grid lg:grid-cols-5 gap-12">
-                <div class="lg:col-span-3">
-                    <h2 id="project-title" class="text-4xl md:text-5xl font-bold mb-4 gradient-text"></h2>
-                    <div id="project-description"
-                        class="prose prose-lg dark:prose-invert max-w-none text-text-secondary"></div>
-                </div>
-                <div class="lg:col-span-2">
-                    <div class="bg-surface rounded-xl p-6 border border-border-color sticky top-28">
-                        <h3 class="text-lg font-semibold mb-4 text-text-primary">Project Info</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <h4 class="text-sm font-semibold text-text-secondary mb-1">Technologies</h4>
-                                <div id="project-tech" class="flex flex-wrap gap-2"></div>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-semibold text-text-secondary mb-2">Links</h4>
-                                <div class="space-y-2">
-                                    <a id="project-github-link" href="#" target="_blank"
-                                        class="flex items-center space-x-2 text-text-secondary hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors">
-                                        <i data-lucide="github" class="w-5 h-5"></i><span>View on GitHub</span>
-                                    </a>
-                                    <a id="project-live-link" href="#" target="_blank"
-                                        class="flex items-center space-x-2 text-text-secondary hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors">
-                                        <i data-lucide="external-link" class="w-5 h-5"></i><span>Visit Website</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
+
+        <!-- Map (pins from js/data/territory.js; project pins open the dossier) -->
+        <section class="section" id="territory" aria-labelledby="territory-title">
+            <h2 class="section__title display" id="territory-title">Map of the territory</h2>
+            <p class="section__lede">Every trail starts at camp. Pick a landmark to read its bounty.</p>
+            <div class="territory" id="territory-map">
+                <img class="territory__terrain" src="assets/img/territory-map.svg" width="1000" height="625"
+                    alt="Hand-drawn map with mountains, a forest, a town and a bay around a central camp">
+            </div>
+            <p class="territory__caption" id="territory-caption" aria-live="polite"></p>
+        </section>
+
+        <hr class="rule">
+
+        <!-- Hackathons (rendered from js/data/dispatches.js) -->
+        <section class="section" id="gazette" aria-labelledby="gazette-title">
+            <h2 class="section__title display" id="gazette-title">Hackathon dispatches</h2>
+            <p class="section__lede">News from the hackathons I've ridden into, and what we built there.</p>
+            <div class="gazette paper">
+                <header class="gazette__masthead">
+                    <p class="gazette__name display">The Frontier Gazette</p>
+                </header>
+                <p class="gazette__strap"><span>Bengaluru edition</span><span>Price: one star on GitHub</span></p>
+                <div id="gazette-stories"></div>
+            </div>
+        </section>
+
+        <hr class="rule">
+
+        <!-- Skills (rendered from js/data/satchel.js) -->
+        <section class="section" id="satchel" aria-labelledby="satchel-title">
+            <h2 class="section__title display" id="satchel-title">The satchel</h2>
+            <p class="section__lede">What I carry, and where I've put it to use. Pick an item to inspect it.</p>
+            <div class="satchel">
+                <ul class="satchel__grid" id="satchel-grid" aria-label="Skills"></ul>
+                <div class="satchel__detail" id="satchel-detail" aria-live="polite">
+                    <p class="satchel__name display" data-item="name"></p>
+                    <p class="satchel__kind" data-item="kind"></p>
+                    <p class="satchel__note" data-item="note"></p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="rule">
+
+        <!-- Contact -->
+        <section class="section" id="telegraph" aria-labelledby="telegraph-title">
+            <h2 class="section__title display" id="telegraph-title">Telegraph office</h2>
+            <p class="section__lede">I'm looking for internships and good projects to join. Wire me a message.</p>
+
+            <div class="telegraph">
+                <form class="telegram paper" id="telegram-form">
+                    <div class="telegram__head">
+                        <span class="telegram__title display">Telegram</span>
+                        <span class="telegram__to">To: Madhur Rishi Sikarwar</span>
+                    </div>
+                    <label class="telegram__label" for="t-name">Your name</label>
+                    <input class="telegram__input" id="t-name" name="name" type="text" autocomplete="name" required>
+                    <label class="telegram__label" for="t-msg">Message</label>
+                    <textarea class="telegram__input" id="t-msg" name="message" required></textarea>
+                    <button class="btn btn--red" type="submit">Send telegram</button>
+                    <p class="telegram__hint">Sending opens your mail app with the message filled in.</p>
+                    <span class="telegram__stamp display" aria-hidden="true">Wired</span>
+                </form>
+
+                <div class="trails">
+                    <h3 class="trails__title display">Other trails</h3>
+                    <ul class="trails__list">
+                        <li><a class="trails__link" href="mailto:madhur.sikarwar3095@gmail.com">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="1" />
+                                    <path d="m3 6 9 7 9-7" />
+                                </svg>
+                                <span>madhur.sikarwar3095@gmail.com</span></a></li>
+                        <li><a class="trails__link" href="https://www.linkedin.com/in/madhur-sikarwar-025b87342/"
+                                target="_blank" rel="noopener">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z" />
+                                </svg>
+                                <span>LinkedIn</span></a></li>
+                        <li><a class="trails__link" href="https://github.com/MadhurSikarwar" target="_blank"
+                                rel="noopener">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z" />
+                                </svg>
+                                <span>GitHub</span></a></li>
+                        <li><a class="trails__link" href="https://www.instagram.com/i_madhur3095/" target="_blank"
+                                rel="noopener">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                                    <circle cx="12" cy="12" r="4" />
+                                    <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" />
+                                </svg>
+                                <span>Instagram</span></a></li>
+                    </ul>
+                    <p class="trails__where">Based in Bengaluru. Open to remote work and internships.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; <span id="year">2026</span> Madhur Rishi Sikarwar. Printed on the frontier, built by hand.</p>
+        <p class="site-footer__credit">Scenery: Red Dead Redemption 2 screenshots &copy; Rockstar Games, used for
+            non-commercial fan purposes. This site is not affiliated with Rockstar Games.</p>
+    </footer>
+
+    <!-- Mission-style banner (js/modules/banner.js) -->
+    <div class="banner" id="banner" role="status" aria-live="polite">
+        <p class="banner__title display" data-banner="title"></p>
+        <p class="banner__text" data-banner="text"></p>
     </div>
 
-
-    <script>
-        const projectsData = [
-            {
-                id: 'algal-bloom',
-                title: 'Algal Bloom Prediction System',
-                shortDescription: 'A machine learning-powered system to forecast harmful algal blooms, aiding in environmental protection.',
-                longDescription: `<p>The Algal Bloom Prediction System is a proactive environmental monitoring tool designed to forecast the occurrence of harmful algal blooms (HABs) in water bodies. These blooms pose a significant threat to aquatic ecosystems, local economies, and public health.</p><p>Leveraging historical environmental data—such as water temperature, nutrient levels, and weather patterns—this project employs machine learning models to identify patterns and predict future bloom events. The goal is to provide an early-warning system for environmental agencies to mitigate the negative impacts of these ecological events.</p>`,
-                technologies: ['Python', 'Machine Learning', 'Scikit-learn', 'Pandas', 'Data Analysis'],
-                githubUrl: 'https://github.com/MadhurSikarwar/Algal-Bloom-Prediction',
-                liveUrl: 'https://algal-bloom-prediction.streamlit.app/',
-            },
-        ];
-
-        const mobileMenuButton = document.getElementById('mobile-menu-button');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const mainContent = document.getElementById('main-content');
-        const projectDetailView = document.getElementById('project-detail-view');
-        const backToMainButton = document.getElementById('back-to-main');
-        const themeToggle = document.getElementById('theme-toggle');
-        const sunIcon = document.getElementById('theme-icon-sun');
-        const moonIcon = document.getElementById('theme-icon-moon');
-
-        function applyTheme(theme) {
-            if (theme === 'dark') {
-                document.documentElement.classList.remove('light');
-                document.documentElement.classList.add('dark');
-                sunIcon.classList.add('hidden');
-                moonIcon.classList.remove('hidden');
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.documentElement.classList.add('light');
-                sunIcon.classList.remove('hidden');
-                moonIcon.classList.add('hidden');
-            }
-        }
-
-        function toggleTheme() {
-            const currentTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            localStorage.setItem('theme', newTheme);
-            applyTheme(newTheme);
-        }
-
-        function loadSections() {
-            document.getElementById('about').innerHTML = `<section class="py-20 md:py-32"><div class="grid md:grid-cols-5 gap-12 items-center"><div class="md:col-span-2"><div class="w-full h-auto max-w-sm mx-auto rounded-full overflow-hidden p-2 bg-gradient-to-br from-cyan-500 to-purple-500" style="box-shadow: var(--glow-shadow);"><img src="https://placehold.co/400x400/0D0D1A/FFFFFF?text=MS" alt="Madhur Sikarwar" class="rounded-full w-full h-full object-cover"></div></div><div class="md:col-span-3"><h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">About Me</h2><p class="text-text-secondary mb-4 text-lg">Hello! I'm Madhur, a passionate computer science student at <span class="text-cyan-500 dark:text-cyan-300 font-semibold">R.V. College of Engineering (RVCE)</span>, expecting to graduate in 2028. I am deeply fascinated by the power of technology to solve real-world challenges.</p><p class="text-text-secondary mb-6 text-lg">My journey in tech is fueled by a relentless curiosity and a love for learning. I'm currently honing my skills in software development, with a keen interest in web technologies and problem-solving. I am always eager to collaborate on exciting projects.</p></div></div></section>`;
-
-            const projectsHTML = projectsData.map(p => `
-                <div class="project-card rounded-xl cursor-pointer" data-project-id="${p.id}">
-                    <h3 class="text-xl font-bold text-text-primary mb-2">${p.title}</h3>
-                    <p class="text-text-secondary mb-4 flex-grow">${p.shortDescription}</p>
-                    <div class="flex flex-wrap gap-2 mb-4">${p.technologies.map(t => `<span class="bg-cyan-500/10 text-cyan-400 dark:text-cyan-300 text-xs font-semibold px-2.5 py-1 rounded-full">${t}</span>`).join('')}</div>
-                    <span class="text-cyan-500 dark:text-cyan-400 font-semibold flex items-center space-x-1 mt-auto">
-                        <span>View Details</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </span>
-                </div>`).join('');
-            document.getElementById('projects').innerHTML = `<section class="py-20 md:py-32"><div class="text-center mb-12"><h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">My Work</h2><p class="text-text-secondary max-w-2xl mx-auto">A selection of projects that showcase my skills and passion for development.</p></div><div class="grid md:grid-cols-1 gap-8">${projectsHTML}</div></section>`;
-
-            const skills = ['C', 'C++', 'HTML5', 'CSS3', 'JavaScript', 'Git'];
-            document.getElementById('skills').innerHTML = `<section class="py-20 md:py-32"><div class="text-center mb-12"><h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">Technical Skills</h2><p class="text-text-secondary max-w-2xl mx-auto">A snapshot of the technologies and tools I'm proficient with.</p></div><div class="flex flex-wrap justify-center gap-4">${skills.map(skill => `<div class="bg-surface border border-border-color px-4 py-2 rounded-lg text-text-primary font-medium shadow-sm dark:shadow-none">${skill}</div>`).join('')}</div></section>`;
-
-            document.getElementById('contact').innerHTML = `<section class="py-20 md:py-32"><div class="text-center max-w-3xl mx-auto"><h2 class="text-3xl md:text-4xl font-bold mb-4 gradient-text">Let's Build Something Amazing</h2><p class="text-text-secondary mb-8 text-lg">I'm currently seeking new opportunities and am open to collaboration. Whether you have a question or just want to say hi, my inbox is always open.</p><a href="mailto:madhursikarwar1234@gmail.com" class="inline-block bg-cyan-500 text-black font-bold px-10 py-4 rounded-lg transition-all duration-300 text-lg glow-button">Say Hello</a><div class="mt-12 flex justify-center items-center space-x-6"><a href="https://www.linkedin.com/in/madhur-sikarwar-025b87342/" target="_blank" class="text-text-secondary hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300"><i data-lucide="linkedin" class="w-8 h-8"></i></a><a href="https://github.com/MadhurSikarwar" target="_blank" class="text-text-secondary hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300"><i data-lucide="github" class="w-8 h-8"></i></a><a href="https://www.instagram.com/i_madhur3095/" target="_blank" class="text-text-secondary hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors duration-300"><i data-lucide="instagram" class="w-8 h-8"></i></a></div></div></section>`;
-        }
-
-        function showProjectDetail(projectId) {
-            const project = projectsData.find(p => p.id === projectId);
-            if (!project) return;
-
-            document.getElementById('project-title').textContent = project.title;
-            document.getElementById('project-description').innerHTML = project.longDescription;
-            document.getElementById('project-tech').innerHTML = project.technologies.map(t => `<span class="bg-cyan-500/10 text-cyan-400 dark:text-cyan-300 text-xs font-semibold px-2.5 py-1 rounded-full">${t}</span>`).join('');
-            document.getElementById('project-github-link').href = project.githubUrl;
-            document.getElementById('project-live-link').href = project.liveUrl;
-            document.getElementById('project-live-link').style.display = project.liveUrl === '#' ? 'none' : 'flex';
-
-            mainContent.classList.add('hidden');
-            projectDetailView.classList.remove('hidden');
-            window.scrollTo(0, 0);
-        }
-
-        function showMainContent() {
-            projectDetailView.classList.add('hidden');
-            mainContent.classList.remove('hidden');
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            // Set initial theme
-            const initialTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            applyTheme(initialTheme);
-
-            // Load dynamic content and icons
-            loadSections();
-            lucide.createIcons();
-
-            themeToggle.addEventListener('click', toggleTheme);
-            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-            document.querySelectorAll('#mobile-menu a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
-
-            document.getElementById('projects').addEventListener('click', (e) => {
-                const card = e.target.closest('.project-card');
-                if (card) showProjectDetail(card.dataset.projectId);
-            });
-            backToMainButton.addEventListener('click', showMainContent);
-
-            // Scroll animations
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('visible');
-                    }
-                });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-            // Aurora background effect
-            const auroraBg = document.querySelector('.aurora-background');
-            auroraBg.addEventListener('mousemove', e => {
-                const { clientX, clientY } = e;
-                const { offsetWidth, offsetHeight } = auroraBg;
-                auroraBg.style.setProperty('--mouse-x', `${clientX / offsetWidth * 100}%`);
-                auroraBg.style.setProperty('--mouse-y', `${clientY / offsetHeight * 100}%`);
-            });
-        });
-    </script>
+    <!-- Project detail, opened like a cutscene (filled by js/modules/dossier.js) -->
+    <dialog class="dossier" id="dossier" aria-labelledby="dossier-title">
+        <div class="dossier__bar dossier__bar--top" aria-hidden="true"></div>
+        <div class="dossier__bar dossier__bar--bottom" aria-hidden="true"></div>
+        <div class="dossier__inner paper">
+            <button class="btn dossier__close" type="button" data-dossier="close">Close</button>
+            <h2 class="dossier__title display" id="dossier-title" data-dossier="title"></h2>
+            <p class="dossier__for" data-dossier="for"></p>
+            <div class="dossier__body" data-dossier="body"></div>
+            <dl class="dossier__facts">
+                <dt>Tools used</dt>
+                <dd data-dossier="tools"></dd>
+            </dl>
+            <div class="btn-row" data-dossier="links"></div>
+        </div>
+    </dialog>
 </body>
 
 </html>
