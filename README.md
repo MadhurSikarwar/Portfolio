@@ -61,8 +61,19 @@ Everything on the page comes from the files in `js/data/`:
 | `dispatches.js` | Gazette stories. The first is the lead. Add `result` and `date` to print them |
 | `satchel.js` | Skills: the mark in each slot, name, category and note |
 
-**Your photo**: save it as `assets/img/portrait.jpg` and change the poster's `<img src>` in `index.html`.
-Any photo (not the SVG sketch) is automatically printed in sepia, like an old wanted poster.
+**Your photo**: the poster shows `assets/img/portrait-ascii.svg`, a photo drawn in ASCII characters
+(`. ' _ : - = + * # % @`), printed in the poster's ink. It is made by `tools/ascii_portrait.py` (needs
+Pillow), which crops the photo to the frame, cuts the subject out along a silhouette you trace in crop
+pixels, then picks a character per cell by brightness. Run the script with `--help` for the options. The
+original photo is not in the repo. The current portrait was made from a 400 x 400 photo with:
+
+```bash
+python tools/ascii_portrait.py photo.png assets/img/portrait-ascii.svg --ramp simple --cols 52 --gamma 1.3 \
+  --box 75 20 345 317 --title "ASCII-art portrait of Madhur Rishi Sikarwar" \
+  --silhouette "55,60 75,40 115,33 165,37 205,55 223,85 220,115 207,150 197,175 193,210 213,217 250,250 275,280 275,315 -25,315 -25,257 25,231 75,221 79,210 73,203 70,195 65,185 60,175 57,165 53,155 57,145 60,130 53,105 51,85"
+```
+ A plain photo (any non-SVG file) would be printed in sepia automatically.
+`assets/img/portrait.svg` is the old hat sketch, kept as a fallback.
 
 ## Scenery and credits
 
