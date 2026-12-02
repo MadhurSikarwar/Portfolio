@@ -166,3 +166,31 @@ textarea.telegram__input {
     font-weight: 300;
     color: var(--muted-on-night);
 }
+
+/* Copy-the-address fallbacks, for browsers with no mail app set up */
+.link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--red);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.link-btn:hover {
+    text-decoration-thickness: 2px;
+}
+
+.trails__list li:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .9rem;
+}
+
+.trails__copy {
+    font-size: .85rem;
+    padding: .15rem .6rem;
+}

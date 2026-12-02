@@ -12,10 +12,14 @@ condensed wood-type lettering, and real scenery from the game.
   synthesised live with the Web Audio API, so there are no audio files.
 - **Sections**: a journal (about), a bounty board (projects), a hand-drawn map of the territory, the Frontier
   Gazette (hackathons), a satchel inventory (skills) and a telegraph office (contact).
-- **Cutscene project view**: letterbox bars slide in when a bounty or map pin is opened.
+- **Cutscene project view**: letterbox bars slide in when a bounty or map pin is opened. Each project has
+  its own shareable link (`/#wanted/resqmesh`), and the view has a "Copy link" button.
 - **RDR2-style selection**: a red brush stroke marks the current section in the menu and the main buttons.
 - **Telegram stamp**: sending the form stamps it "Wired", shows a mission-style banner, then opens the
-  visitor's mail app with the message filled in.
+  visitor's mail app with the message filled in. Visitors without a mail app can copy the address instead.
+- **Lost trail page**: a themed `404.html` for broken links, which Vercel serves automatically.
+- **Search and hosting**: schema.org `Person` data, a canonical URL, `robots.txt` and `sitemap.xml`;
+  `vercel.json` adds security headers and longer caching for images, CSS and scripts.
 - **Responsive and accessible**: phones to wide screens, keyboard support (arrow keys in the satchel),
   skip link, screen-reader announcements, and all motion and particles off for reduced-motion users.
 - Plain HTML, CSS and JavaScript modules. No framework and no build step.
@@ -24,6 +28,9 @@ condensed wood-type lettering, and real scenery from the game.
 
 ```text
 index.html                 Markup only; links every stylesheet in cascade order
+404.html                   "Lost trail" page for missing URLs
+robots.txt, sitemap.xml    For search engines (update the domain here if the site moves)
+vercel.json                Response headers: security and caching
 css/
   base/                    fonts, design tokens, reset, typography
   components/              reusable pieces: paper, buttons, scenic photo bands, banner
@@ -35,7 +42,7 @@ js/
   config.js                Contact email and storage keys
   data/                    All page content: projects, satchel, dispatches, territory
   modules/                 one behaviour per file (particles, ambient sound, dossier, satchel, ...)
-  utils/dom.js             Small DOM helpers (builds elements without innerHTML)
+  utils/                   Small helpers: DOM building (no innerHTML) and clipboard copy
 assets/
   fonts/                   Self-hosted webfont and its license
   img/                     Portrait, map, brush stroke, paper texture, divider

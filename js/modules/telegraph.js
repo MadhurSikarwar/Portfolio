@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL } from '../config.js';
+import { copyText } from '../utils/clipboard.js';
 
 const STAMP_MS = 900; // let the stamp land before the mail app takes focus
 
@@ -31,6 +32,20 @@ export function initTelegraph(form, showBanner) {
             },
             reducedMotion ? 0 : STAMP_MS,
         );
+    });
+}
+
+/**
+ * Buttons marked `data-copy-email` copy the address, for visitors whose
+ * browser has no mail app set up (the mailto link then does nothing).
+ *
+ * @param {(title: string, text: string) => void} showBanner
+ */
+export function initCopyButtons(showBanner) {
+    document.addEventListener('click', async (event) => {
+        if (!event.target.closest('[data-copy-email]')) return;
+        const ok = await copyText(CONTACT_EMAIL);
+        showBanner(ok ? 'Address copied' : 'Copy this address', CONTACT_EMAIL);
     });
 }
 

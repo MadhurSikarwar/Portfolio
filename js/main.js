@@ -14,7 +14,7 @@ import { renderTerritory } from './modules/territory.js';
 import { renderGazette } from './modules/gazette.js';
 import { renderSatchel } from './modules/satchel.js';
 import { createBanner } from './modules/banner.js';
-import { initTelegraph } from './modules/telegraph.js';
+import { initTelegraph, initCopyButtons } from './modules/telegraph.js';
 
 initTimeOfDay($('#time-toggle'));
 initAmbient($('#sound-toggle'));
@@ -26,6 +26,8 @@ renderBounties($('#bounty-list'), projects, openDossier);
 renderTerritory($('#territory-map'), $('#territory-caption'), landmarks, openDossier);
 renderGazette($('#gazette-stories'), dispatches);
 renderSatchel($('#satchel-grid'), $('#satchel-detail'), satchel);
-initTelegraph($('#telegram-form'), createBanner($('#banner')));
+const showBanner = createBanner($('#banner'));
+initTelegraph($('#telegram-form'), showBanner);
+initCopyButtons(showBanner);
 
 $('#year').textContent = String(new Date().getFullYear());
