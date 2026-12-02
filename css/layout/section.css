@@ -4,10 +4,38 @@
     padding: 6rem 1.5rem;
 }
 
+/* Sections are numbered like the game's chapters: "Chapter I" ... "Chapter VI" */
+main {
+    counter-reset: chapter;
+}
+
 .section__title {
     font-size: var(--step-3);
-    margin: 0 0 .7rem;
+    margin: 0 0 .9rem;
     color: var(--parchment);
+    counter-increment: chapter;
+}
+
+.section__title::before {
+    content: 'Chapter ' counter(chapter, upper-roman);
+    /* the "/ ''" keeps it out of the heading's spoken name where supported */
+    content: 'Chapter ' counter(chapter, upper-roman) / '';
+    display: block;
+    margin-bottom: .55rem;
+    font-size: .95rem;
+    font-weight: 500;
+    letter-spacing: .32em;
+    color: var(--brass);
+}
+
+/* Red brush stroke under each title, drawn on when the title scrolls in (motion.css) */
+.section__title::after {
+    content: '';
+    display: block;
+    width: 5.5rem;
+    height: .55rem;
+    margin-top: .6rem;
+    background: url('../../assets/img/brush-stroke.svg') left center / 100% 100% no-repeat;
 }
 
 .section__lede {

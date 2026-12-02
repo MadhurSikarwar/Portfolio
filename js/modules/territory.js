@@ -40,6 +40,9 @@ export function renderTerritory(map, caption, landmarks, openProject) {
     );
 
     map.append(trails, ...pins);
+    // Where the trails spread out from when the map scrolls in (motion.css)
+    map.style.setProperty('--camp-x', `${(home.x / VIEW.width) * 100}%`);
+    map.style.setProperty('--camp-y', `${(home.y / VIEW.height) * 100}%`);
 
     map.addEventListener('click', (event) => {
         const pin = event.target.closest('.territory__pin');

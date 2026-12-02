@@ -24,10 +24,11 @@
 
 .satchel__slot {
     width: 100%;
-    aspect-ratio: 1;
+    min-height: 5rem;
     display: grid;
+    grid-template-rows: 1fr auto;
     place-items: center;
-    padding: 0;
+    padding: .55rem .2rem .45rem;
     border: 2px solid #2f1c0d;
     border-radius: 8px;
     background: radial-gradient(circle at 50% 35%, #5a3a20, #3a2412);
@@ -45,6 +46,23 @@
     /* branded into the leather */
     color: #e7c98f;
     text-shadow: 0 1px 0 rgba(0, 0, 0, .7), 0 0 8px rgba(255, 170, 80, .25);
+}
+
+/* Readable name stamped under the mark, like an inventory caption */
+.satchel__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font);
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: rgba(231, 201, 143, .72);
+}
+
+.satchel__slot[aria-pressed='true'] .satchel__label {
+    color: #e7c98f;
 }
 
 .satchel__slot:hover,
@@ -88,7 +106,12 @@
     }
 
     .satchel__grid {
-        grid-template-columns: repeat(auto-fill, minmax(3.8rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
         gap: .5rem;
+    }
+
+    .satchel__label {
+        font-size: .6rem;
+        letter-spacing: .02em;
     }
 }

@@ -14,13 +14,15 @@ export function renderSatchel(grid, detail, items) {
     const kind = detail.querySelector('[data-item="kind"]');
     const note = detail.querySelector('[data-item="note"]');
 
+    // The slot's name comes from its printed label (plus the full name for screen
+    // readers when it says more), so what people see is what they can say or hear.
     const slots = items.map((item, index) =>
         el('li', {}, [
-            el(
-                'button',
-                { class: 'satchel__slot', type: 'button', 'data-index': String(index), 'aria-label': slotName(item) },
-                [el('span', { class: 'satchel__mark', 'aria-hidden': 'true' }, [item.mark])],
-            ),
+            el('button', { class: 'satchel__slot', type: 'button', 'data-index': String(index) }, [
+                el('span', { class: 'satchel__mark', 'aria-hidden': 'true' }, [item.mark]),
+                el('span', { class: 'satchel__label' }, [item.label]),
+                item.name !== item.label ? el('span', { class: 'visually-hidden' }, [`: ${item.name}`]) : null,
+            ]),
         ]),
     );
     grid.replaceChildren(...slots);
@@ -58,13 +60,4 @@ export function renderSatchel(grid, detail, items) {
     });
 
     select(0);
-}
-
-/**
- * Accessible name for a slot. It must contain the visible mark so voice-control
- * users can say what they see ("click TS"): "Python" already contains "Py",
- * but "TS" becomes "TS, TypeScript".
- */
-function slotName(item) {
-    return item.name.toLowerCase().includes(item.mark.toLowerCase()) ? item.name : `${item.mark}, ${item.name}`;
 }

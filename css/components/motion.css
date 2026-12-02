@@ -1,0 +1,214 @@
+/*
+ * Motion layer, loaded last: scroll reveals (js/modules/reveal.js), pointer
+ * tilt (js/modules/tilt.js), the hero parallax and film grain.
+ * Every entrance uses `animation-fill-mode: backwards`, so once it has played
+ * the element's own transform (tilts, hover lifts) is back in charge.
+ */
+
+/* ---------- Scroll reveals ---------- */
+
+/* Hidden only once reveal.js has run, so the page is whole without JavaScript */
+.reveal-ready [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+}
+
+.reveal-ready [data-reveal='title'].is-revealed {
+    animation: reveal-title .9s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+.reveal-ready [data-reveal='title'].is-revealed::after {
+    animation: brush-draw .7s cubic-bezier(.6, 0, .2, 1) .35s backwards;
+}
+
+.reveal-ready [data-reveal='fade'].is-revealed {
+    animation: reveal-fade .9s ease .15s backwards;
+}
+
+/* Paper pinned up: rises from below while swinging level */
+.reveal-ready [data-reveal='rise'].is-revealed {
+    animation: reveal-rise 1s cubic-bezier(.2, .85, .25, 1) .1s backwards;
+}
+
+/* Bounty posters slap onto the board one after another */
+.reveal-ready [data-reveal='pin'].is-revealed {
+    animation: reveal-pin .75s cubic-bezier(.3, 1.35, .5, 1) calc(var(--i, 0) * 110ms) backwards;
+}
+
+.reveal-ready [data-reveal='map'].is-revealed {
+    animation: reveal-rise 1s cubic-bezier(.2, .85, .25, 1) backwards;
+}
+
+/* Trails spread out from home camp once the map is up */
+.reveal-ready [data-reveal='map'] .territory__trails {
+    clip-path: circle(0% at var(--camp-x, 50%) var(--camp-y, 50%));
+    transition: clip-path 1.8s cubic-bezier(.45, 0, .2, 1) .5s;
+}
+
+.reveal-ready [data-reveal='map'].is-revealed .territory__trails {
+    clip-path: circle(75% at var(--camp-x, 50%) var(--camp-y, 50%));
+}
+
+/* Pins wait for the map, then drop (their animation is in territory.css) */
+.reveal-ready [data-reveal='map']:not(.is-revealed) .territory__pin {
+    animation: none;
+    opacity: 0;
+}
+
+@keyframes reveal-title {
+    from {
+        opacity: 0;
+        transform: translateY(.35em);
+        letter-spacing: .18em;
+    }
+}
+
+@keyframes brush-draw {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes reveal-fade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@keyframes reveal-rise {
+    from {
+        opacity: 0;
+        transform: translateY(70px) rotate(-2.5deg);
+    }
+}
+
+@keyframes reveal-pin {
+    0% {
+        opacity: 0;
+        transform: perspective(900px) translateY(-46px) rotate(-9deg) scale(1.08);
+    }
+
+    55% {
+        opacity: 1;
+    }
+}
+
+/* ---------- Pointer tilt ---------- */
+
+/* Light catching the paper where the pointer is */
+[data-tilt]::after,
+.poster__glare {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 244, 214, .55), transparent 55%);
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    transition: opacity .4s ease;
+}
+
+.is-tilting::after,
+.is-tilting .poster__glare {
+    opacity: 1;
+}
+
+/* Wanted poster: the wrapper leans, the poster inside keeps its swing-in animation */
+.poster-tilt {
+    position: relative;
+    z-index: 2;
+    width: min(30rem, 100%);
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+
+.poster-tilt::after {
+    display: none; /* the glare lives inside the poster, so it follows the torn edge */
+}
+
+.poster-tilt.is-tilting {
+    transition-duration: .12s;
+}
+
+/* Bounty posters: tilt and hover lift share one transform */
+.bounty {
+    --lift: 0px;
+    --rot: var(--tilt);
+    transform: perspective(900px) translateY(var(--lift)) rotate(var(--rot)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+}
+
+.bounty:hover,
+.bounty:focus-within {
+    --lift: -6px;
+    --rot: 0deg;
+    transform: perspective(900px) translateY(var(--lift)) rotate(var(--rot)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 30px 50px -16px rgba(0, 0, 0, .85);
+}
+
+.bounty.is-tilting {
+    transition-duration: .12s, .35s;
+}
+
+/* ---------- Hero parallax (scroll-driven, where supported) ---------- */
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+
+        .hero__scene,
+        .hero__particles {
+            animation: hero-drift linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 100vh;
+        }
+
+        .hero__cue {
+            animation: cue-fade linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 30vh;
+        }
+    }
+}
+
+@keyframes hero-drift {
+    to {
+        translate: 0 30vh;
+    }
+}
+
+@keyframes cue-fade {
+    to {
+        opacity: 0;
+    }
+}
+
+/* ---------- Film grain over everything ---------- */
+
+body::after {
+    content: '';
+    position: fixed;
+    inset: -50%;
+    z-index: 90;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+    opacity: .07;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body::after {
+        animation: grain .8s steps(5) infinite;
+    }
+}
+
+@keyframes grain {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-4%, 3%); }
+    40% { transform: translate(3%, -5%); }
+    60% { transform: translate(-6%, -2%); }
+    80% { transform: translate(5%, 4%); }
+    100% { transform: translate(0, 0); }
+}

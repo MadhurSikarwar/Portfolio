@@ -15,6 +15,8 @@ import { renderGazette } from './modules/gazette.js';
 import { renderSatchel } from './modules/satchel.js';
 import { createBanner } from './modules/banner.js';
 import { initTelegraph, initCopyButtons } from './modules/telegraph.js';
+import { initReveal } from './modules/reveal.js';
+import { initTilt } from './modules/tilt.js';
 
 initTimeOfDay($('#time-toggle'));
 initAmbient($('#sound-toggle'));
@@ -31,3 +33,7 @@ initTelegraph($('#telegram-form'), showBanner);
 initCopyButtons(showBanner);
 
 $('#year').textContent = String(new Date().getFullYear());
+
+// Motion last, once every section has been rendered.
+initReveal();
+initTilt();

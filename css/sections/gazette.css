@@ -61,10 +61,55 @@
     color: var(--red);
 }
 
-.gazette__lead {
+.gazette__front {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 2rem;
+    align-items: start;
     padding-bottom: 1.4rem;
     margin-bottom: 1.4rem;
     border-bottom: 2px solid var(--ink);
+}
+
+/* "Situation wanted" classified, boxed like a period advert */
+.gazette__ad {
+    padding: 1rem 1.1rem 1.1rem;
+    text-align: center;
+    border: 3px double var(--ink);
+    transform: rotate(.6deg);
+}
+
+.gazette__ad-kicker {
+    margin: 0 0 .4rem;
+    padding-bottom: .3rem;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    color: var(--ink-soft);
+    border-bottom: 1px solid rgba(43, 29, 18, .45);
+}
+
+.gazette__ad-title {
+    margin: 0 0 .6rem;
+    font-size: 1.55rem;
+    line-height: 1.05;
+    color: var(--ink);
+}
+
+.gazette__ad-body {
+    margin: 0 0 .8rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.gazette__ad-link {
+    font-weight: 500;
+    color: var(--red);
+    text-underline-offset: 3px;
+}
+
+.gazette__ad-link:hover {
+    text-decoration-thickness: 2px;
 }
 
 .gazette__lead .gazette__headline {
@@ -93,6 +138,17 @@
 
 .gazette__story .gazette__headline {
     font-size: 1.5rem;
+}
+
+@media (max-width: 860px) {
+    .gazette__front {
+        grid-template-columns: 1fr;
+        gap: 1.4rem;
+    }
+
+    .gazette__ad {
+        transform: none;
+    }
 }
 
 @media (max-width: 760px) {
