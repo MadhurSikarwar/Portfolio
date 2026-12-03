@@ -105,7 +105,7 @@ function preload(theme) {
     }
     if (theme === 'got') {
         // The same choice the hero rules in got.css make (keep the two in step).
-        const scene = document.documentElement.classList.contains('day') ? 'doune-day' : 'kirkjufell-night';
+        const scene = document.documentElement.classList.contains('day') ? 'dunluce-day' : 'dunluce-dusk';
         const size = matchMedia('(max-width: 760px) and (orientation: portrait)').matches
             ? 'portrait'
             : matchMedia('(min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px)').matches

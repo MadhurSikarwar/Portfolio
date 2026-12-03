@@ -39,7 +39,6 @@
 
 .theme-got,
 .poster__seal,
-.hero__banner,
 .hero__dragon {
     display: none;
 }
@@ -167,7 +166,7 @@ html[data-theme='got'] .btn--red:hover {
     transform: translateY(-1px);
 }
 
-/* ---------- Hero: Kirkjufell under the aurora by night, Doune Castle by day ---------- */
+/* ---------- Hero: Dunluce Castle on its cliff, at sunset by night and under cloud by day ---------- */
 
 html[data-theme='got'] .hero__scene::after {
     background:
@@ -176,45 +175,45 @@ html[data-theme='got'] .hero__scene::after {
 }
 
 html[data-theme='got'] .hero__scene--night {
-    background-image: image-set(url('../../assets/img/got/kirkjufell-night-1920.webp') type('image/webp'),
-            url('../../assets/img/got/kirkjufell-night-1920.jpg') type('image/jpeg'));
-    background-position: 56% center;
+    background-image: image-set(url('../../assets/img/got/dunluce-dusk-1920.webp') type('image/webp'),
+            url('../../assets/img/got/dunluce-dusk-1920.jpg') type('image/jpeg'));
+    background-position: 20% center;
 }
 
 html[data-theme='got'] .hero__scene--day {
-    background-image: image-set(url('../../assets/img/got/doune-day-1920.webp') type('image/webp'),
-            url('../../assets/img/got/doune-day-1920.jpg') type('image/jpeg'));
-    background-position: 30% center;
+    background-image: image-set(url('../../assets/img/got/dunluce-day-1920.webp') type('image/webp'),
+            url('../../assets/img/got/dunluce-day-1920.jpg') type('image/jpeg'));
+    background-position: 50% center;
 }
 
 /* A grey northern sky: cool the summer grass down */
 html.day[data-theme='got'] .hero__scene--day {
-    filter: saturate(.7) brightness(.9) contrast(1.05);
+    filter: saturate(.8) contrast(1.05);
 }
 
 /* The same tiers as hero.css (theme.js preloads with these queries too) */
 @media (min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px) {
     html[data-theme='got'] .hero__scene--night {
-        background-image: image-set(url('../../assets/img/got/kirkjufell-night-2880.webp') type('image/webp'),
-                url('../../assets/img/got/kirkjufell-night-1920.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/got/dunluce-dusk-2880.webp') type('image/webp'),
+                url('../../assets/img/got/dunluce-dusk-1920.jpg') type('image/jpeg'));
     }
 
     html[data-theme='got'] .hero__scene--day {
-        background-image: image-set(url('../../assets/img/got/doune-day-2880.webp') type('image/webp'),
-                url('../../assets/img/got/doune-day-1920.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/got/dunluce-day-2880.webp') type('image/webp'),
+                url('../../assets/img/got/dunluce-day-1920.jpg') type('image/jpeg'));
     }
 }
 
 @media (max-width: 760px) and (orientation: portrait) {
     html[data-theme='got'] .hero__scene--night {
-        background-image: image-set(url('../../assets/img/got/kirkjufell-night-portrait.webp') type('image/webp'),
-                url('../../assets/img/got/kirkjufell-night-1920.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/got/dunluce-dusk-portrait.webp') type('image/webp'),
+                url('../../assets/img/got/dunluce-dusk-1920.jpg') type('image/jpeg'));
         background-position: center;
     }
 
     html[data-theme='got'] .hero__scene--day {
-        background-image: image-set(url('../../assets/img/got/doune-day-portrait.webp') type('image/webp'),
-                url('../../assets/img/got/doune-day-1920.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/got/dunluce-day-portrait.webp') type('image/webp'),
+                url('../../assets/img/got/dunluce-day-1920.jpg') type('image/jpeg'));
         background-position: center;
     }
 }
@@ -413,94 +412,6 @@ html[data-theme='got'] .scenic--forest::before {
  * Set dressing: what makes the kingdom feel alive
  * ================================================================ */
 
-/* ---------- House banners hanging either side of the decree ---------- */
-
-@media (min-width: 1100px) {
-    html[data-theme='got'] .hero__banner {
-        display: block;
-        position: absolute;
-        top: 0;
-        z-index: 1;
-        width: clamp(7rem, 8vw, 8.5rem);
-        height: min(60vh, 31rem);
-        transform-origin: 50% 0;
-        filter: drop-shadow(0 16px 22px rgba(0, 0, 0, .55));
-    }
-
-    html[data-theme='got'] .hero__banner--left {
-        left: max(2rem, 6vw);
-    }
-
-    html[data-theme='got'] .hero__banner--right {
-        right: max(2rem, 6vw);
-    }
-
-    /* The cloth: crimson with folds, a gold hem and the sigil; swallow-tailed */
-    html[data-theme='got'] .hero__banner::after {
-        content: '';
-        position: absolute;
-        inset: .3rem 0 0;
-        z-index: -1;
-        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
-        background:
-            url('../../assets/img/got/sigil.svg') center 30% / 70% auto no-repeat,
-            linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 16%, rgba(255, 255, 255, .08) 38%, transparent 55%, rgba(0, 0, 0, .22) 72%, rgba(255, 255, 255, .05) 84%, rgba(0, 0, 0, .45)),
-            linear-gradient(90deg, var(--brass) 0 3px, transparent 3px calc(100% - 3px), var(--brass) calc(100% - 3px)),
-            linear-gradient(#8a1c15, #4d0c09);
-    }
-
-    /* The gilded rod it hangs from */
-    html[data-theme='got'] .hero__banner::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -.9rem;
-        right: -.9rem;
-        height: .45rem;
-        border-radius: .3rem;
-        background:
-            radial-gradient(circle at .35rem 50%, #f1d58c 0 .3rem, transparent .32rem),
-            radial-gradient(circle at calc(100% - .35rem) 50%, #f1d58c 0 .3rem, transparent .32rem),
-            linear-gradient(#e3c27e, #7a5a24);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, .6);
-    }
-
-    html[data-theme='got'] .hero__banner span {
-        position: absolute;
-        top: 52%;
-        left: 0;
-        right: 0;
-        text-align: center;
-        font-family: var(--font-display);
-        font-weight: 600;
-        font-size: .72rem;
-        letter-spacing: .24em;
-        text-transform: uppercase;
-        color: #e9cf8a;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
-    }
-}
-
-@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
-    html[data-theme='got'] .hero__banner {
-        animation: banner-sway 5.5s ease-in-out infinite alternate;
-    }
-
-    html[data-theme='got'] .hero__banner--right {
-        animation-delay: -2.7s;
-    }
-}
-
-@keyframes banner-sway {
-    from {
-        rotate: -1.4deg;
-    }
-
-    to {
-        rotate: 1.4deg;
-    }
-}
-
 /* ---------- A dragon crosses the sky now and then ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -538,75 +449,6 @@ html[data-theme='got'] .scenic--forest::before {
     100% {
         opacity: 0;
         transform: translate(112vw, 4vh);
-    }
-}
-
-/* ---------- Living sky: the aurora shimmers, fog rolls, frost at the edges ---------- */
-
-html[data-theme='got']:not(.day) .hero__scene--night::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse 55% 28% at 28% 30%, rgba(90, 255, 170, .22), transparent 70%),
-        radial-gradient(ellipse 45% 22% at 72% 20%, rgba(120, 210, 255, .16), transparent 70%);
-    mix-blend-mode: screen;
-    opacity: .6;
-}
-
-html[data-theme='got'] .hero::after {
-    content: '';
-    position: absolute;
-    left: -15%;
-    right: -15%;
-    bottom: 0;
-    height: 45%;
-    z-index: 1;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse 30% 60% at 15% 100%, rgba(205, 220, 235, .24), transparent 70%),
-        radial-gradient(ellipse 28% 50% at 50% 100%, rgba(205, 220, 235, .18), transparent 70%),
-        radial-gradient(ellipse 32% 58% at 85% 100%, rgba(205, 220, 235, .22), transparent 70%);
-}
-
-html[data-theme='got'] .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background:
-        radial-gradient(circle at 0 0, rgba(225, 238, 255, .24), transparent 16%),
-        radial-gradient(circle at 100% 0, rgba(225, 238, 255, .24), transparent 16%),
-        radial-gradient(circle at 0 100%, rgba(225, 238, 255, .16), transparent 14%),
-        radial-gradient(circle at 100% 100%, rgba(225, 238, 255, .16), transparent 14%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    html[data-theme='got']:not(.day) .hero__scene--night::before {
-        animation: aurora 12s ease-in-out infinite alternate;
-    }
-
-    html[data-theme='got'] .hero::after {
-        animation: fog-roll 26s ease-in-out infinite alternate;
-    }
-}
-
-@keyframes aurora {
-    from {
-        opacity: .3;
-        transform: translateX(-3%) skewX(-5deg);
-    }
-
-    to {
-        opacity: .95;
-        transform: translateX(3%) skewX(5deg);
-    }
-}
-
-@keyframes fog-roll {
-    to {
-        transform: translateX(9%);
     }
 }
 
@@ -682,38 +524,6 @@ html[data-theme='got'] .territory::after {
 html[data-theme='got'] .rule {
     height: 18px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 18'%3E%3Cg fill='%23c9a64e'%3E%3Cpath d='M0 8.5h92v1H0zM228 8.5h92v1h-92z' opacity='.6'/%3E%3Ccircle cx='103' cy='9' r='3.2'/%3E%3Crect x='106' y='7.3' width='14' height='3.4' rx='1'/%3E%3Crect x='120' y='2' width='4' height='14' rx='1.5'/%3E%3Cpath d='M124 6.4 212 7.6 222 9 212 10.4 124 11.6z'/%3E%3C/g%3E%3Cpath d='M128 9h78' stroke='%2306080b' stroke-opacity='.35'/%3E%3C/svg%3E") center / 320px 18px no-repeat;
-}
-
-/* ---------- House motto in the footer ---------- */
-
-html[data-theme='got'] .site-footer__house {
-    display: grid;
-    justify-items: center;
-    gap: .2rem;
-    margin-bottom: 1.4rem;
-    font-family: var(--font-display);
-    font-style: normal;
-    font-weight: 600;
-    letter-spacing: .3em;
-    text-transform: uppercase;
-    color: var(--brass);
-}
-
-html[data-theme='got'] .site-footer__house::before {
-    content: '';
-    width: 3.2rem;
-    height: 3.2rem;
-    margin-bottom: .3rem;
-    background: url('../../assets/img/got/sigil.svg') center / contain no-repeat;
-}
-
-html[data-theme='got'] .site-footer__house span {
-    font-family: var(--font);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: .04em;
-    text-transform: none;
-    color: var(--muted-on-night);
 }
 
 /* ---------- A raven carries the message off (js/modules/telegraph.js) ---------- */

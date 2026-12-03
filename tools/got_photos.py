@@ -5,8 +5,8 @@ Commons under a Creative Commons licence. The licences require a credit, which
 the site prints in its footer while the theme is on (see index.html), and this
 script writes the same details to assets/img/got/CREDITS.md.
 
-    night hero   Kirkjufell, Iceland, under the aurora  (filmed for beyond the Wall)
-    day hero     Doune Castle, Scotland                  (Winterfell in the first episode)
+    night hero   Dunluce Castle at sunset, Northern Ireland  (the Iron Islands)
+    day hero     Dunluce Castle on a cloudy day             (the Iron Islands)
     ice band     Svinafellsjokull glacier, Iceland       (beyond the Wall)
     road band    The Dark Hedges, Northern Ireland       (the Kingsroad)
 
@@ -27,15 +27,15 @@ UA = {"User-Agent": "portfolio-scenery-fetch/1.0 (personal static site)"}
 
 # name: (Commons file, crop as fractions (left, top, right, bottom), portrait focus x or None, place)
 PHOTOS = {
-    "kirkjufell-night": ("Aurora Borealis activity on top of the Kirkjufell mountain in September 2018.jpg",
-                         (0, .085, 1, .87), .56, "Kirkjufell, Iceland"),
-    "doune-day": ("Doune Castle - geograph.org.uk - 4293414.jpg", (0, .09, 1, .935), .30, "Doune Castle, Scotland"),
+    "dunluce-dusk": ("Dunluce Castle sunset 2 (149849950).jpg", (0, .06, 1, 1), .14,
+                     "Dunluce Castle at sunset, Northern Ireland"),
+    "dunluce-day": ("Dunluce Castle on a cloudy day.jpg", (0, .18, 1, 1), .52, "Dunluce Castle, Northern Ireland"),
     "glacier": ("Svínafellsjökull 01.jpg", (.08, .1, .92, .9), None, "Svínafellsjökull, Iceland"),
     "dark-hedges": ("Dark Hedges near Armoy, Co Antrim.jpg", (.13, 0, .87, 1), None, "The Dark Hedges, Northern Ireland"),
 }
 WEBP_Q, JPEG_Q = 70, 80
 # Grass and stonework cost the most bytes; the backdrops sit under a dark overlay anyway.
-QUALITY = {"doune-day": (64, 76), "dark-hedges": (62, 74)}
+QUALITY = {"dunluce-day": (64, 76), "dark-hedges": (62, 74)}
 
 
 def commons(title):
@@ -107,5 +107,8 @@ for name, (title, frac, focus, place) in PHOTOS.items():
 with open(os.path.join(OUT_DIR, "CREDITS.md"), "w", encoding="utf-8") as f:
     f.write("# Photo credits (surprise theme)\n\nReal photographs of Game of Thrones filming locations, "
             "from Wikimedia Commons. Changes: cropped, smoothed and resized by tools/got_photos.py.\n\n"
-            + "\n".join(credits) + "\n")
+            + "\n".join(credits) + "\n"
+            "\n## Art\n\n- **sigil.svg**: [Wyvern](https://game-icons.net/1x1/lorc/wyvern.html) by Lorc, game-icons.net, "
+            "[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Recoloured gold, background removed.\n"
+            "- **dragon.svg**, **raven.svg**: drawn for this site.\n")
 print("\n".join(credits))
