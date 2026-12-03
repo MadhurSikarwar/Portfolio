@@ -1,0 +1,78 @@
+/*
+ * Achievements: three commendation cards with brass stars (royal records under
+ * wax seals in the winter theme, see css/themes/got.css).
+ */
+.honours {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+    max-width: 62rem;
+    margin: 1.6rem auto 0;
+    padding: 0;
+    list-style: none;
+}
+
+.honour {
+    --tilt: -.6deg;
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: .35rem .9rem;
+    padding: 1.1rem 1.2rem 1.1rem 1.1rem;
+    transform: rotate(var(--tilt));
+}
+
+.honour:nth-child(2) {
+    --tilt: .5deg;
+}
+
+.honour:nth-child(3) {
+    --tilt: -.25deg;
+}
+
+/* A brass star, lit from the upper left like everything else on the page */
+.honour__mark {
+    grid-row: 1 / span 3;
+    width: 2.9rem;
+    aspect-ratio: 1;
+    margin-top: .15rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #f1d595, #b8893f 48%, #6f4c1b 100%);
+    box-shadow: 1px 3px 4px rgba(40, 22, 6, .5), inset 0 0 0 2px rgba(80, 52, 16, .45);
+    position: relative;
+}
+
+.honour__mark::after {
+    content: '';
+    position: absolute;
+    inset: 17%;
+    background: linear-gradient(135deg, #5d3e12, #3c2809);
+    clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 61%, 80% 98%, 50% 76%, 20% 98%, 30% 61%, 0 38%, 38% 36%);
+}
+
+.honour__rank {
+    margin: 0;
+    font-size: 1.9rem;
+    color: var(--red);
+}
+
+.honour__what {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.5;
+}
+
+.honour__link {
+    justify-self: start;
+    font-family: var(--font-body);
+    font-size: .88rem;
+}
+
+@media (max-width: 860px) {
+    .honours {
+        grid-template-columns: 1fr;
+        gap: .8rem;
+        max-width: 30rem;
+    }
+}

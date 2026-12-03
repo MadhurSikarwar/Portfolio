@@ -1,12 +1,23 @@
-/* Projects: wanted posters pinned to a plank board */
+/*
+ * Projects: wanted posters pinned to a plank board. The wall is a photo of real
+ * weathered planks (tools/textures.py builds it as a mirrored tile, so it repeats
+ * down tall phone layouts without a seam), darkened at the edges.
+ */
 .board {
-    padding: 2.5rem 1.5rem;
+    --board-photo: image-set(url('../../assets/img/textures/board-planks.webp') type('image/webp'),
+            url('../../assets/img/textures/board-planks.jpg') type('image/jpeg'));
+    padding: 2.6rem 1.4rem;
     background:
-        repeating-linear-gradient(90deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 160px),
-        repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 7px),
-        linear-gradient(#4a311d, var(--wood));
+        radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, .5) 100%),
+        var(--board-photo) top center / 100% auto repeat-y,
+        var(--wood);
     border: 10px solid var(--wood-dark);
     box-shadow: inset 0 0 40px rgba(0, 0, 0, .6);
+}
+
+/* Fetched as the board comes near (js/modules/scenery.js) */
+html.lazy-scenery .board:not(.is-near) {
+    --board-photo: none;
 }
 
 .bounties {
@@ -17,32 +28,44 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 2.5rem 2rem;
+    align-items: stretch;
+    gap: 2.4rem 1.6rem;
 }
 
 .bounty {
     --tilt: 0deg;
-    flex: 0 1 20rem;
     min-width: 0;
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 1.9rem 1.4rem 1.4rem;
+    gap: .9rem;
+    padding: 1.7rem 1rem 1.2rem;
     text-align: center;
     transform: rotate(var(--tilt));
     transition: transform .25s ease;
 }
 
+/* The three strongest get the large posters, a row of their own */
+.bounty--featured {
+    flex: 1 1 18.5rem;
+    max-width: 23rem;
+}
+
+.bounty--minor {
+    flex: 1 1 26rem;
+    max-width: 31rem;
+}
+
 .bounty:nth-child(3n + 1) {
-    --tilt: -1.4deg;
+    --tilt: -.8deg;
 }
 
 .bounty:nth-child(3n + 2) {
-    --tilt: 1deg;
+    --tilt: .6deg;
 }
 
 .bounty:nth-child(3n) {
-    --tilt: -.5deg;
+    --tilt: -.3deg;
 }
 
 .bounty:hover,
@@ -50,72 +73,167 @@
     transform: rotate(0deg) translateY(-4px);
 }
 
-.bounty__title {
-    font-size: 1.7rem;
-    margin: .4rem 0 .5rem;
+/* ---------- The photograph: a print with a white border, pinned on ---------- */
+
+.photo {
+    margin: 0;
+    padding: .4rem .4rem 0;
+    background: #f1ebdc;
+    box-shadow: 0 1px 1px rgba(60, 38, 18, .4), 2px 7px 14px -5px rgba(30, 16, 4, .6);
 }
 
-.bounty__for {
-    margin: 0 0 .8rem;
-    padding-bottom: .5rem;
-    font-size: .95rem;
-    text-transform: uppercase;
-    letter-spacing: .08em;
+/* The screenshot itself is never filtered or tinted */
+.photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: #17130f;
+}
+
+.photo figcaption {
+    padding: .35rem .2rem .4rem;
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: .8rem;
+    line-height: 1.4;
     color: var(--ink-soft);
+}
+
+.bounty__photo {
+    cursor: pointer;
+    rotate: .5deg;
+}
+
+.bounty:nth-child(even) .bounty__photo {
+    rotate: -.7deg;
+}
+
+/* ---------- The particulars ---------- */
+
+.bounty__text {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.bounty__kind {
+    margin: 0;
+    font-family: var(--font);
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--ink-soft);
+}
+
+.bounty__title {
+    font-size: 1.7rem;
+    margin: .25rem 0 .55rem;
+    padding-bottom: .55rem;
     border-bottom: 1px solid rgba(43, 29, 18, .4);
 }
 
 .bounty__summary {
     flex-grow: 1;
-    margin: 0 0 1rem;
-    font-size: 1.05rem;
-    line-height: 1.5;
+    margin: 0 0 .8rem;
+    font-size: .95rem;
+    line-height: 1.55;
 }
 
 .bounty__tools {
-    margin: 0 0 1rem;
-    font-size: .95rem;
-    font-weight: 500;
+    margin: 0 0 .9rem;
+    font-family: var(--font);
+    font-size: .88rem;
+    letter-spacing: .03em;
     color: var(--red);
 }
 
+/* The full account on its own line; "Code" and "Live demo" together beneath it */
+.bounty__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .45rem;
+}
+
 .bounty .btn {
-    align-self: center;
+    width: min(14rem, 100%);
     font-size: .95rem;
+}
+
+.bounty__links {
+    display: flex;
+    justify-content: center;
+    gap: 1.4rem;
+}
+
+.bounty__link {
+    white-space: nowrap;
+    font-family: var(--font);
+    font-size: .95rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink);
+    text-underline-offset: 4px;
+}
+
+.bounty__link:hover {
+    color: var(--red);
+    text-decoration-thickness: 2px;
+}
+
+@media (pointer: coarse) {
+    .bounty__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding-inline: .4rem;
+    }
+}
+
+/* Smaller posters lie on their side where there is room: print left, words right */
+@media (min-width: 900px) {
+    .bounty--minor {
+        display: grid;
+        grid-template-columns: 13.5rem minmax(0, 1fr);
+        align-items: center;
+        gap: 1.1rem;
+        text-align: left;
+    }
+
+    .bounty--minor .bounty__title {
+        font-size: 1.4rem;
+    }
+
+    .bounty--minor .bounty__actions {
+        align-items: flex-start;
+    }
+
+    .bounty--minor .btn {
+        width: auto;
+    }
 }
 
 @media (max-width: 520px) {
     .board {
-        padding: 2rem 1rem;
+        padding: 1.8rem .8rem;
         border-width: 6px;
+        background-size: auto, 220% auto, auto; /* keep the planks (or stones) life-sized on a narrow board */
+    }
+
+    .bounties {
+        gap: 1.8rem;
+    }
+
+    .bounty--featured,
+    .bounty--minor {
+        flex-basis: 100%;
     }
 }
 
-/* "Live" ink stamp on posters whose project has a deployed site; links to it */
-.bounty__live {
-    position: absolute;
-    z-index: 1;
-    top: 1rem;
-    right: .9rem;
-    padding: .05rem .55rem;
-    border: 3px double var(--red);
-    border-radius: 3px;
-    font-family: var(--font);
-    font-weight: 700;
-    font-size: .85rem;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--red);
-    opacity: .82;
-    transform: rotate(10deg);
-    mix-blend-mode: multiply;
-    transition: opacity .2s ease, transform .2s ease, background-color .2s ease;
-}
-
-.bounty__live:hover,
-.bounty__live:focus-visible {
-    opacity: 1;
-    background-color: rgba(143, 29, 20, .1);
-    transform: rotate(6deg) scale(1.08);
+@media (max-width: 360px) {
+    .bounty__title {
+        font-size: 1.35rem;
+    }
 }

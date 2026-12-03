@@ -1,32 +1,48 @@
 import { el } from '../utils/dom.js';
 
 /**
- * Newspaper front page: the first dispatch is the lead story, set beside a
- * small "situation wanted" advertisement; the rest run as columns beneath.
- * Result and date print only when they are filled in.
+ * Newspaper front page: the newest update is the lead story, set beside a small
+ * "situation wanted" advertisement; older ones run as columns beneath, then a
+ * line each for other hackathon builds.
  *
  * @param {HTMLElement} container
  * @param {import('../data/dispatches.js').Dispatch[]} dispatches
+ * @param {{ name: string, note: string, link: string }[]} sideTrails
  */
-export function renderGazette(container, dispatches) {
+export function renderGazette(container, dispatches, sideTrails) {
     const [lead, ...rest] = dispatches;
-    const front = el('div', { class: 'gazette__front' }, [story(lead, 'gazette__lead'), advert()]);
+    const parts = [el('div', { class: 'gazette__front' }, [story(lead, 'gazette__lead'), advert()])];
     // The columns (and the rule above them) only print when there are more stories.
-    container.replaceChildren(
-        front,
-        ...(rest.length ? [el('div', { class: 'gazette__columns' }, rest.map((d) => story(d, 'gazette__story')))] : []),
-    );
+    if (rest.length) parts.push(el('div', { class: 'gazette__columns' }, rest.map((d) => story(d, 'gazette__story'))));
+    if (sideTrails.length) parts.push(notices(sideTrails));
+    container.replaceChildren(...parts);
 }
 
 function story(dispatch, className) {
-    const dateline = [dispatch.event, dispatch.date, dispatch.result].filter(Boolean).join(', ');
     return el('article', { class: className }, [
-        el('p', { class: 'gazette__dateline' }, [dateline]),
+        el('p', { class: 'gazette__dateline' }, [`${dispatch.date} · ${dispatch.subject}`]),
         el('h3', { class: 'gazette__headline display' }, [dispatch.headline]),
         el('p', { class: 'gazette__body' }, [dispatch.body]),
-        el('a', { class: 'gazette__link', href: dispatch.repo, target: '_blank', rel: 'noopener', 'data-got': 'Read the full tale on GitHub' }, [
-            'Read the full account on GitHub',
+        el('a', { class: 'gazette__link', href: dispatch.link, target: '_blank', rel: 'noopener' }, [
+            el('span', { 'data-got': 'Read the record on GitHub' }, ['See the commit on GitHub']),
+            el('span', { class: 'visually-hidden' }, [` for ${dispatch.headline}`]),
         ]),
+    ]);
+}
+
+function notices(sideTrails) {
+    return el('div', { class: 'gazette__notices' }, [
+        el('h3', { class: 'gazette__notices-title', 'data-got': 'Other campaigns' }, ['Other expeditions']),
+        el(
+            'ul',
+            {},
+            sideTrails.map((trail) =>
+                el('li', {}, [
+                    el('a', { href: trail.link, target: '_blank', rel: 'noopener' }, [trail.name]),
+                    ` — ${trail.note}`,
+                ]),
+            ),
+        ),
     ]);
 }
 
@@ -35,9 +51,7 @@ function advert() {
     return el('aside', { class: 'gazette__ad', 'aria-label': 'Advertisement' }, [
         el('p', { class: 'gazette__ad-kicker', 'data-got': 'Sworn service sought' }, ['Situation wanted']),
         el('p', { class: 'gazette__ad-title display', 'data-got': 'Able hand seeks a house to serve' }, ['Able hand seeks internship']),
-        el('p', { class: 'gazette__ad-body' }, [
-            'Writes C, C++, Python and TypeScript. Builds firmware, servers and front ends, and finishes what gets started.',
-        ]),
-        el('a', { class: 'gazette__ad-link', href: '#telegraph', 'data-got': 'Send a raven to the Rookery' }, ['Enquire at the Telegraph Office']),
+        el('p', { class: 'gazette__ad-body' }, ['Builds firmware, servers and front ends, and finishes what gets started.']),
+        el('a', { class: 'gazette__ad-link', href: '#telegraph', 'data-got': 'Write to the Rookery' }, ['Enquire at the Telegraph Office']),
     ]);
 }

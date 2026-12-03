@@ -70,6 +70,7 @@
     margin-top: calc(var(--pin) * .45);
     padding: .1rem .5rem;
     white-space: nowrap;
+    font-family: var(--font);
     font-size: .95rem;
     font-weight: 500;
     text-transform: uppercase;
@@ -119,5 +120,25 @@
     .territory__label {
         font-size: .68rem;
         padding: 0 .3rem;
+    }
+}
+
+/* A wider target than the pin itself, for fingers */
+@media (pointer: coarse) {
+    .territory__pin::after {
+        content: '';
+        position: absolute;
+        inset: -.5rem -.25rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .territory__label {
+        max-width: 4.9rem;
+        font-size: .6rem;
+        letter-spacing: .02em;
+        line-height: 1.2;
+        white-space: normal;
+        text-align: center;
     }
 }

@@ -1,7 +1,11 @@
 .section {
     max-width: var(--content-width);
     margin: 0 auto;
-    padding: 6rem 1.5rem;
+    padding: 5rem 1.5rem;
+}
+
+.section--tight {
+    padding-block: 2.8rem 1.5rem;
 }
 
 /* Sections are numbered like the game's chapters: "Chapter I" ... "Chapter VI" */
@@ -11,11 +15,28 @@ main {
 
 /* Headings sit on the centre line, like the game's chapter cards */
 .section__title {
-    font-size: var(--step-3);
+    font-size: min(var(--step-3), 10vw); /* the longest heading still fits a 320px phone */
     margin: 0 0 .9rem;
     text-align: center;
+    line-height: 1.1;
     color: var(--parchment);
     counter-increment: chapter;
+}
+
+.section__name {
+    display: block;
+}
+
+/* The plain name of what is here, under the in-world one */
+.section__plain {
+    display: block;
+    margin-top: .4rem;
+    font-family: var(--font-body);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.02rem;
+    line-height: 1.4;
+    color: var(--text-on-night);
 }
 
 .section__title::before {
@@ -24,7 +45,8 @@ main {
     content: 'Chapter ' counter(chapter, upper-roman) / '';
     display: block;
     margin-bottom: .55rem;
-    font-size: .95rem;
+    font-family: var(--font);
+    font-size: .85rem;
     font-weight: 500;
     letter-spacing: .32em;
     color: var(--brass);
@@ -42,12 +64,11 @@ main {
 
 .section__lede {
     color: var(--muted-on-night);
-    max-width: 38rem;
-    margin: 0 auto 3rem;
+    max-width: 36rem;
+    margin: 0 auto 2.6rem;
     text-align: center;
-    font-weight: 300;
-    font-size: var(--step-1);
-    line-height: 1.4;
+    font-size: 1.1rem;
+    line-height: 1.55;
 }
 
 /* Divider between sections: a thin brass line with a diamond */
@@ -63,7 +84,7 @@ main {
     text-align: center;
     padding: 2.5rem 1.5rem 3rem;
     color: var(--muted-on-night);
-    font-weight: 300;
+    font-size: .95rem;
     border-top: 1px solid var(--brass-line);
 }
 
@@ -86,6 +107,10 @@ main {
 
 @media (max-width: 520px) {
     .section {
-        padding: 4.5rem 1.1rem;
+        padding: 3.8rem 1.1rem;
+    }
+
+    .section--tight {
+        padding-block: 2.2rem 1rem;
     }
 }

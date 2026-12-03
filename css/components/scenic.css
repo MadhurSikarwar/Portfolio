@@ -56,3 +56,8 @@
 .scenic .section__lede {
     color: var(--text-on-night);
 }
+
+/* Fetched as the band comes near (js/modules/scenery.js) */
+html.lazy-scenery .scenic:not(.is-near)::before {
+    background-image: none;
+}

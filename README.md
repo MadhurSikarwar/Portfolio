@@ -27,7 +27,9 @@ open to remote work.
 
 ## Hackathons
 
-- **Yugaantar DevForge:** LatticeLock, post-quantum file protection with verifiable access decisions (Track 4).
+- **Hack4Soc** (organised by Qualcomm): Top 10 nationally.
+- **BIT N BUILD** (Google Developer Groups): Rank 5 in Karnataka.
+- **Yugaantar DevForge** (Scaler School of Technology): Top 2 in Track 4 with LatticeLock, post-quantum file protection with verifiable access decisions.
 - **Suraksha Hackathon:** [Suraksha Intelligence](https://github.com/MadhurSikarwar/Suraksha-Hackathon), checks property title deeds for fraud with a multi-modal AI pipeline (OpenCV, LayoutLM) behind a React and FastAPI app.
 - **SustainX:** [TideLine](https://github.com/MadhurSikarwar/SustainX-Hackathon), scores coastal pollution hotspots from 0 to 100 using sewage load, population, debris history, citizen reports and satellite turbidity, for UN SDG 14.
 - **Hacknite:** [a cheating detection system](https://github.com/MadhurSikarwar/Emotion-Tracking-Hacknite-Hackathon-) built around two trackers, one reading emotion from the face and one following eye movement.
@@ -42,7 +44,22 @@ open to remote work.
 
 ---
 
-<sub>This repository is the source of my portfolio site: plain HTML, CSS and JavaScript, no build step.
-Run it locally with `python -m http.server 8000`. Background scenery: Red Dead Redemption 2 screenshots
-© Rockstar Games, used for non-commercial fan purposes; the site is not affiliated with Rockstar Games.
-Font: Oswald (SIL Open Font License, `assets/fonts/OFL.txt`).</sub>
+## This repository
+
+The source of my portfolio site: plain HTML, CSS and JavaScript, no build step. It has two themes, a Red
+Dead Redemption 2 inspired frontier and a Game of Thrones inspired winter kingdom (`?theme=got`), each with
+day and night.
+
+Run it locally with `python -m http.server 8000`.
+
+| Where | What it holds |
+| --- | --- |
+| `js/data/` | Projects, news, map landmarks and skills: edit these to change what the site says |
+| `css/themes/got.css` | Everything that makes the winter theme |
+| `tools/` | Pillow scripts that rebuild the photographs, textures and project screenshots |
+
+<sub>Frontier scenery: Red Dead Redemption 2 screenshots © Rockstar Games. Winter scenery: photographs of
+filming locations from Wikimedia Commons (`assets/img/got/CREDITS.md`). Board textures:
+`assets/img/textures/CREDITS.md`. Project screenshots: `assets/img/projects/CREDITS.md`. Fonts: Oswald,
+Libre Caslon Text, Cinzel and EB Garamond (SIL Open Font License, `assets/fonts/OFL.txt`). Fan work for
+non-commercial use, not affiliated with Rockstar Games or HBO.</sub>

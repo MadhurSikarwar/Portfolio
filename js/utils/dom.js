@@ -30,3 +30,18 @@ export function $(selector, root = document) {
     if (!node) throw new Error(`Missing element: ${selector}`);
     return node;
 }
+
+/**
+ * A project photograph (assets/img/projects/, built by tools/project_shots.py):
+ * WebP at two widths with a JPEG fallback, fetched only as it nears the screen.
+ *
+ * @param {{ name: string, alt: string }} shot
+ * @param {string} sizes  The `sizes` attribute for the layout it sits in.
+ */
+export function picture(shot, sizes) {
+    const base = `assets/img/projects/${shot.name}`;
+    return el('picture', {}, [
+        el('source', { type: 'image/webp', srcset: `${base}-640.webp 640w, ${base}-1280.webp 1280w`, sizes }),
+        el('img', { src: `${base}-640.jpg`, width: '640', height: '400', alt: shot.alt, loading: 'lazy', decoding: 'async' }),
+    ]);
+}

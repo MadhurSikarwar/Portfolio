@@ -1,8 +1,11 @@
 /*
  * Motion layer, loaded last: scroll reveals (js/modules/reveal.js), pointer
- * tilt (js/modules/tilt.js), the hero parallax and film grain.
- * Every entrance uses `animation-fill-mode: backwards`, so once it has played
- * the element's own transform (tilts, hover lifts) is back in charge.
+ * tilt (js/modules/tilt.js), the hero parallax, the weather that carries a
+ * theme change (js/modules/theme.js) and film grain.
+ *
+ * One rule for all of it: things have weight. They set off, arrive, and settle
+ * once. Every entrance uses `animation-fill-mode: backwards`, so once it has
+ * played the element's own transform (tilts, hover lifts) is back in charge.
  */
 
 /* ---------- Scroll reveals ---------- */
@@ -13,32 +16,30 @@
 }
 
 .reveal-ready [data-reveal='title'].is-revealed {
-    animation: reveal-title .9s cubic-bezier(.2, .8, .2, 1) backwards;
+    animation: reveal-fade .7s cubic-bezier(.2, .8, .2, 1) backwards;
 }
 
 .reveal-ready [data-reveal='title'].is-revealed::after {
-    animation: brush-draw .7s cubic-bezier(.6, 0, .2, 1) .35s backwards;
+    animation: brush-draw .6s cubic-bezier(.6, 0, .2, 1) .25s backwards;
 }
 
 .reveal-ready [data-reveal='fade'].is-revealed {
-    animation: reveal-fade .9s ease .15s backwards;
+    animation: reveal-fade .7s ease .1s backwards;
 }
 
-/* Paper pinned up: rises from below while swinging level */
+/* The résumé is lifted into its clip */
 .reveal-ready [data-reveal='rise'].is-revealed {
-    animation: reveal-rise 1s cubic-bezier(.2, .85, .25, 1) .1s backwards;
+    animation: reveal-rise .8s cubic-bezier(.2, .8, .25, 1) .05s backwards;
 }
 
 /*
- * Ride in from the side and settle on the centre line. reveal.js sets --from
- * (-1 left, 1 right); the paper swings level as it arrives, overshoots a touch
- * and comes to rest. Bounty posters follow one another using their --i.
+ * A sheet laid on the table: it comes down a short way, still slightly askew,
+ * and settles. Sheets that arrive together follow one another using their --i.
  */
-.reveal-ready [data-reveal='slide'].is-revealed {
-    animation: reveal-slide 1.05s cubic-bezier(.22, 1.12, .36, 1) calc(var(--i, 0) * 120ms) backwards;
+.reveal-ready [data-reveal='settle'].is-revealed {
+    animation: reveal-settle .75s cubic-bezier(.2, .75, .25, 1) calc(var(--i, 0) * 80ms) backwards;
 }
 
-/* The page clips sideways, so a piece arriving from off to the side never adds a scrollbar */
 main {
     overflow-x: clip;
 }
@@ -46,33 +47,25 @@ main {
 /* Trails spread out from home camp once the map is up */
 .reveal-ready .territory[data-reveal] .territory__trails {
     clip-path: circle(0% at var(--camp-x, 50%) var(--camp-y, 50%));
-    transition: clip-path 1.8s cubic-bezier(.45, 0, .2, 1) .7s;
+    transition: clip-path 1.6s cubic-bezier(.45, 0, .2, 1) .45s;
 }
 
 .reveal-ready .territory[data-reveal].is-revealed .territory__trails {
     clip-path: circle(75% at var(--camp-x, 50%) var(--camp-y, 50%));
 }
 
-/* Pins wait until the map has slid in, then drop (their animation is in territory.css) */
+/* Pins wait until the map has settled, then drop (their animation is in territory.css) */
 .reveal-ready .territory[data-reveal]:not(.is-revealed) .territory__pin {
     animation: none;
     opacity: 0;
 }
 
-.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(1) { animation-delay: .75s; }
-.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(2) { animation-delay: .83s; }
-.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(3) { animation-delay: .91s; }
-.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(4) { animation-delay: .99s; }
-.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(5) { animation-delay: 1.07s; }
-.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(6) { animation-delay: 1.15s; }
-
-@keyframes reveal-title {
-    from {
-        opacity: 0;
-        transform: translateY(.35em);
-        letter-spacing: .18em;
-    }
-}
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(1) { animation-delay: .5s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(2) { animation-delay: .58s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(3) { animation-delay: .66s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(4) { animation-delay: .74s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(5) { animation-delay: .82s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(6) { animation-delay: .9s; }
 
 @keyframes brush-draw {
     from {
@@ -94,17 +87,17 @@ main {
 @keyframes reveal-rise {
     from {
         opacity: 0;
-        transform: translateY(70px) rotate(-2.5deg);
+        transform: translateY(34px) rotate(-.6deg);
     }
 }
 
-@keyframes reveal-slide {
-    0% {
+@keyframes reveal-settle {
+    from {
         opacity: 0;
-        transform: translateX(calc(var(--from, -1) * min(22vw, 260px))) rotate(calc(var(--from, -1) * 4deg));
+        transform: translateY(22px) rotate(calc(var(--from, -1) * 1deg));
     }
 
-    45% {
+    65% {
         opacity: 1;
     }
 }
@@ -133,8 +126,8 @@ main {
 .poster-tilt {
     position: relative;
     z-index: 2;
-    width: min(30rem, 100%);
-    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    width: min(44rem, 100%);
+    transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform .6s cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -156,10 +149,10 @@ main {
 
 .bounty:hover,
 .bounty:focus-within {
-    --lift: -6px;
+    --lift: -4px;
     --rot: 0deg;
     transform: perspective(900px) translateY(var(--lift)) rotate(var(--rot)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 30px 50px -16px rgba(0, 0, 0, .85);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 28px 44px -18px rgba(0, 0, 0, .85);
 }
 
 .bounty.is-tilting {
@@ -188,7 +181,7 @@ main {
 
 @keyframes hero-drift {
     to {
-        translate: 0 30vh;
+        translate: 0 18vh;
     }
 }
 
@@ -198,29 +191,122 @@ main {
     }
 }
 
-/* ---------- Film grain over everything ---------- */
+/* ---------- Resting what can't be seen (js/modules/scenery.js) ---------- */
+
+.hero.is-offstage .hero__cue svg,
+.is-away .hero__cue svg,
+.is-away .realm-btn::after {
+    animation-play-state: paused;
+}
+
+/* ---------- The change of worlds: weather rolls in, and out ---------- */
+
+/*
+ * Built on demand by js/modules/theme.js (keep the durations in step with it).
+ * It never takes a click: pointer-events pass straight through.
+ */
+.realm-shift {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 0 1.5rem;
+    overflow: hidden;
+    pointer-events: none;
+    animation: weather-in .48s cubic-bezier(.45, 0, .55, 1) both;
+}
+
+.realm-shift__bank {
+    position: absolute;
+    inset: -12%;
+    animation: weather-drift 2.4s cubic-bezier(.25, .5, .5, 1) both;
+}
+
+/* Cold mist off the northern sea */
+.realm-shift--to-got .realm-shift__bank {
+    background:
+        radial-gradient(ellipse 55% 32% at 24% 68%, rgba(205, 220, 234, .75), transparent 70%),
+        radial-gradient(ellipse 50% 36% at 78% 34%, rgba(150, 172, 194, .65), transparent 72%),
+        radial-gradient(ellipse 80% 30% at 50% 92%, rgba(222, 233, 242, .7), transparent 70%),
+        linear-gradient(rgba(22, 31, 42, .98), rgba(66, 83, 101, .98));
+}
+
+/* Warm dust kicked up on the trail home */
+.realm-shift--to-rdr .realm-shift__bank {
+    background:
+        radial-gradient(ellipse 55% 32% at 74% 70%, rgba(222, 178, 112, .7), transparent 70%),
+        radial-gradient(ellipse 50% 36% at 22% 36%, rgba(160, 104, 56, .65), transparent 72%),
+        radial-gradient(ellipse 80% 30% at 50% 94%, rgba(226, 190, 132, .65), transparent 70%),
+        linear-gradient(rgba(36, 22, 12, .98), rgba(98, 64, 36, .98));
+}
+
+.realm-shift__line {
+    position: relative;
+    margin: 0;
+    text-align: center;
+    text-transform: uppercase;
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 5vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: .2em;
+    color: #eef2f6;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .65);
+    animation: weather-line .5s ease .22s both;
+}
+
+.realm-shift--to-rdr .realm-shift__line {
+    font-family: 'Chinese Rocks', 'Oswald', sans-serif;
+    font-weight: 700;
+    color: #f2e4c6;
+}
+
+.realm-shift.is-clearing {
+    animation: weather-out .75s cubic-bezier(.45, 0, .55, 1) forwards;
+}
+
+.realm-shift.is-skipped {
+    animation: weather-out .16s linear forwards;
+}
+
+@keyframes weather-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes weather-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes weather-drift {
+    from {
+        transform: translate3d(-5%, 4%, 0) scale(1.04);
+    }
+
+    to {
+        transform: translate3d(4%, -3%, 0) scale(1.1);
+    }
+}
+
+@keyframes weather-line {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+/* ---------- Film grain over everything (still: it is the paper and lens, not noise) ---------- */
 
 body::after {
     content: '';
     position: fixed;
-    inset: -50%;
+    inset: 0;
     z-index: 90;
     pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
-    opacity: .07;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    body::after {
-        animation: grain .8s steps(5) infinite;
-    }
-}
-
-@keyframes grain {
-    0% { transform: translate(0, 0); }
-    20% { transform: translate(-4%, 3%); }
-    40% { transform: translate(3%, -5%); }
-    60% { transform: translate(-6%, -2%); }
-    80% { transform: translate(5%, 4%); }
-    100% { transform: translate(0, 0); }
+    opacity: .055;
 }

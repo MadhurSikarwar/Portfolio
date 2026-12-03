@@ -1,9 +1,8 @@
 body {
-    font-family: var(--font);
+    font-family: var(--font-body);
     font-weight: 400;
     font-size: var(--step-0);
     line-height: 1.6;
-    letter-spacing: .015em;
     background: var(--night);
     color: var(--text-on-night);
     -webkit-font-smoothing: antialiased;
@@ -32,6 +31,7 @@ p {
 
 /* Worn, hand-cut edges for display lettering (filter defined in index.html) */
 .display {
+    font-family: var(--font-display);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: var(--tracking-display);

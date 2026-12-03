@@ -1,4 +1,4 @@
-const MAX_DEG = 6;
+const MAX_DEG = 2.5; // paper pinned to a wall barely moves
 
 /**
  * Paper that leans toward the pointer: elements marked `data-tilt` get

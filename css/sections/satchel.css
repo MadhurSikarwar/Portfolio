@@ -91,6 +91,7 @@
 
 .satchel__kind {
     margin: .1rem 0 .4rem;
+    font-family: var(--font);
     font-size: .9rem;
     text-transform: uppercase;
     letter-spacing: .1em;
@@ -98,8 +99,8 @@
 }
 
 .satchel__note {
+    max-width: 62ch;
     margin: 0;
-    font-weight: 300;
 }
 
 /* Too narrow for seven across: centred rows, so a short last row stays in the middle */

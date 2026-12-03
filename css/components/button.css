@@ -65,3 +65,33 @@
     gap: .75rem;
     justify-content: center;
 }
+
+/* Text-sized actions inside prose */
+.link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--red);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.link-btn:hover {
+    text-decoration-thickness: 2px;
+}
+
+@media (pointer: coarse) {
+    .btn {
+        min-height: 2.75rem;
+    }
+
+    a.btn {
+        align-content: center;
+    }
+
+    .link-btn {
+        min-height: 2.75rem;
+    }
+}

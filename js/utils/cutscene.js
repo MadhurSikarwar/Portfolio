@@ -1,33 +1,43 @@
-const CLOSE_FALLBACK_MS = 700;
+// A little longer than the closing animation, in case its end event never fires.
+const CLOSE_FALLBACK_MS = 360;
 
 /**
- * Cinematic close for a letterboxed dialog (styles in css/sections/dossier.css):
- * plays the closing animation, then closes. Escape and a click on the dimmed
- * backdrop (the dialog element itself) go through it too. Returns `close()`.
+ * Animated open and close for a themed dialog (motion in css/sections/dossier.css).
+ * Escape and a click on the dimmed backdrop (the dialog element itself) close it
+ * too. Opening again while it is still closing cancels the close, so quick repeat
+ * actions are never lost. Focus returns to the opener (native <dialog> behaviour).
  *
  * @param {HTMLDialogElement} dialog
- * @returns {() => void}
+ * @returns {{ open: () => void, close: () => void }}
  */
 export function initCutscene(dialog) {
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let fallback = 0;
+
+    const onEnd = (event) => {
+        if (event.target === dialog) finish();
+    };
+    const settle = () => {
+        clearTimeout(fallback);
+        dialog.removeEventListener('animationend', onEnd);
+        dialog.classList.remove('is-closing');
+    };
+    const finish = () => {
+        settle();
+        dialog.close();
+    };
+
+    const open = () => {
+        if (dialog.classList.contains('is-closing')) settle();
+        if (!dialog.open) dialog.showModal();
+    };
 
     const close = () => {
         if (!dialog.open || dialog.classList.contains('is-closing')) return;
-        if (reducedMotion) return dialog.close();
+        if (reducedMotion.matches) return dialog.close();
         dialog.classList.add('is-closing');
-
         // Whichever comes first, the end of the dialog's own 'hold' animation
         // or the fallback timer, finishes the close exactly once.
-        let fallback = 0;
-        const onEnd = (event) => {
-            if (event.target === dialog) finish();
-        };
-        const finish = () => {
-            clearTimeout(fallback);
-            dialog.removeEventListener('animationend', onEnd);
-            dialog.classList.remove('is-closing');
-            dialog.close();
-        };
         fallback = window.setTimeout(finish, CLOSE_FALLBACK_MS);
         dialog.addEventListener('animationend', onEnd);
     };
@@ -42,5 +52,5 @@ export function initCutscene(dialog) {
         if (event.target === dialog) close();
     });
 
-    return close;
+    return { open, close };
 }

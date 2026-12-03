@@ -1,9 +1,15 @@
 import { STORAGE_KEYS } from '../config.js';
+import { preloadImage } from '../utils/images.js';
 
 /*
  * The surprise: one button turns the whole frontier into a winter kingdom
  * (css/themes/got.css) and back. <html data-theme="got"> drives every style;
  * js/boot.js sets it before first paint, from ?theme=got or the saved choice.
+ *
+ * The change is weather, not a curtain call: a bank of cold mist (or warm dust
+ * on the way home) rolls over the view, the new world is set behind it, and it
+ * drifts off while the hero settles into place. It lets clicks through, and any
+ * click or Escape skips to the end.
  *
  * Words change too. Any element with data-got="..." shows that text in the
  * kingdom; its own text is remembered and put back on the way home. Code that
@@ -19,16 +25,19 @@ export const currentTheme = () => (document.documentElement.dataset.theme === 'g
 export const t = (rdr, got) => (currentTheme() === 'got' ? got : rdr);
 
 const LINES = { got: 'Winter is coming', rdr: 'Back to the frontier' };
-const FADE_IN_MS = 900; // the screen goes dark (matches .realm-shift in got.css)
-const HOLD_MS = 1100; // the line is read
-const READY_CAP_MS = 2500; // never wait longer than this for fonts and the photo
+// keep these in step with the .realm-shift animations in css/components/motion.css
+const COVER_MS = 480; // the weather closes in
+const HOLD_MS = 360; // the line is read
+const CLEAR_MS = 750; // it drifts away
+const SKIP_MS = 160;
+const READY_CAP_MS = 1400; // never wait longer than this for the new photograph
 
 /**
  * @param {HTMLButtonElement} button
  */
 export function initTheme(button) {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let busy = false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let skipCurrent = null;
 
     const render = () => {
         const got = currentTheme() === 'got';
@@ -46,25 +55,57 @@ export function initTheme(button) {
         document.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { theme } }));
     };
 
-    button.addEventListener('click', async () => {
-        if (busy) return;
-        const next = currentTheme() === 'got' ? 'rdr' : 'got';
-        if (reduced) return apply(next);
+    const change = (next) => {
+        if (reduced.matches) return apply(next);
 
-        busy = true;
-        const ready = preload(next);
-        const curtain = showCurtain(LINES[next], next);
-        await Promise.all([wait(FADE_IN_MS), Promise.race([ready, wait(READY_CAP_MS)])]);
-        apply(next);
-        curtain.classList.add('is-line');
-        await wait(HOLD_MS);
-        curtain.classList.add('is-out');
-        // Only the curtain's own fade-out ends it (the line's animation bubbles up too).
-        curtain.addEventListener('animationend', (event) => {
-            if (event.target === curtain && event.animationName === 'realm-out') curtain.remove();
+        const veil = showVeil(LINES[next], next);
+        const timers = [];
+        const later = (fn, ms) => timers.push(window.setTimeout(fn, ms));
+        let applied = false;
+        let done = false;
+
+        const reveal = () => {
+            if (applied) return;
+            applied = true;
+            apply(next);
+        };
+        const finish = (fadeMs) => {
+            if (done) return;
+            done = true;
+            timers.forEach(clearTimeout);
+            document.removeEventListener('keydown', onKey, true);
+            document.removeEventListener('pointerdown', skip, true);
+            skipCurrent = null;
+            reveal();
+            window.setTimeout(() => veil.remove(), fadeMs);
+        };
+        const skip = () => {
+            veil.classList.add('is-skipped');
+            finish(SKIP_MS);
+        };
+        const onKey = (event) => event.key === 'Escape' && skip();
+
+        skipCurrent = skip;
+        // After this click has finished, so it doesn't skip its own change.
+        later(() => {
+            document.addEventListener('keydown', onKey, true);
+            document.addEventListener('pointerdown', skip, true);
+        }, 0);
+
+        const covered = new Promise((resolve) => later(resolve, COVER_MS));
+        Promise.all([covered, ready(next)]).then(() => {
+            if (done) return;
+            reveal();
+            later(() => {
+                veil.classList.add('is-clearing');
+                finish(CLEAR_MS);
+            }, HOLD_MS);
         });
-        window.setTimeout(() => curtain.remove(), 2000); // in case animations are throttled
-        busy = false;
+    };
+
+    button.addEventListener('click', () => {
+        skipCurrent?.(); // a second press never queues behind the first
+        change(currentTheme() === 'got' ? 'rdr' : 'got');
     });
 
     // Opened already in the kingdom (saved choice or ?theme=got): set the words now.
@@ -84,39 +125,31 @@ function swapCopy(theme) {
     }
 }
 
-/** The full-screen cutscene, built on demand. */
-function showCurtain(line, theme) {
-    const curtain = document.createElement('div');
-    curtain.className = `realm-shift realm-shift--to-${theme}`;
-    curtain.setAttribute('aria-hidden', 'true');
+/** The passing weather, built on demand. */
+function showVeil(line, theme) {
+    const veil = document.createElement('div');
+    veil.className = `realm-shift realm-shift--to-${theme}`;
+    veil.setAttribute('aria-hidden', 'true');
+    const bank = document.createElement('div');
+    bank.className = 'realm-shift__bank';
     const text = document.createElement('p');
     text.className = 'realm-shift__line';
     text.textContent = line;
-    curtain.append(text);
-    document.body.append(curtain);
-    return curtain;
+    veil.append(bank, text);
+    document.body.append(veil);
+    return veil;
 }
 
-/** Fetch what the new theme shows first, so it appears all at once behind the curtain. */
-function preload(theme) {
-    const jobs = [];
-    if (theme === 'got' && document.fonts) {
-        jobs.push(document.fonts.load('700 1em Cinzel'), document.fonts.load('400 1em "EB Garamond"'));
+/** Fetch what the new theme shows first, so it is all there when the air clears. */
+function ready(theme) {
+    const time = document.documentElement.classList.contains('day') ? 'day' : 'night';
+    const jobs = [preloadImage(window.heroScene(theme, time), READY_CAP_MS)];
+    if (document.fonts) {
+        const faces = theme === 'got' ? ['700 1em Cinzel', '400 1em "EB Garamond"'] : ['700 1em Oswald', '400 1em "Libre Caslon Text"'];
+        const fonts = Promise.allSettled(faces.map((face) => document.fonts.load(face)));
+        jobs.push(Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, READY_CAP_MS))]));
     }
-    if (theme === 'got') {
-        // The same choice the hero rules in got.css make (keep the two in step).
-        const scene = document.documentElement.classList.contains('day') ? 'dunluce-day' : 'dunluce-dusk';
-        const size = matchMedia('(max-width: 760px) and (orientation: portrait)').matches
-            ? 'portrait'
-            : matchMedia('(min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px)').matches
-              ? '2880'
-              : '1920';
-        // the hero photo, and the sigil the title card shows
-        for (const src of [`assets/img/got/${scene}-${size}.webp`, 'assets/img/got/sigil.svg']) {
-            jobs.push(new Promise((resolve) => Object.assign(new Image(), { onload: resolve, onerror: resolve, src })));
-        }
-    }
-    return Promise.allSettled(jobs);
+    return Promise.all(jobs);
 }
 
 function save(theme) {
@@ -126,5 +159,3 @@ function save(theme) {
         /* not fatal: the switch still works for this visit */
     }
 }
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

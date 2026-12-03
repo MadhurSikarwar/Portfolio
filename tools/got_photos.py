@@ -9,6 +9,11 @@ script writes the same details to assets/img/got/CREDITS.md.
     day hero     Dunluce Castle on a cloudy day             (the Iron Islands)
     ice band     Svinafellsjokull glacier, Iceland       (beyond the Wall)
     road band    The Dark Hedges, Northern Ireland       (the Kingsroad)
+    hall         Doune Castle, Scotland: the carved seat (Winterfell)
+    armory       Doune Castle, the vaulted kitchen       (Winterfell)
+    chronicle    Doune Castle, the stair to the hall     (Winterfell)
+    map          Ballintoy Harbour, Northern Ireland     (Pyke)
+    herald       Tollymore Forest, Northern Ireland      (the Haunted Forest)
 
 usage (needs Pillow):  python tools/got_photos.py DOWNLOAD_DIR assets/img/got
 The originals are fetched into DOWNLOAD_DIR (kept out of the repo) and reused.
@@ -32,10 +37,21 @@ PHOTOS = {
     "dunluce-day": ("Dunluce Castle on a cloudy day.jpg", (0, .18, 1, 1), .52, "Dunluce Castle, Northern Ireland"),
     "glacier": ("Svínafellsjökull 01.jpg", (.08, .1, .92, .9), None, "Svínafellsjökull, Iceland"),
     "dark-hedges": ("Dark Hedges near Armoy, Co Antrim.jpg", (.13, 0, .87, 1), None, "The Dark Hedges, Northern Ireland"),
+    "doune-hall": ("DOUNE CASTLE An intricately carved seat in the Great Hall.JPG", (.13, .07, .9, .93), None,
+                   "Doune Castle, the Great Hall, Scotland"),
+    "doune-vault": ("DOUNE CASTLE The kitchen.JPG", (0, 0, 1, 1), None, "Doune Castle, the kitchen vault, Scotland"),
+    "doune-stair": ("DOUNE CASTLE Stairway to the Great Hall.JPG", (0, 0, 1, 1), None,
+                    "Doune Castle, the stair to the hall, Scotland"),
+    "ballintoy": ("Ballintoy Harbour (50338259477).jpg", (0, .08, 1, .96), None, "Ballintoy Harbour, Northern Ireland"),
+    "tollymore": ("Track in Tollymore Forest Park - geograph.org.uk - 6360658.jpg", (0, 0, 1, .94), None,
+                  "Tollymore Forest Park, Northern Ireland"),
 }
 WEBP_Q, JPEG_Q = 70, 80
 # Grass and stonework cost the most bytes; the backdrops sit under a dark overlay anyway.
-QUALITY = {"dunluce-day": (64, 76), "dark-hedges": (62, 74)}
+QUALITY = {"dunluce-day": (64, 76), "dark-hedges": (62, 74), "doune": (50, 64), "ballintoy": (58, 70),
+           "tollymore": (38, 50)}
+# Walls and bare branches are all fine detail, and are shown dimmed: they need fewer pixels.
+BAND_WIDTH = {"doune-hall": 1600, "doune-vault": 1600, "doune-stair": 1600, "ballintoy": 1600, "tollymore": 1280}
 
 
 def commons(title):
@@ -93,7 +109,7 @@ for name, (title, frac, focus, place) in PHOTOS.items():
     w, h = im.size
     im = im.crop((round(frac[0] * w), round(frac[1] * h), round(frac[2] * w), round(frac[3] * h)))
     if focus is None:  # band behind a section: one landscape image
-        save(shrink(im, 1920), name, jpeg=True)
+        save(shrink(im, BAND_WIDTH.get(name, 1920)), name, jpeg=True)
     else:  # hero: 16:9 tiers plus a 9:16 phone crop around the focus point
         im = im.crop((0, 0, im.width, min(im.height, round(im.width * 9 / 16))))
         save(shrink(im, 2880), f"{name}-2880")
@@ -104,11 +120,9 @@ for name, (title, frac, focus, place) in PHOTOS.items():
     credits.append(f"- **{place}**: [{title}]({info['page']}) by {info['author']}, "
                    f"[{info['license']}]({info['license_url']}). Cropped, smoothed and resized.")
 
-with open(os.path.join(OUT_DIR, "CREDITS.md"), "w", encoding="utf-8") as f:
+with open(os.path.join(OUT_DIR, "CREDITS.md"), "w", encoding="utf-8", newline="\n") as f:
     f.write("# Photo credits (surprise theme)\n\nReal photographs of Game of Thrones filming locations, "
             "from Wikimedia Commons. Changes: cropped, smoothed and resized by tools/got_photos.py.\n\n"
             + "\n".join(credits) + "\n"
-            "\n## Art\n\n- **sigil.svg**: [Wyvern](https://game-icons.net/1x1/lorc/wyvern.html) by Lorc, game-icons.net, "
-            "[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Recoloured gold, background removed.\n"
-            "- **dragon.svg**, **raven.svg**: drawn for this site.\n")
+            "\n## Art\n\n- **raven.svg**: drawn for this site.\n")
 print("\n".join(credits))

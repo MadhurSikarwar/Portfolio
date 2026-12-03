@@ -31,19 +31,24 @@
     --text-on-night: #e9dcc2;
     --muted-on-night: #b5a283;
 
-    /* Type: one family for everything */
+    /*
+     * Type: condensed poster lettering for headings, labels and buttons; a
+     * printer's Caslon, the face of old broadsheets, for anything read at length.
+     */
     --font: 'Chinese Rocks', 'Oswald', 'Arial Narrow', sans-serif;
+    --font-display: var(--font);
+    --font-body: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
 
-    --step--1: 0.95rem;
-    --step-0: 1.12rem;
-    --step-1: 1.4rem;
+    --step--1: 0.92rem;
+    --step-0: 1.03rem;
+    --step-1: 1.28rem;
     --step-2: 2rem;
     --step-3: clamp(2.4rem, 5vw, 3.2rem);
     --step-4: clamp(3.4rem, 9vw, 5.2rem);
 
     --tracking-display: .06em;
     --content-width: 72rem;
-    --header-height: 58px;
+    --header-height: 64px;
 }
 
 html.day {

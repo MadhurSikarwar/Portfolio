@@ -27,6 +27,7 @@
     margin: 0 0 1.4rem;
     padding: .2rem 0;
     border-bottom: 1px solid var(--ink);
+    font-family: var(--font);
     font-size: .9rem;
     text-transform: uppercase;
     letter-spacing: .1em;
@@ -35,6 +36,7 @@
 
 .gazette__dateline {
     margin: 0 0 .3rem;
+    font-family: var(--font);
     font-size: .85rem;
     text-transform: uppercase;
     letter-spacing: .12em;
@@ -90,6 +92,7 @@
 .gazette__ad-kicker {
     margin: 0 0 .4rem;
     padding-bottom: .3rem;
+    font-family: var(--font);
     font-size: .8rem;
     text-transform: uppercase;
     letter-spacing: .16em;
@@ -106,7 +109,7 @@
 
 .gazette__ad-body {
     margin: 0 0 .8rem;
-    font-size: 1rem;
+    font-size: .92rem;
     line-height: 1.5;
 }
 
@@ -125,7 +128,7 @@
 }
 
 .gazette__lead .gazette__body {
-    font-size: 1.2rem;
+    font-size: 1.08rem;
     max-width: 42rem;
 }
 
@@ -145,7 +148,7 @@
 }
 
 .gazette__story .gazette__headline {
-    font-size: 1.5rem;
+    font-size: 1.45rem;
 }
 
 @media (max-width: 860px) {
@@ -175,5 +178,45 @@
         margin-top: 0;
         border-top: 0;
         padding-top: 0;
+    }
+}
+
+/* One-line notices of other hackathon builds, under a double rule */
+.gazette__notices {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 4px double var(--ink);
+}
+
+.gazette__notices-title {
+    margin: 0 0 .4rem;
+    font-family: var(--font);
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--ink-soft);
+}
+
+.gazette__notices ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: .95rem;
+}
+
+.gazette__notices li + li {
+    margin-top: .35rem;
+}
+
+.gazette__notices a {
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+    .gazette__link,
+    .gazette__ad-link,
+    .gazette__notices a {
+        display: inline-block;
+        padding-block: .6rem;
     }
 }

@@ -17,9 +17,32 @@ export function initNav(button, links) {
         if (event.target.closest('a')) setOpen(false);
     });
 
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') setOpen(false);
+    // The links come before the button in the page, so Tab is steered into the open menu and back.
+    const first = () => links.querySelector('a');
+    button.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || event.shiftKey || !links.classList.contains('is-open')) return;
+        event.preventDefault();
+        first().focus();
     });
+    links.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || !event.shiftKey || event.target !== first()) return;
+        if (!links.classList.contains('is-open')) return;
+        event.preventDefault();
+        button.focus();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !links.classList.contains('is-open')) return;
+        setOpen(false);
+        button.focus(); // don't leave focus on a link that has just vanished
+    });
+
+    // A tap elsewhere, or tabbing past the last link, puts the menu away.
+    const away = (event) => {
+        if (!links.contains(event.target) && !button.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('focusin', away);
 
     trackCurrentSection(links);
 }

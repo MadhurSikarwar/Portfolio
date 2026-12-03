@@ -1,38 +1,51 @@
-import { el } from '../utils/dom.js';
+import { el, picture } from '../utils/dom.js';
 
 /**
- * Render one wanted poster per project, and call `onOpen(id)` when its button is used.
- * Projects with a deployed site get a red "Live" ink stamp that links straight to it.
+ * Render one poster per project: the photograph of the real software pinned to
+ * it, a one-line summary, and the way in to the full account, the code and the
+ * live demo. Buttons carry `data-project`; js/main.js opens the dossier.
  *
  * @param {HTMLElement} list
  * @param {import('../data/projects.js').Project[]} projects
- * @param {(id: string) => void} onOpen
  */
-export function renderBounties(list, projects, onOpen) {
-    list.replaceChildren(...projects.map(posterFor));
-
-    list.addEventListener('click', (event) => {
-        const button = event.target.closest('button[data-project]');
-        if (button) onOpen(button.dataset.project);
-    });
+export function renderBounties(list, projects) {
+    // The strongest work goes up first, on the larger posters.
+    const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+    list.replaceChildren(...ordered.map(posterFor));
 }
 
 function posterFor(project, index) {
-    return el('li', { class: 'bounty paper', 'data-tilt': '', style: `--i:${index}` }, [
+    const shot = project.shots[0];
+    const size = project.featured ? 'bounty--featured' : 'bounty--minor';
+    return el('li', { class: `bounty paper ${size}`, 'data-tilt': '', style: `--i:${index}` }, [
         el('span', { class: 'nail', 'aria-hidden': 'true' }),
-        project.live
-            ? el('a', { class: 'bounty__live', href: project.live, target: '_blank', rel: 'noopener' }, [
-                  'Live',
-                  el('span', { class: 'visually-hidden' }, [` site of ${project.title}`]),
-              ])
-            : null,
-        el('h3', { class: 'bounty__title display' }, [project.title]),
-        el('p', { class: 'bounty__for' }, [el('span', { 'data-got': 'Sought for' }, ['Wanted for']), ` ${project.wantedFor}`]),
-        el('p', { class: 'bounty__summary' }, [project.summary]),
-        el('p', { class: 'bounty__tools' }, [project.tools.join(', ')]),
-        el('button', { class: 'btn', type: 'button', 'data-project': project.id, 'data-got': 'Read the full tale' }, [
-            'Read the full account',
-            el('span', { class: 'visually-hidden' }, [` of ${project.title}`]),
+        // A pointer shortcut only: keyboard users have the button below.
+        el('figure', { class: 'photo bounty__photo', 'data-project': project.id }, [
+            picture(shot, '(max-width: 640px) 90vw, (max-width: 980px) 45vw, 340px'),
+            el('figcaption', { class: 'photo__tag' }, [shot.tag]),
         ]),
+        el('div', { class: 'bounty__text' }, [
+            el('p', { class: 'bounty__kind' }, [project.kind]),
+            el('h3', { class: 'bounty__title display' }, [project.title]),
+            el('p', { class: 'bounty__summary' }, [project.summary]),
+            el('p', { class: 'bounty__tools' }, [project.tools.slice(0, 5).join(' · ')]),
+            el('div', { class: 'bounty__actions' }, [
+                el('button', { class: 'btn btn--red', type: 'button', 'data-project': project.id }, [
+                    el('span', { 'data-got': 'Open the quest' }, ['Full account']),
+                    el('span', { class: 'visually-hidden' }, [` of ${project.title}`]),
+                ]),
+                el('span', { class: 'bounty__links' }, [
+                    link(project.repo, 'Code', 'Inspect code', `${project.title} on GitHub`),
+                    project.live ? link(project.live, 'Live demo', 'Live demo', `for ${project.title}`) : null,
+                ]),
+            ]),
+        ]),
+    ]);
+}
+
+function link(href, words, winterWords, spoken) {
+    return el('a', { class: 'bounty__link', href, target: '_blank', rel: 'noopener' }, [
+        el('span', { 'data-got': winterWords }, [words]),
+        el('span', { class: 'visually-hidden' }, [` ${spoken}`]),
     ]);
 }

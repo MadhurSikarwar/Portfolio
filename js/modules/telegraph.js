@@ -2,18 +2,24 @@ import { CONTACT_EMAIL } from '../config.js';
 import { copyText } from '../utils/clipboard.js';
 import { t, currentTheme } from './theme.js';
 
-const STAMP_MS = 900; // let the stamp land before the mail app takes focus
+const STAMP_MS = 900; // let the stamp land (and the raven leap) before the mail app takes focus
 
 /**
- * Contact form: stamps the telegram, shows a banner, then opens the visitor's
- * mail app with the message filled in. Nothing is sent to a server, so the
- * wording says "written", never "sent".
+ * Contact form. There is no server behind it: it opens a draft in the visitor's
+ * mail app. So nothing here ever says "sent": the form says what will happen
+ * before the button is pressed, and afterwards offers the same text to copy in
+ * case no mail app opened.
  *
  * @param {HTMLFormElement} form
  * @param {(title: string, text: string) => void} showBanner
+ * @param {{ launch: () => void }} raven
  */
-export function initTelegraph(form, showBanner) {
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function initTelegraph(form, showBanner, raven) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const after = form.querySelector('[data-telegram="after"]');
+    const copyDraft = form.querySelector('[data-telegram="copy"]');
+    let draft = '';
+    let pending = 0;
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();
@@ -22,32 +28,31 @@ export function initTelegraph(form, showBanner) {
         const message = String(data.get('message') ?? '').trim();
         if (!name || !message) return; // `required` already shows the browser's own hint
 
+        draft = `To: ${CONTACT_EMAIL}\nSubject: ${subjectFor(name)}\n\n${bodyFor(name, message)}`;
         form.classList.remove('is-stamped');
-        void form.offsetWidth; // replay the stamp on a second send
+        void form.offsetWidth; // replay the stamp on a second draft
         form.classList.add('is-stamped');
-        showBanner(t('Telegram written', 'Raven readied'), t('Finish sending it in your mail app', 'Let it fly from your mail app'));
-        if (currentTheme() === 'got' && !reducedMotion) sendRaven(form.querySelector('[type="submit"]'));
+        after.hidden = false;
+        copyDraft.textContent = 'Copy the whole message';
+        showBanner(t('Draft ready', 'Scroll sealed'), t('Not sent yet: finish it in your mail app', 'Not sent yet: dispatch it from your mail app'));
+        if (currentTheme() === 'got') raven.launch();
 
-        window.setTimeout(
+        clearTimeout(pending);
+        pending = window.setTimeout(
             () => {
                 window.location.href = buildMailto(name, message);
             },
-            reducedMotion ? 0 : STAMP_MS,
+            reducedMotion.matches ? 0 : STAMP_MS,
         );
     });
-}
 
-/** In the winter theme a raven flies off with the message (.raven-flight in css/themes/got.css). */
-function sendRaven(from) {
-    const box = from.getBoundingClientRect();
-    const raven = document.createElement('div');
-    raven.className = 'raven-flight';
-    raven.setAttribute('aria-hidden', 'true');
-    raven.style.left = `${box.left + box.width / 2}px`;
-    raven.style.top = `${box.top + box.height / 2}px`;
-    raven.addEventListener('animationend', () => raven.remove(), { once: true });
-    window.setTimeout(() => raven.remove(), 3000); // in case animations are throttled
-    document.body.append(raven);
+    // Editing after a draft means the stamp no longer describes what is on the page.
+    form.addEventListener('input', () => form.classList.remove('is-stamped'));
+
+    copyDraft.addEventListener('click', async () => {
+        const ok = await copyText(draft);
+        copyDraft.textContent = ok ? 'Message copied' : 'Copy failed: select the text above instead';
+    });
 }
 
 /**
@@ -64,8 +69,11 @@ export function initCopyButtons(showBanner) {
     });
 }
 
+const subjectFor = (name) => `${t('Telegram', 'Raven')} from ${name}`;
+const bodyFor = (name, message) => `${message}\n\n- ${name}`;
+
 export function buildMailto(name, message) {
-    const subject = encodeURIComponent(`Telegram from ${name}`);
-    const body = encodeURIComponent(`${message}\n\n- ${name}`);
+    const subject = encodeURIComponent(subjectFor(name));
+    const body = encodeURIComponent(bodyFor(name, message));
     return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 }

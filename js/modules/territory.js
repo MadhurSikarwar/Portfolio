@@ -1,4 +1,5 @@
 import { el } from '../utils/dom.js';
+import { t } from './theme.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const VIEW = { width: 1000, height: 625 };
@@ -35,7 +36,7 @@ export function renderTerritory(map, caption, landmarks, openProject) {
                 style: `left:${(l.x / VIEW.width) * 100}%;top:${(l.y / VIEW.height) * 100}%`,
                 'data-id': l.id,
             },
-            [el('span', { class: 'territory__label' }, [l.name])],
+            [el('span', { class: 'territory__label', 'data-got': l.gotName }, [l.name])],
         ),
     );
 
@@ -49,7 +50,7 @@ export function renderTerritory(map, caption, landmarks, openProject) {
         if (!pin) return;
         const landmark = landmarks.find((l) => l.id === pin.dataset.id);
         if (landmark.project) openProject(landmark.project);
-        else caption.textContent = `${landmark.name}: ${landmark.note}`;
+        else caption.textContent = `${t(landmark.name, landmark.gotName)}: ${t(landmark.note, landmark.gotNote)}`;
     });
 }
 
