@@ -47,14 +47,36 @@ export function renderSatchel(grid, detail, items) {
         if (button && event.pointerType === 'mouse') select(Number(button.dataset.index));
     });
 
+    // Up and down go to the nearest slot in the next row, measured on screen,
+    // so they work for the grid and for the centred rows on phones alike.
+    const verticalNeighbour = (current, direction) => {
+        const here = buttons[current].getBoundingClientRect();
+        const centre = (r) => r.left + r.width / 2;
+        // Half a slot of slack: the selected slot is lifted a couple of pixels.
+        const slack = here.height / 2;
+        const others = buttons
+            .map((button, index) => ({ index, rect: button.getBoundingClientRect() }))
+            .filter(({ rect }) => (direction > 0 ? rect.top > here.top + slack : rect.top < here.top - slack));
+        if (!others.length) return current;
+        const tops = others.map(({ rect }) => rect.top);
+        const rowTop = direction > 0 ? Math.min(...tops) : Math.max(...tops);
+        return others
+            .filter(({ rect }) => Math.abs(rect.top - rowTop) < slack)
+            .reduce((best, c) =>
+                Math.abs(centre(c.rect) - centre(here)) < Math.abs(centre(best.rect) - centre(here)) ? c : best,
+            ).index;
+    };
+
     grid.addEventListener('keydown', (event) => {
         const current = buttons.indexOf(document.activeElement);
         if (current < 0) return;
-        const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-        const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }[event.key];
-        if (!step) return;
+        let next;
+        if (event.key === 'ArrowRight') next = Math.min(buttons.length - 1, current + 1);
+        else if (event.key === 'ArrowLeft') next = Math.max(0, current - 1);
+        else if (event.key === 'ArrowDown') next = verticalNeighbour(current, 1);
+        else if (event.key === 'ArrowUp') next = verticalNeighbour(current, -1);
+        else return;
         event.preventDefault();
-        const next = Math.min(buttons.length - 1, Math.max(0, current + step));
         buttons[next].focus();
         select(next);
     });

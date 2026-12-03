@@ -33,9 +33,9 @@ export const projects = [
         id: 'latticelock',
         title: 'LatticeLock',
         wantedFor: 'locking files against the quantum age',
-        summary: 'Post-quantum protected files with access decisions anyone can verify. Built for Yugaantar DevForge.',
+        summary: 'Post-quantum protected files with access decisions anyone can verify.',
         body: [
-            'LatticeLock protects files with post-quantum cryptography and records every access decision so it can be verified later. It was built for Track 4 of the Yugaantar DevForge hackathon.',
+            'LatticeLock is a file service that protects files with post-quantum cryptography: ML-KEM (FIPS 203) guards every protected read and ML-DSA (FIPS 204) signs device requests and audit checkpoints. Every access decision goes into a tamper-evident log, so anyone can verify it later.',
             'Workspaces can persist with encrypted live state in SQLite. Secure mode uses Windows DPAPI and refuses to downgrade if a key is missing, and rotated keys still let earlier decisions be verified.',
         ],
         tools: ['Python', 'Post-quantum crypto', 'SQLite'],

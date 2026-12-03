@@ -33,11 +33,18 @@
             var(--night) 100%);
 }
 
-/* Snowy pass: a tall crop (700x1080) of the left edge of the shot, landscape only */
+/* Snowy pass: a tall crop (1400x2160) of the left edge of the 4K shot, landscape only */
 .scenic--mountains {
     --scenic-image: image-set(url('../../assets/img/scenery/mountain-pass.webp') type('image/webp'),
             url('../../assets/img/scenery/mountain-pass.jpg') type('image/jpeg'));
     --scenic-position: center 30%;
+}
+
+/* Misty woods and a fence: the right side of a 4K shot, with the rider cropped out */
+.scenic--forest {
+    --scenic-image: image-set(url('../../assets/img/scenery/forest-fence.webp') type('image/webp'),
+            url('../../assets/img/scenery/forest-fence.jpg') type('image/jpeg'));
+    --scenic-position: center 40%;
 }
 
 /* Headings over a photo need a little lift */

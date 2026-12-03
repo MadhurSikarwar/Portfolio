@@ -47,6 +47,18 @@
     color: var(--parchment);
 }
 
+/* Outline button for dark backgrounds and scenery */
+.btn--light {
+    border-color: rgba(232, 217, 184, .75);
+    color: var(--parchment);
+    background: rgba(12, 7, 4, .35);
+}
+
+.btn--light:hover {
+    background: var(--parchment);
+    color: var(--ink);
+}
+
 .btn-row {
     display: flex;
     flex-wrap: wrap;

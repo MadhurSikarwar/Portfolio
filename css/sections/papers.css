@@ -1,0 +1,284 @@
+/*
+ * Résumé: the real first page, printed onto parchment and clipped up between two
+ * brass-framed plaques, over the misty woods. The preview reuses the dossier
+ * dialog (dossier.css), only wider.
+ */
+.papers {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 23rem) 1fr;
+    grid-template-areas: 'left sheet right';
+    align-items: center;
+    gap: 2.5rem;
+    max-width: 64rem;
+    margin: 0 auto;
+}
+
+/* ---------- The sheet ---------- */
+.papers__sheet {
+    grid-area: sheet;
+    position: relative;
+    isolation: isolate; /* the page blends with the parchment, not the scenery */
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: zoom-in;
+    background-color: var(--parchment);
+    background-image:
+        radial-gradient(ellipse at center, transparent 50%, rgba(107, 68, 35, .38) 100%),
+        url('../../assets/img/paper-noise.svg');
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 30px 60px -18px rgba(0, 0, 0, .9);
+    --lift: 0px;
+    transform: perspective(1000px) translateY(var(--lift)) rotate(-1.2deg) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+}
+
+.papers__sheet:hover,
+.papers__sheet:focus-visible {
+    --lift: -6px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 40px 70px -18px rgba(0, 0, 0, .95);
+}
+
+.papers__sheet.is-tilting {
+    transition-duration: .12s, .35s;
+}
+
+.papers__sheet:focus-visible {
+    outline: 3px solid var(--brass);
+    outline-offset: 6px;
+}
+
+/* White paper becomes parchment; the ink stays black */
+.papers__sheet img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+    filter: contrast(1.05);
+}
+
+/* Brass paper clip over the top edge */
+.papers__clip {
+    position: absolute;
+    top: -1.5rem;
+    left: 50%;
+    z-index: 2;
+    width: 1.5rem;
+    height: 4rem;
+    margin-left: -.75rem;
+    border: 3px solid #c9a35a;
+    border-radius: .75rem;
+    box-shadow: 1px 2px 3px rgba(0, 0, 0, .5);
+}
+
+.papers__clip::before {
+    content: '';
+    position: absolute;
+    inset: .5rem .2rem 1.1rem;
+    border: 3px solid #b28a45;
+    border-top: 0;
+    border-radius: 0 0 .5rem .5rem;
+}
+
+/* Red ink stamp */
+.papers__stamp {
+    position: absolute;
+    right: 8%;
+    bottom: 9%;
+    z-index: 1;
+    padding: .1rem .8rem;
+    border: 4px double var(--red);
+    border-radius: 4px;
+    color: var(--red);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: .14em;
+    line-height: 1.15;
+    mix-blend-mode: multiply;
+    opacity: .82;
+    transform: rotate(-12deg);
+    pointer-events: none;
+}
+
+/* Hover or focus: the sheet dims a little and a brass tag says it opens */
+.papers__hint {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at center, rgba(20, 12, 6, .5), rgba(20, 12, 6, .15) 70%);
+    opacity: 0;
+    transition: opacity .3s ease;
+    pointer-events: none;
+}
+
+.papers__hint-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .6rem 1.3rem;
+    font-size: 1.15rem;
+    letter-spacing: .14em;
+    color: var(--parchment);
+    background: linear-gradient(rgba(26, 16, 9, .96), rgba(14, 8, 4, .96));
+    border: 1px solid rgba(201, 163, 90, .8);
+    box-shadow: inset 0 0 0 3px rgba(14, 8, 4, .95), inset 0 0 0 4px rgba(201, 163, 90, .4), 0 10px 24px -8px rgba(0, 0, 0, .9);
+    transform: translateY(8px) scale(.96);
+    transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+}
+
+.papers__hint-tag svg {
+    color: var(--brass);
+}
+
+.papers__sheet:hover .papers__hint,
+.papers__sheet:focus-visible .papers__hint {
+    opacity: 1;
+}
+
+.papers__sheet:hover .papers__hint-tag,
+.papers__sheet:focus-visible .papers__hint-tag {
+    transform: none;
+}
+
+/* Touch screens have no hover, so the tag stays on show, small, at the foot of the page */
+@media (hover: none) {
+    .papers__hint {
+        opacity: 1;
+        place-items: end center;
+        padding-bottom: 1rem;
+        background: none;
+    }
+
+    .papers__hint-tag {
+        font-size: .95rem;
+        padding: .45rem 1rem;
+        transform: none;
+    }
+
+    /* lift the stamp clear of the tag */
+    .papers__stamp {
+        bottom: 22%;
+    }
+}
+
+/* ---------- The plaques either side ---------- */
+.papers__tag {
+    position: relative;
+    padding: 1.8rem 1.4rem 1.6rem;
+    text-align: center;
+    color: var(--text-on-night);
+    background: linear-gradient(rgba(20, 12, 7, .82), rgba(12, 7, 4, .9));
+    border: 1px solid rgba(201, 163, 90, .55);
+    box-shadow: inset 0 0 0 4px rgba(12, 7, 4, .9), inset 0 0 0 5px rgba(201, 163, 90, .35), 0 20px 40px -18px rgba(0, 0, 0, .9);
+    backdrop-filter: blur(3px);
+}
+
+.papers__tag--left {
+    grid-area: left;
+}
+
+.papers__tag--right {
+    grid-area: right;
+}
+
+/* Brass corner studs */
+.papers__tag::before,
+.papers__tag::after {
+    content: '';
+    position: absolute;
+    top: .7rem;
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e3c27e, #6b4a1c 75%);
+}
+
+.papers__tag::before {
+    left: .7rem;
+}
+
+.papers__tag::after {
+    right: .7rem;
+}
+
+.papers__tag-title {
+    margin: 0;
+    font-size: .95rem;
+    letter-spacing: .3em;
+    color: var(--brass);
+}
+
+.papers__tag-big {
+    margin: .5rem 0 .6rem;
+    padding-bottom: .6rem;
+    font-size: var(--step-2);
+    color: var(--parchment);
+    border-bottom: 1px solid var(--brass-line);
+}
+
+.papers__tag p:last-child {
+    margin: 0;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--muted-on-night);
+}
+
+.papers__actions {
+    margin-top: 3rem;
+}
+
+.papers__meta {
+    margin: 1rem 0 0;
+    text-align: center;
+    font-size: .9rem;
+    font-weight: 300;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted-on-night);
+}
+
+@media (max-width: 900px) {
+    .papers {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            'sheet sheet'
+            'left right';
+        gap: 2.5rem 1.2rem;
+    }
+
+    .papers__sheet {
+        width: min(23rem, 100%);
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 520px) {
+    .papers {
+        grid-template-columns: 1fr;
+        grid-template-areas: 'sheet' 'left' 'right';
+    }
+}
+
+/* ---------- Preview dialog ---------- */
+.papers-view .dossier__inner {
+    width: min(58rem, calc(100% - 2rem));
+    text-align: center;
+}
+
+.papers-view__for {
+    margin-bottom: 1.2rem;
+}
+
+.papers-view .btn-row {
+    justify-content: center;
+    margin-bottom: 1.6rem;
+}
+
+.papers-view__page {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+    box-shadow: 0 0 0 1px rgba(43, 29, 18, .25), 0 12px 30px -14px rgba(0, 0, 0, .6);
+}

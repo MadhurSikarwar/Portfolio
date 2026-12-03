@@ -52,10 +52,13 @@
 
     <!-- Fetch what the first screen needs early, in parallel -->
     <link rel="preload" href="assets/fonts/oswald-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Same queries as hero.css, so only the scene that will be shown is fetched -->
+    <link rel="preload" href="assets/img/scenery/camp-night-2880.webp" as="image" type="image/webp"
+        media="(min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px)">
     <link rel="preload" href="assets/img/scenery/camp-night-1920.webp" as="image" type="image/webp"
-        media="(min-width: 761px)">
-    <link rel="preload" href="assets/img/scenery/camp-night-960.webp" as="image" type="image/webp"
-        media="(max-width: 760px)">
+        media="(min-width: 761px) and (max-width: 1920px) and (max-resolution: 1.49dppx), (max-width: 760px) and (orientation: landscape)">
+    <link rel="preload" href="assets/img/scenery/camp-night-portrait.webp" as="image" type="image/webp"
+        media="(max-width: 760px) and (orientation: portrait)">
 
     <!-- Sets day or night before first paint (blocking on purpose; it is tiny) -->
     <script src="js/boot.js"></script>
@@ -82,7 +85,11 @@
     <link rel="stylesheet" href="css/sections/satchel.css">
     <link rel="stylesheet" href="css/sections/telegraph.css">
     <link rel="stylesheet" href="css/sections/dossier.css">
+    <!-- after dossier.css: the résumé preview reuses the dossier dialog and widens it -->
+    <link rel="stylesheet" href="css/sections/papers.css">
     <link rel="stylesheet" href="css/components/motion.css">
+    <!-- The surprise theme (js/modules/theme.js): its rules only apply under html[data-theme="got"] -->
+    <link rel="stylesheet" href="css/themes/got.css">
 
     <script type="module" src="js/main.js"></script>
 </head>
@@ -102,14 +109,29 @@
         <nav class="nav" aria-label="Main">
             <a href="#top" class="nav__brand display">Madhur Sikarwar</a>
             <ul class="nav__links" id="nav-links">
-                <li><a href="#journal">Journal</a></li>
-                <li><a href="#bounties">Bounties</a></li>
-                <li><a href="#territory">Map</a></li>
-                <li><a href="#gazette">Gazette</a></li>
-                <li><a href="#satchel">Satchel</a></li>
-                <li><a href="#telegraph">Telegraph</a></li>
+                <li><a href="#journal" data-got="Chronicle">Journal</a></li>
+                <li><a href="#bounties" data-got="Quests">Bounties</a></li>
+                <li><a href="#territory" data-got="Realm">Map</a></li>
+                <li><a href="#gazette" data-got="Ravens">Gazette</a></li>
+                <li><a href="#satchel" data-got="Armory">Satchel</a></li>
+                <li><a href="#papers" data-got="Scrolls">Papers</a></li>
+                <li><a href="#telegraph" data-got="Rookery">Telegraph</a></li>
             </ul>
             <div class="nav__tools">
+                <button class="btn btn--ghost realm-btn" id="realm-toggle" type="button" aria-pressed="false"
+                    aria-label="Surprise: switch to the winter kingdom theme">
+                    <svg class="realm-btn__crown" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
+                        <path d="M5 16h14" />
+                    </svg>
+                    <svg class="realm-btn__star" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2.5l2.6 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.2l-5.4 3 1.2-6.1-4.5-4.2 6.1-.8z" />
+                        <circle cx="12" cy="11.5" r="2.2" />
+                    </svg>
+                    <span class="realm-btn__label" data-got="Frontier">Surprise</span>
+                </button>
                 <button class="btn btn--ghost sound-btn" id="sound-toggle" type="button" aria-pressed="false"
                     aria-label="Turn ambient sound on">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -137,13 +159,18 @@
             <div class="hero__scene hero__scene--night" aria-hidden="true"></div>
             <div class="hero__scene hero__scene--day" aria-hidden="true"></div>
             <canvas class="hero__particles" id="hero-particles" aria-hidden="true"></canvas>
+            <!-- Surprise theme only (css/themes/got.css): house banners either side and a passing dragon -->
+            <div class="hero__banner hero__banner--left" aria-hidden="true"><span>Sikarwar</span></div>
+            <div class="hero__banner hero__banner--right" aria-hidden="true"><span>Sikarwar</span></div>
+            <div class="hero__dragon" aria-hidden="true"></div>
 
             <div class="poster-tilt" data-tilt>
             <article class="poster paper">
                 <span class="poster__glare" aria-hidden="true"></span>
                 <span class="nail" aria-hidden="true"></span>
-                <h1 class="poster__title display">Wanted</h1>
-                <p class="poster__charge">For building software that works</p>
+                <span class="poster__seal" aria-hidden="true"></span>
+                <h1 class="poster__title display" data-got="Decree">Wanted</h1>
+                <p class="poster__charge" data-got="Let it be known: he builds software that works">For building software that works</p>
 
                 <div class="poster__portrait">
                     <!-- Photo drawn in ASCII characters (made with tools/ascii_portrait.py) -->
@@ -155,18 +182,20 @@
                 <p class="poster__name display">Madhur Rishi Sikarwar</p>
                 <p class="poster__alias">Information Science student, R.V. College of Engineering, class of 2028</p>
 
-                <p class="poster__reward display">Reward: An interview</p>
-                <p class="poster__terms">Last seen shipping C, C++, Python and TypeScript. Approach with an
-                    internship offer.</p>
+                <p class="poster__reward display" data-got="Tribute: an interview">Reward: An interview</p>
+                <p class="poster__terms"
+                    data-got="Wields C, C++, Python and TypeScript. Summon him with an internship offer.">Last seen
+                    shipping C, C++, Python and TypeScript. Approach with an internship offer.</p>
 
                 <div class="btn-row">
-                    <a href="#bounties" class="btn btn--red">See the bounties</a>
+                    <a href="#bounties" class="btn btn--red" data-got="See the quests">See the bounties</a>
+                    <a href="#papers" class="btn">Resume</a>
                     <a href="https://github.com/MadhurSikarwar" target="_blank" rel="noopener" class="btn">GitHub</a>
                 </div>
             </article>
             </div>
 
-            <a class="hero__cue" href="#journal">Ride on
+            <a class="hero__cue" href="#journal" data-got="Winter is coming">Ride on
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                     stroke-linejoin="round" aria-hidden="true">
                     <path d="m6 9 6 6 6-6" />
@@ -176,11 +205,11 @@
 
         <!-- About -->
         <section class="section" id="journal" aria-labelledby="journal-title">
-            <h2 class="section__title display" id="journal-title">From the journal</h2>
-            <p class="section__lede">A few lines on who I am and what keeps me riding.</p>
+            <h2 class="section__title display" id="journal-title" data-got="From the chronicle">From the journal</h2>
+            <p class="section__lede" data-got="A few lines on who I am and what keeps me marching.">A few lines on who I am and what keeps me riding.</p>
 
             <article class="journal paper">
-                <p class="journal__date">Bengaluru, written by lamplight</p>
+                <p class="journal__date" data-got="Bengaluru, written by candlelight">Bengaluru, written by lamplight</p>
                 <p>My name is Madhur Rishi Sikarwar. I'm studying Information Science at
                     <strong>R.V. College of Engineering</strong> and I'll graduate in 2028. What draws me to this work
                     is simple: a program is a way to take a real problem and make it smaller.
@@ -199,9 +228,10 @@
 
         <div class="scenic scenic--mountains">
             <section class="section" id="bounties" aria-labelledby="bounties-title">
-                <h2 class="section__title display" id="bounties-title">The bounty board</h2>
-                <p class="section__lede">Projects I've tracked down and brought in. Open a poster for the full
-                    account.</p>
+                <h2 class="section__title display" id="bounties-title" data-got="The quest board">The bounty board</h2>
+                <p class="section__lede"
+                    data-got="Quests I've taken up and seen through. Open a decree for the full tale.">Projects I've
+                    tracked down and brought in. Open a poster for the full account.</p>
                 <div class="board">
                     <ul class="bounties" id="bounty-list"></ul>
                 </div>
@@ -210,8 +240,8 @@
 
         <!-- Map (pins from js/data/territory.js; project pins open the dossier) -->
         <section class="section" id="territory" aria-labelledby="territory-title">
-            <h2 class="section__title display" id="territory-title">Map of the territory</h2>
-            <p class="section__lede">Every trail starts at camp. Pick a landmark to read its bounty.</p>
+            <h2 class="section__title display" id="territory-title" data-got="Map of the realm">Map of the territory</h2>
+            <p class="section__lede" data-got="Every road starts at the keep. Pick a landmark to read its quest.">Every trail starts at camp. Pick a landmark to read its bounty.</p>
             <div class="territory" id="territory-map">
                 <img class="territory__terrain" src="assets/img/territory-map.svg" width="1000" height="625"
                     alt="Hand-drawn map with mountains, a forest, a town and a bay around a central camp">
@@ -221,15 +251,16 @@
 
         <hr class="rule">
 
-        <!-- Hackathons (rendered from js/data/dispatches.js) -->
+        <!-- News from the workshop (rendered from js/data/dispatches.js) -->
         <section class="section" id="gazette" aria-labelledby="gazette-title">
-            <h2 class="section__title display" id="gazette-title">Hackathon dispatches</h2>
-            <p class="section__lede">News from the hackathons I've ridden into, and what we built there.</p>
+            <h2 class="section__title display" id="gazette-title" data-got="Ravens from the realm">Latest dispatches</h2>
+            <p class="section__lede" data-got="News from the realm, and what I've been forging lately.">News from the frontier, and
+                what I've been building lately.</p>
             <div class="gazette paper">
                 <header class="gazette__masthead">
-                    <p class="gazette__name display">The Frontier Gazette</p>
+                    <p class="gazette__name display" data-got="The Citadel Herald">The Frontier Gazette</p>
                 </header>
-                <p class="gazette__strap"><span>Bengaluru edition</span><span>Price: one star on GitHub</span></p>
+                <p class="gazette__strap"><span data-got="Bengaluru, by raven">Bengaluru edition</span><span data-got="Price: one silver stag (or a star on GitHub)">Price: one star on GitHub</span></p>
                 <div id="gazette-stories"></div>
             </div>
         </section>
@@ -238,8 +269,9 @@
 
         <!-- Skills (rendered from js/data/satchel.js) -->
         <section class="section" id="satchel" aria-labelledby="satchel-title">
-            <h2 class="section__title display" id="satchel-title">The satchel</h2>
-            <p class="section__lede">What I carry, and where I've put it to use. Pick an item to inspect it.</p>
+            <h2 class="section__title display" id="satchel-title" data-got="The armory">The satchel</h2>
+            <p class="section__lede" data-got="The arms I bear, and where I've wielded them. Pick one to inspect it.">What I
+                carry, and where I've put it to use. Pick an item to inspect it.</p>
             <div class="satchel">
                 <ul class="satchel__grid" id="satchel-grid" aria-label="Skills"></ul>
                 <div class="satchel__detail" id="satchel-detail" aria-live="polite">
@@ -250,32 +282,83 @@
             </div>
         </section>
 
-        <hr class="rule">
+        <!-- Resume (files in docs/, made by tools/resume_preview.py), over the misty-woods scenery -->
+        <div class="scenic scenic--forest">
+            <section class="section" id="papers" aria-labelledby="papers-title">
+                <h2 class="section__title display" id="papers-title" data-got="Scrolls of record">Papers on file</h2>
+                <p class="section__lede"
+                    data-got="My résumé, on one scroll. Read it here, or carry a copy to your maester.">My résumé,
+                    on one page. Look it over here, or take a copy for the hiring office.</p>
+
+                <div class="papers">
+                    <aside class="papers__tag papers__tag--left" aria-labelledby="papers-schooling">
+                        <h3 class="papers__tag-title display" id="papers-schooling" data-got="Learning">Schooling</h3>
+                        <p class="papers__tag-big display">CGPA 9.37</p>
+                        <p>B.E. Information Science<br>R.V. College of Engineering<br>2024 – 2028</p>
+                    </aside>
+
+                    <button class="papers__sheet" type="button" data-papers="open" data-tilt>
+                        <span class="papers__clip" aria-hidden="true"></span>
+                        <picture>
+                            <source srcset="docs/resume-thumb.webp" type="image/webp">
+                            <img src="docs/resume-thumb.png" width="760" height="984" loading="lazy" alt="">
+                        </picture>
+                        <span class="papers__stamp display" aria-hidden="true" data-got="Sealed">On file</span>
+                        <span class="papers__hint" aria-hidden="true">
+                            <span class="papers__hint-tag display">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round">
+                                    <circle cx="10.5" cy="10.5" r="6.5" />
+                                    <path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" />
+                                </svg>
+                                <span data-got="Unroll it">View résumé</span>
+                            </span>
+                        </span>
+                        <span class="visually-hidden">Preview my résumé</span>
+                    </button>
+
+                    <aside class="papers__tag papers__tag--right" aria-labelledby="papers-honours">
+                        <h3 class="papers__tag-title display" id="papers-honours" data-got="Glory">Honours</h3>
+                        <p class="papers__tag-big display">Top 10</p>
+                        <p>Nationally at Hack4Soc (Qualcomm)<br>Rank 5 in Karnataka, BIT N BUILD<br>Top 2 in Track 4,
+                            Yugaantar DevForge</p>
+                    </aside>
+                </div>
+
+                <div class="btn-row papers__actions">
+                    <button class="btn btn--red" type="button" data-papers="open" data-got="Unroll the scroll">Preview papers</button>
+                    <a class="btn btn--light" href="docs/Madhur_Sikarwar_Resume.pdf"
+                        download="Madhur_Sikarwar_Resume.pdf">Download PDF</a>
+                </div>
+                <p class="papers__meta">One page · PDF · 254 KB</p>
+            </section>
+        </div>
 
         <!-- Contact -->
         <section class="section" id="telegraph" aria-labelledby="telegraph-title">
-            <h2 class="section__title display" id="telegraph-title">Telegraph office</h2>
-            <p class="section__lede">I'm looking for internships and good projects to join. Wire me a message.</p>
+            <h2 class="section__title display" id="telegraph-title" data-got="The rookery">Telegraph office</h2>
+            <p class="section__lede" data-got="I'm looking for internships and good projects to join. Send me a raven.">I'm
+                looking for internships and good projects to join. Wire me a message.</p>
 
             <div class="telegraph">
                 <form class="telegram paper" id="telegram-form">
                     <div class="telegram__head">
-                        <span class="telegram__title display">Telegram</span>
+                        <span class="telegram__title display" data-got="Raven scroll">Telegram</span>
                         <span class="telegram__to">To: Madhur Rishi Sikarwar</span>
                     </div>
                     <label class="telegram__label" for="t-name">Your name</label>
                     <input class="telegram__input" id="t-name" name="name" type="text" autocomplete="name" required>
                     <label class="telegram__label" for="t-msg">Message</label>
                     <textarea class="telegram__input" id="t-msg" name="message" required></textarea>
-                    <button class="btn btn--red" type="submit">Send telegram</button>
+                    <button class="btn btn--red" type="submit" data-got="Send the raven">Send telegram</button>
                     <p class="telegram__hint">Sending opens your mail app with the message filled in. No mail
                         app? <button class="link-btn" type="button" data-copy-email>Copy my address</button>
                         instead.</p>
-                    <span class="telegram__stamp display" aria-hidden="true">Wired</span>
+                    <span class="telegram__stamp display" aria-hidden="true" data-got="Flown">Wired</span>
                 </form>
 
                 <div class="trails">
-                    <h3 class="trails__title display">Other trails</h3>
+                    <h3 class="trails__title display" data-got="Other roads">Other trails</h3>
                     <ul class="trails__list">
                         <li><a class="trails__link" href="mailto:madhur.sikarwar3095@gmail.com">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -317,9 +400,24 @@
     </main>
 
     <footer class="site-footer">
-        <p>&copy; <span id="year">2026</span> Madhur Rishi Sikarwar. Printed on the frontier, built by hand.</p>
-        <p class="site-footer__credit">Scenery: Red Dead Redemption 2 screenshots &copy; Rockstar Games, used for
-            non-commercial fan purposes. This site is not affiliated with Rockstar Games.</p>
+        <p class="site-footer__house theme-got">House Sikarwar <span>What is built, endures</span></p>
+        <p>&copy; <span id="year">2026</span> Madhur Rishi Sikarwar.
+            <span data-got="Written in the realm, sealed by hand.">Printed on the frontier, built by hand.</span></p>
+        <p class="site-footer__credit theme-rdr">Scenery: Red Dead Redemption 2 screenshots &copy; Rockstar Games,
+            used for non-commercial fan purposes. This site is not affiliated with Rockstar Games.</p>
+        <!-- Shown in the surprise theme. CC BY-SA requires the credit; details in assets/img/got/CREDITS.md -->
+        <p class="site-footer__credit theme-got">Winter theme: a fan tribute to Game of Thrones, not affiliated with
+            HBO or George R. R. Martin. Photos of filming locations from Wikimedia Commons:
+            <a href="https://commons.wikimedia.org/wiki/File:Aurora_Borealis_activity_on_top_of_the_Kirkjufell_mountain_in_September_2018.jpg"
+                target="_blank" rel="noopener">Kirkjufell</a> by vaidyanathan (CC BY-SA 4.0),
+            <a href="https://commons.wikimedia.org/wiki/File:Doune_Castle_-_geograph.org.uk_-_4293414.jpg"
+                target="_blank" rel="noopener">Doune Castle</a> by Michael Garlick (CC BY-SA 2.0),
+            <a href="https://commons.wikimedia.org/wiki/File:Sv%C3%ADnafellsj%C3%B6kull_01.jpg" target="_blank"
+                rel="noopener">Svínafellsjökull</a> by Syrio (CC BY-SA 4.0) and
+            <a href="https://commons.wikimedia.org/wiki/File:Dark_Hedges_near_Armoy,_Co_Antrim.jpg" target="_blank"
+                rel="noopener">the Dark Hedges</a> by Colin Park (CC BY-SA 2.0); cropped and resized. Wyvern sigil by
+            Lorc, <a href="https://game-icons.net/1x1/lorc/wyvern.html" target="_blank" rel="noopener">game-icons.net</a>
+            (CC BY 3.0), recoloured.</p>
     </footer>
 
     <!-- Mission-style banner (js/modules/banner.js) -->
@@ -342,6 +440,28 @@
                 <dd data-dossier="tools"></dd>
             </dl>
             <div class="btn-row" data-dossier="links"></div>
+        </div>
+    </dialog>
+
+    <!-- Resume preview, opened with the same cutscene (js/modules/papers.js) -->
+    <dialog class="dossier papers-view" id="papers-view" aria-labelledby="papers-view-title">
+        <div class="dossier__bar dossier__bar--top" aria-hidden="true"></div>
+        <div class="dossier__bar dossier__bar--bottom" aria-hidden="true"></div>
+        <div class="dossier__inner paper papers-view__inner">
+            <h2 class="dossier__title display papers-view__title" id="papers-view-title" data-got="Scrolls of record">Papers on file</h2>
+            <p class="dossier__for papers-view__for">Madhur Rishi Sikarwar · one page</p>
+            <div class="btn-row papers-view__actions">
+                <a class="btn btn--red" href="docs/Madhur_Sikarwar_Resume.pdf"
+                    download="Madhur_Sikarwar_Resume.pdf">Download PDF</a>
+                <a class="btn" href="docs/Madhur_Sikarwar_Resume.pdf" target="_blank" rel="noopener">Open in a new
+                    tab</a>
+                <button class="btn" type="button" data-papers="close">Close</button>
+            </div>
+            <picture>
+                <source srcset="docs/resume-page.webp" type="image/webp">
+                <img class="papers-view__page" src="docs/resume-page.png" width="1700" height="2200" loading="lazy"
+                    alt="Résumé of Madhur Rishi Sikarwar: education, technical skills, four projects (LatticeLock, OrbitalGuard, a stock market sentiment analyzer and SecureGraph) and achievements. Download the PDF for the full text.">
+            </picture>
         </div>
     </dialog>
 </body>

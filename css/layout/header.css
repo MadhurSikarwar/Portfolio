@@ -29,7 +29,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: .75rem;
 }
 
 .nav__brand {
@@ -55,7 +55,7 @@
     position: relative;
     isolation: isolate;
     display: inline-block;
-    padding: .3rem .8rem;
+    padding: .3rem .7rem;
     text-decoration: none;
     text-transform: uppercase;
     letter-spacing: .1em;
@@ -91,7 +91,18 @@
 
 .nav__tools {
     display: flex;
-    gap: .5rem;
+    gap: .4rem;
+}
+
+/* The buttons keep their size; on the very narrowest screens the name gives way instead */
+.nav__tools > * {
+    flex-shrink: 0;
+}
+
+.nav__brand {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .nav__menu-btn {
@@ -123,7 +134,8 @@
     opacity: 0;
 }
 
-@media (max-width: 980px) {
+/* Below this the links don't fit beside the four tool buttons */
+@media (max-width: 1100px) {
     .nav__menu-btn {
         display: inline-block;
     }
@@ -154,18 +166,109 @@
     }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 540px) {
     .nav {
-        padding: .6rem .9rem;
-        gap: .5rem;
+        padding: .6rem .75rem;
+        gap: .3rem;
+    }
+
+    .nav__brand {
+        font-size: 3.6vw;
     }
 
     .nav__tools {
-        gap: .35rem;
+        gap: .3rem;
     }
 
     .nav__tools .btn--ghost {
-        font-size: .82rem;
-        padding: .25rem .5rem;
+        font-size: .8rem;
+        padding: .25rem .42rem;
+    }
+
+    .nav__tools svg {
+        width: 1.05rem;
+        height: 1.05rem;
+    }
+
+    /* "Menu" becomes three bars; the word stays as the button's accessible name */
+    .nav__tools .nav__menu-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 2.1rem;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+    }
+
+    .nav__tools .nav__menu-btn::before {
+        content: '';
+        width: 1rem;
+        height: 2px;
+        background: currentColor;
+        box-shadow: 0 -5px currentColor, 0 5px currentColor;
+    }
+}
+
+/*
+ * The surprise switch (js/modules/theme.js): a crown that turns the site into
+ * a winter kingdom, then a sheriff's star that brings it back. A slow glint
+ * runs across it now and then so it gets noticed.
+ */
+.realm-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .7rem;
+}
+
+.realm-btn svg {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--brass);
+}
+
+.realm-btn__star,
+html[data-theme='got'] .realm-btn__crown {
+    display: none;
+}
+
+html[data-theme='got'] .realm-btn__star {
+    display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .realm-btn::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 190, .35) 50%, transparent 65%);
+        transform: translateX(-110%);
+        animation: realm-glint 7s ease-in-out 2.5s infinite;
+        pointer-events: none;
+    }
+}
+
+@keyframes realm-glint {
+    0%,
+    82% {
+        transform: translateX(-110%);
+    }
+
+    100% {
+        transform: translateX(110%);
+    }
+}
+
+/* The label only where the bar has room for it; the accessible name stays on the button */
+@media (max-width: 1279px) {
+    .realm-btn__label {
+        display: none;
+    }
+
+    .realm-btn {
+        padding: .3rem .55rem;
     }
 }

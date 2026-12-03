@@ -1,7 +1,8 @@
 import { el, $ } from '../utils/dom.js';
 import { copyText } from '../utils/clipboard.js';
+import { initCutscene } from '../utils/cutscene.js';
+import { t } from './theme.js';
 
-const CLOSE_FALLBACK_MS = 700;
 const COPIED_MS = 2200;
 
 /** Each open dossier has its own address, e.g. /#wanted/resqmesh, so it can be shared. */
@@ -24,45 +25,13 @@ export function initDossier(dialog, projects) {
     const body = $('[data-dossier="body"]', dialog);
     const tools = $('[data-dossier="tools"]', dialog);
     const links = $('[data-dossier="links"]', dialog);
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // The address to put back when the dossier closes.
     let returnHash = '';
 
-    // Play the closing animation before actually closing.
-    const close = () => {
-        if (!dialog.open || dialog.classList.contains('is-closing')) return;
-        if (reducedMotion) return dialog.close();
-        dialog.classList.add('is-closing');
-
-        // Whichever comes first, the end of the dialog's own 'hold' animation
-        // or the fallback timer, finishes the close exactly once.
-        let fallback = 0;
-        const onEnd = (event) => {
-            if (event.target === dialog) finish();
-        };
-        const finish = () => {
-            clearTimeout(fallback);
-            dialog.removeEventListener('animationend', onEnd);
-            dialog.classList.remove('is-closing');
-            dialog.close();
-        };
-        fallback = window.setTimeout(finish, CLOSE_FALLBACK_MS);
-        dialog.addEventListener('animationend', onEnd);
-    };
-
+    // Animated close; also handles Escape and clicks on the backdrop.
+    const close = initCutscene(dialog);
     $('[data-dossier="close"]', dialog).addEventListener('click', close);
-
-    // Escape: route through the animated close instead of the instant default.
-    dialog.addEventListener('cancel', (event) => {
-        event.preventDefault();
-        close();
-    });
-
-    // Clicking the dimmed backdrop (the dialog element itself) closes it.
-    dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) close();
-    });
 
     // However it closed, take the dossier's address back out of the URL.
     dialog.addEventListener('close', () => {
@@ -85,12 +54,12 @@ export function initDossier(dialog, projects) {
         if (!project) return;
 
         title.textContent = project.title;
-        wantedFor.textContent = `Wanted for ${project.wantedFor}`;
+        wantedFor.textContent = `${t('Wanted for', 'Sought for')} ${project.wantedFor}`;
         body.replaceChildren(...project.body.map((text) => el('p', {}, [text])));
         tools.textContent = project.tools.join(', ');
         // replaceChildren would print a null as the text "null", so only pass real links.
-        const buttons = [externalLink(project.repo, 'View the code', 'btn')];
-        if (project.live) buttons.push(externalLink(project.live, 'Visit the live site', 'btn btn--red'));
+        const buttons = [externalLink(project.repo, t('View the code', 'Read the code'), 'btn')];
+        if (project.live) buttons.push(externalLink(project.live, t('Visit the live site', 'Ride to the live site'), 'btn btn--red'));
         buttons.push(el('button', { class: 'btn', type: 'button', 'data-dossier': 'copy' }, ['Copy link']));
         links.replaceChildren(...buttons);
 

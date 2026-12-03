@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL } from '../config.js';
 import { copyText } from '../utils/clipboard.js';
+import { t, currentTheme } from './theme.js';
 
 const STAMP_MS = 900; // let the stamp land before the mail app takes focus
 
@@ -24,7 +25,8 @@ export function initTelegraph(form, showBanner) {
         form.classList.remove('is-stamped');
         void form.offsetWidth; // replay the stamp on a second send
         form.classList.add('is-stamped');
-        showBanner('Telegram written', 'Finish sending it in your mail app');
+        showBanner(t('Telegram written', 'Raven readied'), t('Finish sending it in your mail app', 'Let it fly from your mail app'));
+        if (currentTheme() === 'got' && !reducedMotion) sendRaven(form.querySelector('[type="submit"]'));
 
         window.setTimeout(
             () => {
@@ -33,6 +35,19 @@ export function initTelegraph(form, showBanner) {
             reducedMotion ? 0 : STAMP_MS,
         );
     });
+}
+
+/** In the winter theme a raven flies off with the message (.raven-flight in css/themes/got.css). */
+function sendRaven(from) {
+    const box = from.getBoundingClientRect();
+    const raven = document.createElement('div');
+    raven.className = 'raven-flight';
+    raven.setAttribute('aria-hidden', 'true');
+    raven.style.left = `${box.left + box.width / 2}px`;
+    raven.style.top = `${box.top + box.height / 2}px`;
+    raven.addEventListener('animationend', () => raven.remove(), { once: true });
+    window.setTimeout(() => raven.remove(), 3000); // in case animations are throttled
+    document.body.append(raven);
 }
 
 /**

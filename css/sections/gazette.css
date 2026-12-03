@@ -1,6 +1,7 @@
-/* Hackathons as a frontier newspaper front page */
+/* Latest work as a frontier newspaper front page */
 .gazette {
     max-width: 60rem;
+    margin: 0 auto;
     padding: 2rem 2.2rem 2.2rem;
     transform: rotate(-.3deg);
 }
@@ -69,6 +70,13 @@
     padding-bottom: 1.4rem;
     margin-bottom: 1.4rem;
     border-bottom: 2px solid var(--ink);
+}
+
+/* A lone front page: no rule waiting for columns underneath */
+.gazette__front:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
 }
 
 /* "Situation wanted" classified, boxed like a period advert */

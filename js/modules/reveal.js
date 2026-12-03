@@ -9,10 +9,19 @@
 const REVEALS = [
     ['.section__title', 'title'],
     ['.section__lede', 'fade'],
-    ['.journal, .gazette, .satchel, .telegram', 'rise'],
-    ['.trails', 'fade'],
-    ['.territory', 'map'],
-    ['.bounty', 'pin'],
+    ['.journal, .territory, .gazette, .satchel, .telegram, .trails, .papers__tag, .bounty', 'slide'],
+    ['.papers__sheet', 'rise'],
+    ['.papers__actions', 'fade'],
+];
+
+/*
+ * Which side each sliding piece rides in from (-1 left, 1 right). The big
+ * chapter pieces take turns down the page; pieces that sit side by side come
+ * in from their own side, and the bounty posters alternate one by one.
+ */
+const SIDES = [
+    ['.journal, .gazette, .telegram, .papers__tag--left', -1],
+    ['.territory, .satchel, .trails, .papers__tag--right', 1],
 ];
 
 export function initReveal() {
@@ -25,6 +34,12 @@ export function initReveal() {
             targets.push(node);
         }
     }
+    for (const [selector, side] of SIDES) {
+        for (const node of document.querySelectorAll(selector)) node.style.setProperty('--from', side);
+    }
+    document.querySelectorAll('.bounty').forEach((node, index) => {
+        node.style.setProperty('--from', index % 2 ? 1 : -1);
+    });
 
     const pending = new Set(targets);
     const reveal = (node) => {

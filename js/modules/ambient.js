@@ -1,13 +1,16 @@
 import { TIME_EVENT, currentTime } from './time-of-day.js';
+import { THEME_EVENT, currentTheme } from './theme.js';
 
 /*
  * Ambient soundscape, synthesised live with the Web Audio API, so there are
  * no audio files to download or license.
  *   Night: two crickets and a crackling campfire.
  *   Day:   wind through the grass and occasional birdsong.
+ *   Winter (the surprise theme, day or night): a howling gale and a hearth,
+ *   with a war horn when the realm changes.
  *
- * Off by default (browsers only allow audio after a click anyway). The two
- * scenes sit on separate buses that crossfade with the day/night change.
+ * Off by default (browsers only allow audio after a click anyway). The
+ * scenes sit on separate buses that crossfade when the time or theme changes.
  */
 
 const MASTER_LEVEL = 0.8;
@@ -43,7 +46,11 @@ export function initAmbient(button) {
         }
     });
 
-    document.addEventListener(TIME_EVENT, (event) => engine?.setTime(event.detail.time));
+    document.addEventListener(TIME_EVENT, () => engine?.setScene());
+    document.addEventListener(THEME_EVENT, () => {
+        engine?.setScene();
+        if (on && engine && currentTheme() === 'got') engine.horn();
+    });
 
     // Don't play to an empty room.
     document.addEventListener('visibilitychange', () => {
@@ -60,13 +67,13 @@ function buildEngine() {
     master.gain.value = 0;
     master.connect(ctx.destination);
 
-    const night = ctx.createGain();
-    const day = ctx.createGain();
-    night.connect(master);
-    day.connect(master);
-    const isDay = currentTime() === 'day';
-    night.gain.value = isDay ? 0 : 1;
-    day.gain.value = isDay ? 1 : 0;
+    const buses = { night: ctx.createGain(), day: ctx.createGain(), winter: ctx.createGain() };
+    const scene = () => (currentTheme() === 'got' ? 'winter' : currentTime());
+    for (const [name, bus] of Object.entries(buses)) {
+        bus.connect(master);
+        bus.gain.value = name === scene() ? 1 : 0;
+    }
+    const { night, day, winter } = buses;
 
     const noise = makeNoiseBuffer(ctx, 2);
     const voices = [
@@ -75,6 +82,8 @@ function buildEngine() {
         campfire(ctx, night, noise),
         wind(ctx, day, noise),
         birds(ctx, day),
+        wind(ctx, winter, noise, { centre: 320, swing: 220, level: 0.2, q: 1.6 }),
+        campfire(ctx, winter, noise),
     ];
 
     let timer = 0;
@@ -97,9 +106,12 @@ function buildEngine() {
             await wait(550);
             await ctx.suspend();
         },
-        setTime(time) {
-            ramp(night.gain, time === 'day' ? 0 : 1, FADE, ctx);
-            ramp(day.gain, time === 'day' ? 1 : 0, FADE, ctx);
+        setScene() {
+            const now = scene();
+            for (const [name, bus] of Object.entries(buses)) ramp(bus.gain, name === now ? 1 : 0, FADE, ctx);
+        },
+        horn() {
+            warHorn(ctx, master);
         },
     };
 }
@@ -172,15 +184,15 @@ function campfire(ctx, out, noise) {
     };
 }
 
-/** Wind: noise through a band-pass whose centre and level drift slowly. */
-function wind(ctx, out, noise) {
+/** Wind: noise through a band-pass whose centre and level drift slowly. A higher Q howls. */
+function wind(ctx, out, noise, { centre = 500, swing = 260, level: loudness = 0.12, q = 0.8 } = {}) {
     const src = loopNoise(ctx, noise);
     const band = ctx.createBiquadFilter();
     band.type = 'bandpass';
-    band.Q.value = 0.8;
-    band.frequency.value = 500;
+    band.Q.value = q;
+    band.frequency.value = centre;
     const level = ctx.createGain();
-    level.gain.value = 0.12;
+    level.gain.value = loudness;
     src.connect(band).connect(level).connect(out);
 
     // Slow LFOs: gusts in pitch and loudness.
@@ -192,9 +204,35 @@ function wind(ctx, out, noise) {
         osc.connect(gain).connect(param);
         osc.start();
     };
-    lfo(0.07, 260, band.frequency);
-    lfo(0.11, 0.06, level.gain);
+    lfo(0.07, swing, band.frequency);
+    lfo(0.11, loudness / 2, level.gain);
     return {};
+}
+
+/** A war horn: two low, slightly detuned saws through a soft filter, one long swelling call. */
+function warHorn(ctx, out) {
+    const t = ctx.currentTime + 0.05;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(300, t);
+    filter.frequency.linearRampToValueAtTime(900, t + 0.9);
+    filter.frequency.linearRampToValueAtTime(400, t + 2.6);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.16, t + 0.6);
+    env.gain.setValueAtTime(0.16, t + 1.8);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+    filter.connect(env).connect(out);
+    for (const detune of [-7, 6]) {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(98, t); // G2, bending up a little as the breath fills it
+        osc.frequency.linearRampToValueAtTime(110, t + 0.5);
+        osc.detune.value = detune;
+        osc.connect(filter);
+        osc.start(t);
+        osc.stop(t + 2.9);
+    }
 }
 
 /** Birds: occasional phrases of two to four quick rising chirps. */

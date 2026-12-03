@@ -65,15 +65,33 @@ html.day .hero__scene--night {
     transform: scale(1.04);
 }
 
-@media (max-width: 760px) {
+/*
+ * Sharper scenes where the screen can show them (built from the 4K originals by
+ * tools/scenery.py; the preload links in index.html use these same queries):
+ * high-density or very wide desktops get 2880px, upright phones a 9:16 crop.
+ */
+@media (min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px) {
     .hero__scene--night {
-        background-image: image-set(url('../../assets/img/scenery/camp-night-960.webp') type('image/webp'),
-                url('../../assets/img/scenery/camp-night-960.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/scenery/camp-night-2880.webp') type('image/webp'),
+                url('../../assets/img/scenery/camp-night-1920.jpg') type('image/jpeg'));
     }
 
     .hero__scene--day {
-        background-image: image-set(url('../../assets/img/scenery/fields-day-960.webp') type('image/webp'),
-                url('../../assets/img/scenery/fields-day-960.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/scenery/fields-day-2880.webp') type('image/webp'),
+                url('../../assets/img/scenery/fields-day-1920.jpg') type('image/jpeg'));
+    }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+    .hero__scene--night {
+        background-image: image-set(url('../../assets/img/scenery/camp-night-portrait.webp') type('image/webp'),
+                url('../../assets/img/scenery/camp-night-1920.jpg') type('image/jpeg'));
+        background-position: center;
+    }
+
+    .hero__scene--day {
+        background-image: image-set(url('../../assets/img/scenery/fields-day-portrait.webp') type('image/webp'),
+                url('../../assets/img/scenery/fields-day-1920.jpg') type('image/jpeg'));
     }
 }
 
@@ -202,6 +220,17 @@ html.day .hero__scene--night {
     color: var(--ink-soft);
 }
 
+/* Three buttons on one line, kept even: snug padding so they fit the poster */
+.poster .btn-row {
+    flex-wrap: nowrap;
+    gap: .55rem;
+}
+
+.poster .btn {
+    padding-inline: .95rem;
+    white-space: nowrap;
+}
+
 /* The one orchestrated motion: the poster swings in and settles on its nail */
 @media (prefers-reduced-motion: no-preference) {
     .poster {
@@ -236,5 +265,16 @@ html.day .hero__scene--night {
 @media (max-width: 520px) {
     .poster {
         padding: 2rem 1.3rem 1.6rem;
+    }
+
+    /* Too narrow for three across: a centred column of equal buttons */
+    .poster .btn-row {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .poster .btn {
+        width: min(15rem, 100%);
+        text-align: center;
     }
 }

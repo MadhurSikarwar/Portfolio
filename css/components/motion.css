@@ -29,30 +29,42 @@
     animation: reveal-rise 1s cubic-bezier(.2, .85, .25, 1) .1s backwards;
 }
 
-/* Bounty posters slap onto the board one after another */
-.reveal-ready [data-reveal='pin'].is-revealed {
-    animation: reveal-pin .75s cubic-bezier(.3, 1.35, .5, 1) calc(var(--i, 0) * 110ms) backwards;
+/*
+ * Ride in from the side and settle on the centre line. reveal.js sets --from
+ * (-1 left, 1 right); the paper swings level as it arrives, overshoots a touch
+ * and comes to rest. Bounty posters follow one another using their --i.
+ */
+.reveal-ready [data-reveal='slide'].is-revealed {
+    animation: reveal-slide 1.05s cubic-bezier(.22, 1.12, .36, 1) calc(var(--i, 0) * 120ms) backwards;
 }
 
-.reveal-ready [data-reveal='map'].is-revealed {
-    animation: reveal-rise 1s cubic-bezier(.2, .85, .25, 1) backwards;
+/* The page clips sideways, so a piece arriving from off to the side never adds a scrollbar */
+main {
+    overflow-x: clip;
 }
 
 /* Trails spread out from home camp once the map is up */
-.reveal-ready [data-reveal='map'] .territory__trails {
+.reveal-ready .territory[data-reveal] .territory__trails {
     clip-path: circle(0% at var(--camp-x, 50%) var(--camp-y, 50%));
-    transition: clip-path 1.8s cubic-bezier(.45, 0, .2, 1) .5s;
+    transition: clip-path 1.8s cubic-bezier(.45, 0, .2, 1) .7s;
 }
 
-.reveal-ready [data-reveal='map'].is-revealed .territory__trails {
+.reveal-ready .territory[data-reveal].is-revealed .territory__trails {
     clip-path: circle(75% at var(--camp-x, 50%) var(--camp-y, 50%));
 }
 
-/* Pins wait for the map, then drop (their animation is in territory.css) */
-.reveal-ready [data-reveal='map']:not(.is-revealed) .territory__pin {
+/* Pins wait until the map has slid in, then drop (their animation is in territory.css) */
+.reveal-ready .territory[data-reveal]:not(.is-revealed) .territory__pin {
     animation: none;
     opacity: 0;
 }
+
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(1) { animation-delay: .75s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(2) { animation-delay: .83s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(3) { animation-delay: .91s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(4) { animation-delay: .99s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(5) { animation-delay: 1.07s; }
+.reveal-ready .territory[data-reveal].is-revealed .territory__pin:nth-of-type(6) { animation-delay: 1.15s; }
 
 @keyframes reveal-title {
     from {
@@ -86,13 +98,13 @@
     }
 }
 
-@keyframes reveal-pin {
+@keyframes reveal-slide {
     0% {
         opacity: 0;
-        transform: perspective(900px) translateY(-46px) rotate(-9deg) scale(1.08);
+        transform: translateX(calc(var(--from, -1) * min(22vw, 260px))) rotate(calc(var(--from, -1) * 4deg));
     }
 
-    55% {
+    45% {
         opacity: 1;
     }
 }

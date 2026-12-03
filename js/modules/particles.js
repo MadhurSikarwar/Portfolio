@@ -1,9 +1,11 @@
 import { TIME_EVENT, currentTime } from './time-of-day.js';
+import { THEME_EVENT, currentTheme } from './theme.js';
 
 /*
  * Ambient particles over the hero scenery: campfire embers rising at night,
  * dust motes drifting in the sun by day. Both sets always exist; a `mix`
  * value eases between them so the change matches the photo crossfade.
+ * In the surprise theme (js/modules/theme.js) snow falls instead, day and night.
  *
  * Costs nothing when it can't be seen: skipped entirely for reduced motion,
  * paused when the hero is off screen or the tab is hidden.
@@ -18,13 +20,16 @@ export function initParticles(canvas) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const sprites = { ember: makeSprite('255, 150, 60'), dust: makeSprite('255, 238, 200') };
+    const sprites = { ember: makeSprite('255, 150, 60'), dust: makeSprite('255, 238, 200'), snow: makeSprite('240, 246, 255') };
     let width = 0;
     let height = 0;
     let embers = [];
     let dust = [];
+    let snow = [];
     let mix = currentTime() === 'day' ? 1 : 0; // 0 = night, 1 = day
     let target = mix;
+    let winter = currentTheme() === 'got' ? 1 : 0; // 0 = frontier, 1 = snow
+    let winterTarget = winter;
     let onScreen = true;
     let frame = 0;
     let last = 0;
@@ -39,17 +44,24 @@ export function initParticles(canvas) {
         const count = Math.round(Math.min(70, Math.max(24, width / 22)));
         embers = Array.from({ length: count }, () => spawnEmber(width, height, true));
         dust = Array.from({ length: Math.round(count * 0.8) }, () => spawnDust(width, height));
+        snow = Array.from({ length: Math.round(count * 2.2) }, () => spawnSnow(width, height, true));
     };
 
     const tick = (now) => {
         const dt = Math.min((now - last) / 1000, 0.05); // seconds, clamped after tab switches
         last = now;
         mix += Math.sign(target - mix) * Math.min(Math.abs(target - mix), dt * MIX_SPEED);
+        winter += Math.sign(winterTarget - winter) * Math.min(Math.abs(winterTarget - winter), dt * MIX_SPEED);
 
         ctx.clearRect(0, 0, width, height);
         ctx.globalCompositeOperation = 'lighter';
-        if (mix < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, 1 - mix);
-        if (mix > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, mix);
+        const frontier = 1 - winter;
+        if (frontier > 0 && mix < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, (1 - mix) * frontier);
+        if (frontier > 0 && mix > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, mix * frontier);
+        if (winter > 0) {
+            ctx.globalCompositeOperation = 'source-over'; // white flakes must show against a bright sky too
+            drawSnow(ctx, snow, sprites.snow, dt, width, height, winter);
+        }
         ctx.globalAlpha = 1;
 
         frame = requestAnimationFrame(tick);
@@ -73,6 +85,9 @@ export function initParticles(canvas) {
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
     document.addEventListener(TIME_EVENT, (event) => {
         target = event.detail.time === 'day' ? 1 : 0;
+    });
+    document.addEventListener(THEME_EVENT, (event) => {
+        winterTarget = event.detail.theme === 'got' ? 1 : 0;
     });
 
     resize();
@@ -136,6 +151,38 @@ function drawDust(ctx, list, sprite, dt, w, h, strength) {
             p.y = Math.random() * h;
         }
         ctx.globalAlpha = strength * p.alpha * (0.7 + 0.3 * Math.sin(p.phase * 2));
+        const s = p.size * 3;
+        ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+    }
+}
+
+/* ---------- Snow: falls, drifts with the wind, sways ---------- */
+
+function spawnSnow(w, h, anywhere = false) {
+    const depth = Math.random(); // far flakes are small, slow and faint
+    return {
+        x: Math.random() * (w + 80) - 40,
+        y: anywhere ? Math.random() * h : -10,
+        vy: 22 + depth * 60,
+        vx: 6 + depth * 18,
+        sway: 6 + Math.random() * 14,
+        phase: Math.random() * Math.PI * 2,
+        size: 0.8 + depth * 2.6,
+        alpha: 0.35 + depth * 0.6,
+    };
+}
+
+function drawSnow(ctx, list, sprite, dt, w, h, strength) {
+    for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        p.phase += dt * 1.1;
+        p.y += p.vy * dt;
+        p.x += (p.vx + Math.sin(p.phase) * p.sway) * dt;
+        if (p.y > h + 10 || p.x > w + 40) {
+            list[i] = spawnSnow(w, h);
+            continue;
+        }
+        ctx.globalAlpha = strength * p.alpha;
         const s = p.size * 3;
         ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
     }

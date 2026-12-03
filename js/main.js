@@ -15,8 +15,10 @@ import { renderGazette } from './modules/gazette.js';
 import { renderSatchel } from './modules/satchel.js';
 import { createBanner } from './modules/banner.js';
 import { initTelegraph, initCopyButtons } from './modules/telegraph.js';
+import { initPapers } from './modules/papers.js';
 import { initReveal } from './modules/reveal.js';
 import { initTilt } from './modules/tilt.js';
+import { initTheme } from './modules/theme.js';
 
 initTimeOfDay($('#time-toggle'));
 initAmbient($('#sound-toggle'));
@@ -28,9 +30,12 @@ renderBounties($('#bounty-list'), projects, openDossier);
 renderTerritory($('#territory-map'), $('#territory-caption'), landmarks, openDossier);
 renderGazette($('#gazette-stories'), dispatches);
 renderSatchel($('#satchel-grid'), $('#satchel-detail'), satchel);
+initPapers($('#papers-view'));
 const showBanner = createBanner($('#banner'));
 initTelegraph($('#telegram-form'), showBanner);
 initCopyButtons(showBanner);
+// After rendering, so the themed words reach the bounties and the Gazette too.
+initTheme($('#realm-toggle'));
 
 $('#year').textContent = String(new Date().getFullYear());
 

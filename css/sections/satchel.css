@@ -1,6 +1,7 @@
 /* Skills as a leather satchel: stitched slots with burned-in marks, detail strip below */
 .satchel {
     max-width: 52rem;
+    margin: 0 auto;
     padding: 1.6rem;
     border-radius: 14px;
     background:
@@ -18,7 +19,8 @@
     margin: 0;
     padding: .6rem;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+    /* 14 items: two even rows of seven */
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: .7rem;
 }
 
@@ -100,14 +102,30 @@
     font-weight: 300;
 }
 
+/* Too narrow for seven across: centred rows, so a short last row stays in the middle */
+@media (max-width: 640px) {
+    .satchel__grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .satchel__grid li {
+        flex: 0 0 4.6rem;
+    }
+}
+
 @media (max-width: 520px) {
     .satchel {
         padding: 1rem;
     }
 
     .satchel__grid {
-        grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
         gap: .5rem;
+    }
+
+    .satchel__grid li {
+        flex-basis: 4.2rem;
     }
 
     .satchel__label {

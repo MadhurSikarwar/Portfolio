@@ -1,0 +1,845 @@
+/*
+ * The surprise theme: the frontier becomes a winter kingdom.
+ * A fan tribute to Game of Thrones (not affiliated with HBO).
+ *
+ * Switched by js/modules/theme.js, which sets <html data-theme="got">.
+ * Every themed rule below is scoped to that attribute, so in the normal theme
+ * this file does nothing and none of its pictures or fonts are downloaded.
+ * The photos are real filming locations (tools/got_photos.py, credits in the
+ * footer and assets/img/got/CREDITS.md).
+ */
+
+/* ---------- Fonts (SIL Open Font License, see assets/fonts/OFL.txt) ---------- */
+
+@font-face {
+    font-family: 'Cinzel';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../../assets/fonts/cinzel-latin-variable.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../../assets/fonts/eb-garamond-latin-variable.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: italic;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../../assets/fonts/eb-garamond-latin-variable-italic.woff2') format('woff2');
+}
+
+/* ---------- Pieces that exist in one theme only ---------- */
+
+.theme-got,
+.poster__seal,
+.hero__banner,
+.hero__dragon {
+    display: none;
+}
+
+html[data-theme='got'] .theme-got {
+    display: revert;
+}
+
+html[data-theme='got'] .theme-rdr {
+    display: none;
+}
+
+/* ---------- Tokens: stone, snow, gold and blood red ---------- */
+
+html[data-theme='got'] {
+    --night: #0d1117;
+    --parchment: #e6e1d3;
+    --wood: #2c3037;
+    --wood-dark: #1d2026;
+    --ink: #1c1a17;
+    --ink-soft: #3d3a34;
+    --red: #7a1712;
+    --brass: #c9a64e;
+    --brass-line: rgba(201, 166, 78, .3);
+    --text-on-night: #e4e7ea;
+    --muted-on-night: #9aa7b3;
+
+    /* Garamond for reading, Cinzel (Roman capitals) for everything carved */
+    --font: 'EB Garamond', Garamond, Georgia, serif;
+    --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+
+    /* Garamond is small on the body, Cinzel is wide: rebalance the scale */
+    --step--1: 1.02rem;
+    --step-0: 1.2rem;
+    --step-1: 1.45rem;
+    --step-3: clamp(2rem, 4.4vw, 2.8rem);
+    --step-4: clamp(2.8rem, 7.5vw, 4.4rem);
+}
+
+html.day[data-theme='got'] {
+    --night: #2a3340;
+}
+
+/* ---------- Type ---------- */
+
+html[data-theme='got'] .display,
+html[data-theme='got'] .btn,
+html[data-theme='got'] .nav__links a,
+html[data-theme='got'] .hero__cue,
+html[data-theme='got'] .satchel__mark,
+html[data-theme='got'] .section__title::before {
+    font-family: var(--font-display);
+}
+
+/* Carved, not brushed: no rough edges */
+html[data-theme='got'] .display {
+    filter: none;
+    letter-spacing: .08em;
+}
+
+html[data-theme='got'] .section__lede,
+html[data-theme='got'] .poster__alias,
+html[data-theme='got'] .poster__terms,
+html[data-theme='got'] .site-footer {
+    font-style: italic;
+}
+
+/* ---------- Header ---------- */
+
+html[data-theme='got'] .site-header {
+    background: rgba(9, 12, 17, .9);
+}
+
+/* Cinzel runs wide: smaller and tighter, so the bar fits as it does in the frontier theme */
+html[data-theme='got'] .nav__brand {
+    font-size: clamp(.7rem, 3.1vw, 1.05rem);
+}
+
+html[data-theme='got'] .nav__links a {
+    font-size: .8rem;
+    letter-spacing: .1em;
+    padding-inline: .55rem;
+}
+
+/* A thin gold line grows under the current item, in place of the red brush */
+html[data-theme='got'] .nav__links a::before {
+    background: linear-gradient(90deg, transparent, var(--brass), transparent) center bottom / 100% 1px no-repeat;
+    transform-origin: center;
+}
+
+html[data-theme='got'] .nav__links a:hover,
+html[data-theme='got'] .nav__links a:focus-visible,
+html[data-theme='got'] .nav__links a[aria-current] {
+    color: #f3ead2;
+}
+
+@media (max-width: 1100px) {
+    html[data-theme='got'] .nav__links {
+        background: #0b0f14;
+    }
+}
+
+/* ---------- Buttons: crimson banners edged in gold ---------- */
+
+html[data-theme='got'] .btn {
+    font-weight: 600;
+    letter-spacing: .1em;
+}
+
+/* (the small header buttons keep the sizes header.css gives them) */
+html[data-theme='got'] .btn:not(.btn--ghost) {
+    font-size: .92rem;
+}
+
+html[data-theme='got'] .btn--red,
+html[data-theme='got'] .btn--red:hover {
+    border: 1px solid rgba(201, 166, 78, .85);
+    background: linear-gradient(#8f2018, #5c0f0b);
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25), 0 4px 12px -4px rgba(0, 0, 0, .6);
+    color: #f4e9cf;
+}
+
+html[data-theme='got'] .btn--red:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+/* ---------- Hero: Kirkjufell under the aurora by night, Doune Castle by day ---------- */
+
+html[data-theme='got'] .hero__scene::after {
+    background:
+        radial-gradient(ellipse 60% 70% at 50% 45%, transparent 0%, rgba(5, 8, 13, .6) 100%),
+        linear-gradient(to bottom, transparent 60%, var(--night) 100%);
+}
+
+html[data-theme='got'] .hero__scene--night {
+    background-image: image-set(url('../../assets/img/got/kirkjufell-night-1920.webp') type('image/webp'),
+            url('../../assets/img/got/kirkjufell-night-1920.jpg') type('image/jpeg'));
+    background-position: 56% center;
+}
+
+html[data-theme='got'] .hero__scene--day {
+    background-image: image-set(url('../../assets/img/got/doune-day-1920.webp') type('image/webp'),
+            url('../../assets/img/got/doune-day-1920.jpg') type('image/jpeg'));
+    background-position: 30% center;
+}
+
+/* A grey northern sky: cool the summer grass down */
+html.day[data-theme='got'] .hero__scene--day {
+    filter: saturate(.7) brightness(.9) contrast(1.05);
+}
+
+/* The same tiers as hero.css (theme.js preloads with these queries too) */
+@media (min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px) {
+    html[data-theme='got'] .hero__scene--night {
+        background-image: image-set(url('../../assets/img/got/kirkjufell-night-2880.webp') type('image/webp'),
+                url('../../assets/img/got/kirkjufell-night-1920.jpg') type('image/jpeg'));
+    }
+
+    html[data-theme='got'] .hero__scene--day {
+        background-image: image-set(url('../../assets/img/got/doune-day-2880.webp') type('image/webp'),
+                url('../../assets/img/got/doune-day-1920.jpg') type('image/jpeg'));
+    }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+    html[data-theme='got'] .hero__scene--night {
+        background-image: image-set(url('../../assets/img/got/kirkjufell-night-portrait.webp') type('image/webp'),
+                url('../../assets/img/got/kirkjufell-night-1920.jpg') type('image/jpeg'));
+        background-position: center;
+    }
+
+    html[data-theme='got'] .hero__scene--day {
+        background-image: image-set(url('../../assets/img/got/doune-day-portrait.webp') type('image/webp'),
+                url('../../assets/img/got/doune-day-1920.jpg') type('image/jpeg'));
+        background-position: center;
+    }
+}
+
+/* ---------- The poster becomes a sealed royal decree ---------- */
+
+html[data-theme='got'] .poster {
+    clip-path: none;
+    padding-top: 2.6rem;
+    box-shadow:
+        inset 0 0 0 .55rem var(--parchment),
+        inset 0 0 0 .65rem rgba(122, 23, 18, .55),
+        inset 0 0 0 .85rem var(--parchment),
+        inset 0 0 0 .9rem rgba(122, 23, 18, .35),
+        0 18px 40px -12px rgba(0, 0, 0, .75);
+}
+
+html[data-theme='got'] .poster .nail {
+    display: none;
+}
+
+html[data-theme='got'] .poster__title {
+    margin-inline: 2.4rem; /* clear of the seal */
+    letter-spacing: .14em;
+}
+
+html[data-theme='got'] .poster__charge {
+    text-transform: none;
+    letter-spacing: .02em;
+    font-style: italic;
+    border-color: rgba(122, 23, 18, .6);
+}
+
+html[data-theme='got'] .poster__portrait {
+    border-color: #3d3a34;
+    background: #d8d2c2;
+}
+
+/* Red wax seal pressed into the corner */
+html[data-theme='got'] .poster__seal {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    width: 3rem;
+    aspect-ratio: 1;
+    border-radius: 50% 46% 52% 48%;
+    background: radial-gradient(circle at 38% 34%, #c4402f, #7a1712 55%, #4d0c09 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .45), inset 0 0 0 .3rem rgba(0, 0, 0, .14);
+    transform: rotate(-12deg);
+}
+
+/* The house sigil pressed into the wax */
+html[data-theme='got'] .poster__seal::after,
+html[data-theme='got'] .bounty .nail::after {
+    content: '';
+    width: 64%;
+    height: 64%;
+    background: url('../../assets/img/got/sigil.svg') center / contain no-repeat;
+    opacity: .75;
+    filter: drop-shadow(0 1px 0 rgba(40, 4, 2, .8));
+}
+
+/* ---------- Section titles: "Book I" and a gold ornament ---------- */
+
+html[data-theme='got'] .section__title::before {
+    content: 'Book ' counter(chapter, upper-roman);
+    content: 'Book ' counter(chapter, upper-roman) / '';
+    letter-spacing: .4em;
+}
+
+html[data-theme='got'] .section__title::after {
+    width: 10rem;
+    height: .8rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 12'%3E%3Cpath d='M2 6h62M96 6h62' stroke='%23c9a64e' stroke-width='1.2'/%3E%3Cpath d='M80 .5l5.5 5.5-5.5 5.5-5.5-5.5z' fill='%23c9a64e'/%3E%3Ccircle cx='68' cy='6' r='1.8' fill='%23c9a64e'/%3E%3Ccircle cx='92' cy='6' r='1.8' fill='%23c9a64e'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* ---------- Surfaces ---------- */
+
+/* Cooler vellum, browned less at the edges */
+html[data-theme='got'] .paper {
+    background-image:
+        radial-gradient(ellipse at center, transparent 55%, rgba(60, 58, 52, .32) 100%),
+        var(--paper-noise);
+}
+
+/*
+ * The bounty board becomes a castle wall of dressed stone: courses of blocks,
+ * each row offset by half a block, lit a little from the top edge of each.
+ */
+html[data-theme='got'] .board {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='88'%3E%3Cg fill='none' stroke-width='2'%3E%3Cpath d='M0 1h176M0 45h176M1 0v44M89 44v44' stroke='rgba(0,0,0,.45)'/%3E%3Cpath d='M0 3.5h176M0 47.5h176M3.5 3v41M91.5 47v41' stroke='rgba(255,255,255,.06)'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 176px 88px,
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .08), transparent 70%),
+        linear-gradient(#4b5058, #2c3037);
+    border-color: #1d2026;
+}
+
+/* The satchel becomes an armory chest: dark steel, gold-studded rim */
+html[data-theme='got'] .satchel {
+    border-radius: 6px;
+    background:
+        radial-gradient(ellipse at 30% 15%, rgba(255, 255, 255, .1), transparent 60%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
+        linear-gradient(#3b4049, #23272e);
+    box-shadow: inset 0 0 0 2px #14171c, inset 0 0 30px rgba(0, 0, 0, .6), 0 18px 40px -14px rgba(0, 0, 0, .8);
+    outline: 3px dotted rgba(201, 166, 78, .55);
+}
+
+html[data-theme='got'] .satchel__slot {
+    border-color: #14171c;
+    border-radius: 4px;
+    background: radial-gradient(circle at 50% 35%, #3a3f48, #1f2228);
+    color: #d8dde3;
+}
+
+html[data-theme='got'] .satchel__mark {
+    font-size: 1.15rem;
+    color: #e2e6ea;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, .8), 0 0 8px rgba(160, 200, 255, .2);
+}
+
+html[data-theme='got'] .satchel__label {
+    color: rgba(216, 221, 227, .7);
+}
+
+html[data-theme='got'] .satchel__slot[aria-pressed='true'] .satchel__label {
+    color: var(--brass);
+}
+
+html[data-theme='got'] .satchel__slot:hover,
+html[data-theme='got'] .satchel__slot[aria-pressed='true'] {
+    border-color: var(--brass);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6), 0 0 0 2px rgba(201, 166, 78, .35);
+}
+
+html[data-theme='got'] .satchel__detail {
+    background: rgba(6, 9, 13, .75);
+    border-top-color: var(--brass);
+}
+
+html[data-theme='got'] .satchel__name {
+    color: var(--brass);
+}
+
+/* Plaques and the contact board: iron-black instead of dark walnut */
+html[data-theme='got'] .papers__tag,
+html[data-theme='got'] .trails {
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(201, 166, 78, .1), transparent 65%),
+        linear-gradient(rgba(12, 16, 22, .86), rgba(6, 9, 13, .94));
+}
+
+html[data-theme='got'] .papers__hint {
+    background: radial-gradient(ellipse at center, rgba(6, 9, 13, .5), rgba(6, 9, 13, .15) 70%);
+}
+
+html[data-theme='got'] .papers__hint-tag {
+    background: linear-gradient(rgba(12, 16, 22, .96), rgba(6, 9, 13, .96));
+}
+
+html[data-theme='got'] .territory__terrain {
+    filter: saturate(.55) brightness(.97);
+}
+
+html[data-theme='got'] .banner {
+    background: linear-gradient(to right, transparent, rgba(5, 8, 12, .9) 22%, rgba(5, 8, 12, .9) 78%, transparent);
+}
+
+html[data-theme='got'] .dossier::backdrop {
+    background: rgba(4, 7, 11, .75);
+}
+
+/* ---------- Scenic bands: real locations ---------- */
+
+/* Svinafellsjokull glacier, Iceland: beyond the Wall */
+html[data-theme='got'] .scenic--mountains {
+    --scenic-image: image-set(url('../../assets/img/got/glacier.webp') type('image/webp'),
+            url('../../assets/img/got/glacier.jpg') type('image/jpeg'));
+    --scenic-position: center 45%;
+}
+
+/* The Dark Hedges, Northern Ireland: the Kingsroad */
+html[data-theme='got'] .scenic--forest {
+    --scenic-image: image-set(url('../../assets/img/got/dark-hedges.webp') type('image/webp'),
+            url('../../assets/img/got/dark-hedges.jpg') type('image/jpeg'));
+    --scenic-position: center 40%;
+}
+
+html[data-theme='got'] .scenic--forest::before {
+    filter: saturate(.6);
+}
+
+/* ================================================================
+ * Set dressing: what makes the kingdom feel alive
+ * ================================================================ */
+
+/* ---------- House banners hanging either side of the decree ---------- */
+
+@media (min-width: 1100px) {
+    html[data-theme='got'] .hero__banner {
+        display: block;
+        position: absolute;
+        top: 0;
+        z-index: 1;
+        width: clamp(7rem, 8vw, 8.5rem);
+        height: min(60vh, 31rem);
+        transform-origin: 50% 0;
+        filter: drop-shadow(0 16px 22px rgba(0, 0, 0, .55));
+    }
+
+    html[data-theme='got'] .hero__banner--left {
+        left: max(2rem, 6vw);
+    }
+
+    html[data-theme='got'] .hero__banner--right {
+        right: max(2rem, 6vw);
+    }
+
+    /* The cloth: crimson with folds, a gold hem and the sigil; swallow-tailed */
+    html[data-theme='got'] .hero__banner::after {
+        content: '';
+        position: absolute;
+        inset: .3rem 0 0;
+        z-index: -1;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+        background:
+            url('../../assets/img/got/sigil.svg') center 30% / 70% auto no-repeat,
+            linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 16%, rgba(255, 255, 255, .08) 38%, transparent 55%, rgba(0, 0, 0, .22) 72%, rgba(255, 255, 255, .05) 84%, rgba(0, 0, 0, .45)),
+            linear-gradient(90deg, var(--brass) 0 3px, transparent 3px calc(100% - 3px), var(--brass) calc(100% - 3px)),
+            linear-gradient(#8a1c15, #4d0c09);
+    }
+
+    /* The gilded rod it hangs from */
+    html[data-theme='got'] .hero__banner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -.9rem;
+        right: -.9rem;
+        height: .45rem;
+        border-radius: .3rem;
+        background:
+            radial-gradient(circle at .35rem 50%, #f1d58c 0 .3rem, transparent .32rem),
+            radial-gradient(circle at calc(100% - .35rem) 50%, #f1d58c 0 .3rem, transparent .32rem),
+            linear-gradient(#e3c27e, #7a5a24);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, .6);
+    }
+
+    html[data-theme='got'] .hero__banner span {
+        position: absolute;
+        top: 52%;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: .72rem;
+        letter-spacing: .24em;
+        text-transform: uppercase;
+        color: #e9cf8a;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+    }
+}
+
+@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    html[data-theme='got'] .hero__banner {
+        animation: banner-sway 5.5s ease-in-out infinite alternate;
+    }
+
+    html[data-theme='got'] .hero__banner--right {
+        animation-delay: -2.7s;
+    }
+}
+
+@keyframes banner-sway {
+    from {
+        rotate: -1.4deg;
+    }
+
+    to {
+        rotate: 1.4deg;
+    }
+}
+
+/* ---------- A dragon crosses the sky now and then ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme='got'] .hero__dragon {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        width: clamp(130px, 15vw, 250px);
+        aspect-ratio: 420 / 200;
+        background: url('../../assets/img/got/dragon.svg') center / contain no-repeat;
+        opacity: 0;
+        pointer-events: none;
+        animation: dragon-pass 34s ease-in-out 3s infinite;
+    }
+}
+
+@keyframes dragon-pass {
+    0% {
+        opacity: 1;
+        transform: translate(-30vw, 30vh) scale(.5) rotate(-4deg);
+    }
+
+    6% {
+        transform: translate(40vw, 14vh) scale(.75) rotate(-7deg);
+    }
+
+    12% {
+        opacity: 1;
+        transform: translate(112vw, 4vh) scale(1) rotate(-3deg);
+    }
+
+    12.01%,
+    100% {
+        opacity: 0;
+        transform: translate(112vw, 4vh);
+    }
+}
+
+/* ---------- Living sky: the aurora shimmers, fog rolls, frost at the edges ---------- */
+
+html[data-theme='got']:not(.day) .hero__scene--night::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 28% at 28% 30%, rgba(90, 255, 170, .22), transparent 70%),
+        radial-gradient(ellipse 45% 22% at 72% 20%, rgba(120, 210, 255, .16), transparent 70%);
+    mix-blend-mode: screen;
+    opacity: .6;
+}
+
+html[data-theme='got'] .hero::after {
+    content: '';
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    bottom: 0;
+    height: 45%;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 30% 60% at 15% 100%, rgba(205, 220, 235, .24), transparent 70%),
+        radial-gradient(ellipse 28% 50% at 50% 100%, rgba(205, 220, 235, .18), transparent 70%),
+        radial-gradient(ellipse 32% 58% at 85% 100%, rgba(205, 220, 235, .22), transparent 70%);
+}
+
+html[data-theme='got'] .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 0 0, rgba(225, 238, 255, .24), transparent 16%),
+        radial-gradient(circle at 100% 0, rgba(225, 238, 255, .24), transparent 16%),
+        radial-gradient(circle at 0 100%, rgba(225, 238, 255, .16), transparent 14%),
+        radial-gradient(circle at 100% 100%, rgba(225, 238, 255, .16), transparent 14%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-theme='got']:not(.day) .hero__scene--night::before {
+        animation: aurora 12s ease-in-out infinite alternate;
+    }
+
+    html[data-theme='got'] .hero::after {
+        animation: fog-roll 26s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes aurora {
+    from {
+        opacity: .3;
+        transform: translateX(-3%) skewX(-5deg);
+    }
+
+    to {
+        opacity: .95;
+        transform: translateX(3%) skewX(5deg);
+    }
+}
+
+@keyframes fog-roll {
+    to {
+        transform: translateX(9%);
+    }
+}
+
+/* ---------- Quests sealed in wax instead of pinned ---------- */
+
+html[data-theme='got'] .bounty .nail {
+    display: grid;
+    place-items: center;
+    top: -.75rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-left: -1.2rem;
+    border-radius: 50% 46% 52% 48%;
+    background: radial-gradient(circle at 38% 34%, #c4402f, #7a1712 55%, #4d0c09 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .5), inset 0 0 0 .25rem rgba(0, 0, 0, .14);
+}
+
+/* ---------- The chronicle opens with an illuminated capital ---------- */
+
+html[data-theme='got'] .journal__date + p::first-letter {
+    float: left;
+    margin: .08em .16em 0 0;
+    padding: .14em .16em .08em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.3em;
+    line-height: .8;
+    color: #f4e9cf;
+    background: radial-gradient(circle at 30% 30%, #a3281e, #5c0f0b);
+    border: 2px solid var(--brass);
+    box-shadow: inset 0 0 0 2px #5c0f0b;
+}
+
+/* ---------- Map of the realm: the Wall in the north, dragons in the bay ---------- */
+
+html[data-theme='got'] .territory::before {
+    content: 'The Wall';
+    position: absolute;
+    z-index: 1;
+    top: 3.4%;
+    left: 3.3%;
+    right: 3.3%;
+    height: 6%;
+    display: grid;
+    place-items: start center;
+    padding-top: .45%;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(.5rem, 1.15vw, .8rem);
+    letter-spacing: .6em;
+    text-transform: uppercase;
+    color: #51647a;
+    background: linear-gradient(#f7fafc, #d5e3ee 55%, #a9bfd0);
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 98.5% 83%, 97.1% 65%, 95.9% 91%, 94.7% 62%, 93.5% 90%, 92.4% 58%, 90.8% 81%, 89.2% 59%, 87.6% 97%, 86% 59%, 84.6% 93%, 83.3% 67%, 81.5% 88%, 79.7% 68%, 78.6% 97%, 77.4% 61%, 76.2% 82%, 74.9% 61%, 72.9% 84%, 70.8% 64%, 69% 87%, 67.2% 63%, 66% 81%, 64.8% 60%, 62.9% 89%, 61% 61%, 59.3% 89%, 57.5% 61%, 55.5% 94%, 53.5% 60%, 51.7% 91%, 50% 67%, 48% 86%, 46.1% 68%, 44.8% 88%, 43.6% 66%, 42.3% 90%, 41.1% 58%, 39.2% 95%, 37.3% 64%, 35.2% 86%, 33.1% 65%, 31.3% 92%, 29.5% 63%, 27.5% 99%, 25.4% 63%, 23.5% 81%, 21.7% 65%, 19.8% 100%, 18% 66%, 16.6% 88%, 15.1% 65%, 14% 89%, 12.9% 60%, 11.6% 81%, 10.4% 66%, 9.2% 85%, 7.9% 62%, 5.8% 82%, 3.7% 62%, 2% 98%, 0 66%);
+    pointer-events: none;
+}
+
+html[data-theme='got'] .territory::after {
+    content: 'Here be dragons';
+    position: absolute;
+    z-index: 1;
+    left: 7%;
+    bottom: 5.5%;
+    font-style: italic;
+    font-size: clamp(.7rem, 1.6vw, 1.1rem);
+    color: rgba(43, 29, 18, .72);
+    transform: rotate(-5deg);
+    pointer-events: none;
+}
+
+/* ---------- A sword between sections ---------- */
+
+html[data-theme='got'] .rule {
+    height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 18'%3E%3Cg fill='%23c9a64e'%3E%3Cpath d='M0 8.5h92v1H0zM228 8.5h92v1h-92z' opacity='.6'/%3E%3Ccircle cx='103' cy='9' r='3.2'/%3E%3Crect x='106' y='7.3' width='14' height='3.4' rx='1'/%3E%3Crect x='120' y='2' width='4' height='14' rx='1.5'/%3E%3Cpath d='M124 6.4 212 7.6 222 9 212 10.4 124 11.6z'/%3E%3C/g%3E%3Cpath d='M128 9h78' stroke='%2306080b' stroke-opacity='.35'/%3E%3C/svg%3E") center / 320px 18px no-repeat;
+}
+
+/* ---------- House motto in the footer ---------- */
+
+html[data-theme='got'] .site-footer__house {
+    display: grid;
+    justify-items: center;
+    gap: .2rem;
+    margin-bottom: 1.4rem;
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--brass);
+}
+
+html[data-theme='got'] .site-footer__house::before {
+    content: '';
+    width: 3.2rem;
+    height: 3.2rem;
+    margin-bottom: .3rem;
+    background: url('../../assets/img/got/sigil.svg') center / contain no-repeat;
+}
+
+html[data-theme='got'] .site-footer__house span {
+    font-family: var(--font);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: .04em;
+    text-transform: none;
+    color: var(--muted-on-night);
+}
+
+/* ---------- A raven carries the message off (js/modules/telegraph.js) ---------- */
+
+.raven-flight {
+    position: fixed;
+    z-index: 95;
+    width: 4.6rem;
+    aspect-ratio: 3 / 2;
+    background: url('../../assets/img/got/raven.svg') center / contain no-repeat;
+    filter: drop-shadow(0 0 5px rgba(230, 238, 246, .6));
+    pointer-events: none;
+    animation: raven-away 1.9s cubic-bezier(.4, 0, .7, 1) forwards;
+}
+
+@keyframes raven-away {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.3);
+    }
+
+    12% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: .85;
+        transform: translate(calc(-50% + 38vw), calc(-50% - 85vh)) scale(.3) rotate(14deg);
+    }
+}
+
+/* ---------- The switch itself: a full-screen title card (built by theme.js) ---------- */
+
+.realm-shift {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 0 1.5rem;
+    background: radial-gradient(ellipse at 50% 42%, #1b2633, #05070a 70%);
+    animation: realm-in .9s ease both;
+}
+
+/* Entering the kingdom: the house sigil appears above the words */
+.realm-shift--to-got {
+    align-content: center;
+    gap: 1.4rem;
+}
+
+.realm-shift--to-got::before {
+    content: '';
+    width: clamp(4.5rem, 11vw, 7.5rem);
+    aspect-ratio: 1;
+    background: url('../../assets/img/got/sigil.svg') center / contain no-repeat;
+    opacity: 0;
+}
+
+.realm-shift--to-got.is-line::before {
+    animation: realm-sigil 1.1s ease forwards;
+}
+
+@keyframes realm-sigil {
+    from {
+        opacity: 0;
+        transform: scale(.85);
+    }
+
+    to {
+        opacity: .95;
+        transform: none;
+    }
+}
+
+.realm-shift--to-rdr {
+    background: radial-gradient(ellipse at 50% 42%, #3a2414, #080503 70%);
+}
+
+.realm-shift__line {
+    margin: 0;
+    opacity: 0;
+    text-align: center;
+    text-transform: uppercase;
+    font-size: clamp(1.8rem, 6.5vw, 4.2rem);
+    line-height: 1.15;
+    letter-spacing: .22em;
+    color: #e4e7ea;
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 600;
+}
+
+.realm-shift--to-rdr .realm-shift__line {
+    font-family: 'Chinese Rocks', 'Oswald', sans-serif;
+    font-weight: 700;
+    color: #e9dcc2;
+}
+
+.realm-shift.is-line .realm-shift__line {
+    animation: realm-line 1.1s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+.realm-shift.is-out {
+    animation: realm-out .9s ease forwards;
+}
+
+@keyframes realm-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes realm-line {
+    from {
+        opacity: 0;
+        letter-spacing: .55em;
+        filter: blur(6px);
+    }
+
+    to {
+        opacity: 1;
+        filter: none;
+    }
+}
+
+@keyframes realm-out {
+    to {
+        opacity: 0;
+    }
+}

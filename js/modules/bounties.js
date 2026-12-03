@@ -27,10 +27,10 @@ function posterFor(project, index) {
               ])
             : null,
         el('h3', { class: 'bounty__title display' }, [project.title]),
-        el('p', { class: 'bounty__for' }, [`Wanted for ${project.wantedFor}`]),
+        el('p', { class: 'bounty__for' }, [el('span', { 'data-got': 'Sought for' }, ['Wanted for']), ` ${project.wantedFor}`]),
         el('p', { class: 'bounty__summary' }, [project.summary]),
         el('p', { class: 'bounty__tools' }, [project.tools.join(', ')]),
-        el('button', { class: 'btn', type: 'button', 'data-project': project.id }, [
+        el('button', { class: 'btn', type: 'button', 'data-project': project.id, 'data-got': 'Read the full tale' }, [
             'Read the full account',
             el('span', { class: 'visually-hidden' }, [` of ${project.title}`]),
         ]),

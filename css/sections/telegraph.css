@@ -1,9 +1,12 @@
 /* Contact: a telegram form and a list of other ways to reach me */
+/* Two equal halves: the telegram and a plaque of other trails, tilted as mirror images */
 .telegraph {
     display: grid;
-    grid-template-columns: 1.1fr .9fr;
+    grid-template-columns: 1fr 1fr;
     gap: 3rem;
-    align-items: start;
+    align-items: stretch;
+    max-width: 64rem;
+    margin: 0 auto;
 }
 
 @media (max-width: 820px) {
@@ -124,16 +127,56 @@ textarea.telegram__input {
     color: var(--ink-soft);
 }
 
+.trails {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2.4rem 2rem;
+    text-align: center;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(201, 163, 90, .12), transparent 65%),
+        linear-gradient(rgba(26, 16, 9, .95), rgba(14, 8, 4, .98));
+    border: 1px solid rgba(201, 163, 90, .55);
+    box-shadow: inset 0 0 0 5px rgba(14, 8, 4, .95), inset 0 0 0 6px rgba(201, 163, 90, .3), 0 18px 40px -12px rgba(0, 0, 0, .8);
+    transform: rotate(.5deg);
+}
+
+/* Brass studs in the corners, as on the résumé plaques */
+.trails::before,
+.trails::after {
+    content: '';
+    position: absolute;
+    top: .8rem;
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e3c27e, #6b4a1c 75%);
+}
+
+.trails::before {
+    left: .8rem;
+}
+
+.trails::after {
+    right: .8rem;
+}
+
 .trails__title {
     font-size: var(--step-1);
+    letter-spacing: .2em;
     color: var(--brass);
-    margin: 0 0 1rem;
+    margin: 0 0 1.4rem;
+    padding-bottom: .6rem;
+    border-bottom: 1px solid var(--brass-line);
 }
 
 .trails__list {
     list-style: none;
-    margin: 0 0 2rem;
+    margin: 0 0 1.6rem;
     padding: 0;
+    text-align: left;
 }
 
 .trails__list li + li {
@@ -163,6 +206,7 @@ textarea.telegram__input {
 }
 
 .trails__where {
+    margin: 0;
     font-weight: 300;
     color: var(--muted-on-night);
 }
