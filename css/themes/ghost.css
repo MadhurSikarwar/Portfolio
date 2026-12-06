@@ -217,7 +217,7 @@ html[data-theme='ghost'].has-day .hero__scene--day {
             url('../../assets/img/ghost/ginkgo-day-1920.jpg') type('image/jpeg'));
 }
 
-/* The same tiers as hero.css (window.heroScene in js/boot.js uses these queries too) */
+/* The same tiers as hero.css (window.heroScene in index.html uses these queries too) */
 @media (min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px) {
     html[data-theme='ghost']:is(.has-night, :not(.has-day)) .hero__scene--night {
         background-image: image-set(url('../../assets/img/ghost/maple-moon-2880.webp') type('image/webp'),

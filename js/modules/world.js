@@ -103,5 +103,7 @@ export function initWorld(world) {
     };
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue, { passive: true });
-    frame();
+    // First measurement on the next frame, not now: measuring while the page is still being
+    // built forces an extra layout before the first paint (it cost ~200 ms on a slow phone).
+    queue();
 }

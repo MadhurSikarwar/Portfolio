@@ -4,13 +4,13 @@ import { preloadImage } from '../utils/images.js';
 /** Fired on document whenever the time of day changes: event.detail.time is 'day' or 'night'. */
 export const TIME_EVENT = 'timeofday';
 
-/** Current time of day, as set on <html> (js/boot.js sets it before first paint). */
+/** Current time of day, as set on <html> (the boot script in index.html sets it before first paint). */
 export const currentTime = () => (document.documentElement.classList.contains('day') ? 'day' : 'night');
 
 const SCENE_CAP_MS = 1200;
 
 /**
- * Day/night toggle. The first visit follows the visitor's clock (see js/boot.js);
+ * Day/night toggle. The first visit follows the visitor's clock (see the boot script in index.html);
  * pressing the button saves an explicit choice that wins from then on.
  * The other time's photograph is only fetched when first asked for, and the
  * light changes once it has arrived, so scenery and interface fade together.

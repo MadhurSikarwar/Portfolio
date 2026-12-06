@@ -1,5 +1,6 @@
 import { TIME_EVENT, currentTime } from './time-of-day.js';
 import { THEME_EVENT, currentTheme } from './theme.js';
+import { pointer, moving, stir } from '../utils/pointer.js';
 
 /*
  * Drifting mist between the photographs and the page, drawn by the GPU.
@@ -10,6 +11,8 @@ import { THEME_EVENT, currentTheme } from './theme.js';
  * and lags a little behind the scroll so it reads as air in front of the far
  * scenery. The colour follows the light: moonlit blue or warm dust on the
  * frontier, ember-lit smoke at dusk or pale morning mist on Tsushima.
+ * A moving mouse or finger stirs it: the fog curls around the hand, harder the
+ * faster it moves, and thins a little where it passes.
  *
  * Cheap by design: drawn at a fraction of the screen's pixels (fog has no fine
  * detail), at most 30 frames a second, and not at all while the tab is hidden.
@@ -37,6 +40,9 @@ uniform float uTime;
 uniform float uScroll;
 uniform vec3 uColour;
 uniform float uAmount;
+uniform vec2 uHand;    // the pointer, in the same 0..1 screen space as uv (y up)
+uniform float uHandOn; // 0 while the pointer rests or is away
+uniform float uStir;   // how hard it is moving, 0..1
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -52,14 +58,19 @@ float fbm(vec2 p) {
 }
 void main() {
     vec2 uv = gl_FragCoord.xy / uRes;
-    vec2 p = vec2(uv.x * uRes.x / uRes.y, uv.y) * 1.8;
+    float aspect = uRes.x / uRes.y;
+    vec2 p = vec2(uv.x * aspect, uv.y) * 1.8;
+    // the hand: a swirl around it, as air pushed through smoke curls
+    vec2 rel = p - vec2(uHand.x * aspect, uHand.y) * 1.8;
+    float hand = exp(-dot(rel, rel) * 5.0) * uHandOn;
+    p += vec2(-rel.y, rel.x) * hand * (0.25 + uStir * 1.1);
     p.y -= uScroll * 0.35;
     float t = uTime;
     vec2 q = vec2(fbm(p + vec2(t * 0.045, 0.0)), fbm(p + vec2(5.2, 1.3) - vec2(t * 0.03, t * 0.01)));
     float f = fbm(p + 1.7 * q + vec2(t * 0.07, 0.0));
     float ground = smoothstep(1.0, 0.0, uv.y);
     float d = smoothstep(0.42, 0.98, f) * (0.3 + 0.7 * ground * ground);
-    float a = d * uAmount;
+    float a = d * uAmount * (1.0 - hand * 0.35);
     gl_FragColor = vec4(uColour * a, a);
 }`;
 
@@ -76,7 +87,7 @@ export function initFog(canvas) {
     const a = gl.getAttribLocation(program, 'a');
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    const u = Object.fromEntries(['uRes', 'uTime', 'uScroll', 'uColour', 'uAmount'].map((n) => [n, gl.getUniformLocation(program, n)]));
+    const u = Object.fromEntries(['uRes', 'uTime', 'uScroll', 'uColour', 'uAmount', 'uHand', 'uHandOn', 'uStir'].map((n) => [n, gl.getUniformLocation(program, n)]));
 
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const key = () => `${currentTheme()}-${currentTime()}`;
@@ -86,6 +97,7 @@ export function initFog(canvas) {
     let last = 0;
     let shown = 0;
     let clock = Math.random() * 100;
+    let handOn = 0;
 
     const resize = () => {
         canvas.width = Math.max(1, Math.round(canvas.clientWidth * SCALE));
@@ -100,6 +112,9 @@ export function initFog(canvas) {
         gl.uniform1f(u.uScroll, scrollY / Math.max(innerHeight, 1));
         gl.uniform3fv(u.uColour, light.colour);
         gl.uniform1f(u.uAmount, light.amount);
+        gl.uniform2f(u.uHand, pointer.x / Math.max(innerWidth, 1), 1 - pointer.y / Math.max(innerHeight, 1));
+        gl.uniform1f(u.uHandOn, handOn);
+        gl.uniform1f(u.uStir, stir());
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -112,6 +127,8 @@ export function initFog(canvas) {
         const k = Math.min(1, dt * EASE * 2);
         light.amount += (target.amount - light.amount) * k;
         light.colour = light.colour.map((c, i) => c + (target.colour[i] - c) * k);
+        const there = moving() && pointer.x > -1000 ? 1 : 0;
+        handOn += (there - handOn) * Math.min(1, dt * 2.5);
         draw();
     };
 

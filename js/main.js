@@ -23,9 +23,12 @@ import { initBird } from './modules/bird.js';
 import { initScenery } from './modules/scenery.js';
 import { initWorld } from './modules/world.js';
 import { initFog } from './modules/fog.js';
+import { initTitle } from './modules/title.js';
+import { initLantern } from './modules/lantern.js';
 
 initTimeOfDay($('#time-toggle'));
 initAmbient($('#sound-toggle'));
+initTitle($('#title-card')); // early: a first visit's title card answers as soon as it can
 initParticles($('#fx-particles'), $('#top'));
 initNav($('#menu-btn'), $('#nav-links'));
 
@@ -52,5 +55,16 @@ $('#year').textContent = String(new Date().getFullYear());
 initScenery($('#top'));
 initWorld($('#world'));
 initFog($('#fx-fog'));
+initLantern($('#fx-fog'));
 initReveal();
 initTilt();
+
+// What can wait until the page is in: the hero in depth and the interaction sounds,
+// fetched only then, so they never compete with the first screen.
+const later = (task) => {
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(task, { timeout: 2500 }) : setTimeout(task, 400));
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true });
+};
+later(() => import('./modules/depth.js').then(({ initDepth }) => initDepth($('#top'))));
+later(() => import('./modules/foley.js').then(({ initFoley }) => initFoley()));

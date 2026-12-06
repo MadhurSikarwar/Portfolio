@@ -19,6 +19,34 @@ const FADE = 1.6; // seconds, matches --time-shift
 const LOOKAHEAD = 0.4; // seconds of events scheduled ahead
 const TICK_MS = 120;
 
+/** @type {ReturnType<typeof buildEngine> | null} */
+let engine = null;
+let on = false;
+let render = () => {};
+
+/** Whether the visitor has the sound on (the interaction sounds in foley.js follow it). */
+export const soundOn = () => on;
+
+/** The page's one audio context, once sound has been turned on (shared with foley.js). */
+export const audioContext = () => engine?.ctx ?? null;
+
+/**
+ * Turn the sound on or off, as the button does. Call it from inside a click or
+ * key handler: browsers only let audio start from one.
+ * @param {boolean} next
+ */
+export async function setSound(next) {
+    if (!('AudioContext' in window) || next === on) return;
+    on = next;
+    render();
+    if (on) {
+        engine ??= buildEngine();
+        await engine.start();
+    } else {
+        await engine?.stop();
+    }
+}
+
 /** @param {HTMLButtonElement} button */
 export function initAmbient(button) {
     if (!('AudioContext' in window)) {
@@ -26,26 +54,13 @@ export function initAmbient(button) {
         return;
     }
 
-    /** @type {ReturnType<typeof buildEngine> | null} */
-    let engine = null;
-    let on = false;
-
-    const render = () => {
+    render = () => {
         button.setAttribute('aria-pressed', String(on));
         button.setAttribute('aria-label', on ? 'Turn ambient sound off' : 'Turn ambient sound on');
         button.classList.toggle('is-on', on);
     };
 
-    button.addEventListener('click', async () => {
-        on = !on;
-        render();
-        if (on) {
-            engine ??= buildEngine();
-            await engine.start();
-        } else {
-            await engine?.stop();
-        }
-    });
+    button.addEventListener('click', () => setSound(!on));
 
     document.addEventListener(TIME_EVENT, () => engine?.setScene());
     document.addEventListener(THEME_EVENT, () => {

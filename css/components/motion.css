@@ -544,10 +544,45 @@ html.is-travelling-to-rdr {
     }
 }
 
-/* On a phone the hero's poster fills the screen: no room for a title over it */
+/*
+ * On a phone the poster fills the screen, so the title crosses the middle of it
+ * on a dark band, the way a film puts a place name over the picture. It is
+ * gone in three seconds and never takes a tap.
+ */
 @media (max-width: 700px) {
     .place-card {
-        display: none;
+        top: calc(50% - 4.5rem);
+        bottom: auto;
+        left: 0;
+        right: 0;
+        justify-items: center;
+        gap: .2rem;
+        padding: 1.1rem 1rem 1.2rem;
+        text-align: center;
+        background: linear-gradient(90deg, rgba(8, 5, 3, .55), rgba(8, 5, 3, .9) 16%, rgba(8, 5, 3, .9) 84%, rgba(8, 5, 3, .55));
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+
+    .place-card__name::after {
+        margin-inline: auto;
+        background: linear-gradient(90deg, transparent, currentColor 25%, currentColor 75%, transparent);
+    }
+
+    .place-card__mark {
+        font-size: 1.8rem;
+    }
+
+    .place-card__name {
+        font-size: 1.35rem;
+    }
+
+    .place-card__name::after {
+        margin-top: .45rem;
+    }
+
+    .place-card__under {
+        font-size: .78rem;
     }
 }
 

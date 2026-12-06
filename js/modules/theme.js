@@ -4,7 +4,7 @@ import { preloadImage } from '../utils/images.js';
 /*
  * The surprise: one button carries the frontier across the sea to Tsushima, a
  * tribute to Ghost of Tsushima (css/themes/ghost.css), and back.
- * <html data-theme="ghost"> drives every style; js/boot.js sets it before first
+ * <html data-theme="ghost"> drives every style; the boot script in index.html sets it before first
  * paint, from ?theme=ghost or the saved choice.
  *
  * The change is a journey, not a curtain. With View Transitions (most browsers

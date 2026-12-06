@@ -53,13 +53,22 @@ with its own daylight and moonlit picture, and WebGL fog, wind-blown embers or l
 synthesised ambient sound over it. Switching theme carries the old world off behind a ragged edge of wind
 or dust (a View Transition) and names the new place on arrival, as the games do.
 
+The opening scene has depth: each hero photograph has a depth map (made locally with Depth Anything V2),
+and a small WebGL shader lets near things slide over far ones as the mouse moves, the phone tilts or the page
+scrolls. At night the mouse carries a lantern over the scenery, and the fog, embers and leaves move out of
+its way. A first visit opens on a title card (in with sound, or quietly), and with sound on, opening a
+project, crossing worlds or sending a message each has its own synthesised sound.
+
+To share the Tsushima theme, link to `/tsushima/`: it carries the island's link preview and goes straight on
+to `?theme=ghost`.
+
 Run it locally with `python -m http.server 8000`.
 
 | Where | What it holds |
 | --- | --- |
 | `js/data/` | Projects, news, map landmarks and skills: edit these to change what the site says |
 | `css/themes/ghost.css` | Everything that makes the Tsushima theme |
-| `tools/` | Pillow scripts that rebuild the photographs, textures and project screenshots; `day_for_night.py` turns a daylight shot to moonlight, `wipes.py` draws the theme-switch edges |
+| `tools/` | Pillow scripts that rebuild the photographs, textures and project screenshots; `day_for_night.py` turns a daylight shot to moonlight, `wipes.py` draws the theme-switch edges, `depth_maps.py` makes the hero depth maps |
 
 <sub>Frontier scenery: Red Dead Redemption 2 screenshots © Rockstar Games. Photographs of the American West:
 Wikimedia Commons (`assets/img/frontier/CREDITS.md`). Tsushima scenery: Ghost of Tsushima screenshots

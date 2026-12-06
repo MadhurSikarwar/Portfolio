@@ -65,7 +65,7 @@ html.day .hero__scene--night {
 }
 
 /*
- * Only the photo that will be seen is downloaded: js/boot.js marks <html> with
+ * Only the photo that will be seen is downloaded: the boot script in index.html marks <html> with
  * has-night or has-day, and the other is added the first time it is asked for.
  * (Without JavaScript neither mark exists and the night camp shows.)
  */
@@ -81,7 +81,7 @@ html.has-day .hero__scene--day {
 
 /*
  * Sharper scenes where the screen can show them (built from the 4K originals by
- * tools/scenery.py; window.heroScene in js/boot.js uses these same queries):
+ * tools/scenery.py; window.heroScene in index.html uses these same queries):
  * high-density or very wide desktops get 2880px, upright phones a 9:16 crop.
  */
 @media (min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px) {
@@ -120,6 +120,37 @@ html.has-day .hero__scene--day {
     height: 100%;
     z-index: 0;
     pointer-events: none;
+}
+
+/*
+ * The photograph in depth (js/modules/depth.js): a canvas inside the scene that
+ * redraws the CSS picture exactly in place and lets near things slide over far
+ * ones. It fades in over the CSS picture, so there is no jump; under the scene's
+ * vignette (::after comes later in the box), inside its mask, grade and drift.
+ */
+.hero__depth {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-dawn);
+}
+
+.hero__depth.is-on {
+    opacity: 1;
+}
+
+/* Out-of-focus specks right in front of the lens, over the poster (depth.js) */
+.hero__near {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
 }
 
 /* Scroll hint at the foot of the hero; fades out as the page moves (motion.css) */

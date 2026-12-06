@@ -1,5 +1,6 @@
 import { TIME_EVENT, currentTime } from './time-of-day.js';
 import { THEME_EVENT, currentTheme } from './theme.js';
+import { pointer, moving, stir } from '../utils/pointer.js';
 
 /*
  * What is in the air, over the whole page (behind the cards, in front of the
@@ -11,6 +12,8 @@ import { THEME_EVENT, currentTheme } from './theme.js';
  * Crossing between the worlds throws one big gust through whatever is in the
  * air: wind from the left going to Tsushima, a dust front from the right
  * coming home (in step with the wipe in css/components/motion.css).
+ * A moving mouse or finger pushes what is near it aside, harder the faster it
+ * moves, the way a hand through smoke or a step through leaves would.
  * Each set fades in and out with the time and theme, matching the photo
  * crossfades. Over the hero everything is at full strength; further down it
  * thins out so it never competes with reading.
@@ -83,25 +86,26 @@ export function initParticles(canvas, hero) {
         ease(near, dt);
         burst = Math.max(0, burst - dt * 0.55);
         const wind = burst * burst * burstDir; // eased out: strong at first, then a long tail
+        const hand = reach();
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
         const frontier = (1 - island.now) * near.now;
         if (frontier > 0) {
             ctx.globalCompositeOperation = 'lighter';
-            if (day.now < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, (1 - day.now) * frontier, wind);
-            if (day.now > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, day.now * frontier, wind);
+            if (day.now < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, (1 - day.now) * frontier, wind, hand);
+            if (day.now > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, day.now * frontier, wind, hand);
             ctx.globalCompositeOperation = 'source-over';
         }
         if (island.now > 0) {
             if (day.now < 1) {
                 ctx.globalCompositeOperation = 'lighter';
-                drawFireflies(ctx, fireflies, sprites.firefly, dt, clock, width, height, island.now * (1 - day.now) * (0.4 + 0.6 * near.now));
+                drawFireflies(ctx, fireflies, sprites.firefly, dt, clock, width, height, island.now * (1 - day.now) * (0.4 + 0.6 * near.now), hand);
                 ctx.globalCompositeOperation = 'source-over';
             }
             // Gusts: two slow waves multiplied, so calm spells and sudden pushes both happen.
             const gust = Math.max(0, Math.sin(clock * 0.31) * Math.sin(clock * 0.83 + 1.3)) * 1.6 + 0.25 + Math.max(0, wind) * 4;
-            drawLeaves(ctx, leaves, sprites, dt, width, height, Math.min(1, island.now * (near.now + burst)), gust, day.now, dpr);
+            drawLeaves(ctx, leaves, sprites, dt, width, height, Math.min(1, island.now * (near.now + burst)), gust, day.now, dpr, hand);
         }
         ctx.globalAlpha = 1;
         frame = requestAnimationFrame(tick);
@@ -138,6 +142,29 @@ export function initParticles(canvas, hero) {
     start();
 }
 
+/* ---------- The hand: what a moving pointer pushes aside ---------- */
+
+/** The pointer as a push, or null while it rests or is away. Radius and force grow with its speed. */
+function reach() {
+    if (!moving() || pointer.x < -1000) return null;
+    const s = stir();
+    const r = 90 + s * 90;
+    return { x: pointer.x, y: pointer.y, r, r2: r * r, force: 120 + s * 900 };
+}
+
+/** Push one particle out of the hand's way (px per second, strongest at the centre). */
+function nudge(p, hand, dt) {
+    const dx = p.x - hand.x;
+    const dy = p.y - hand.y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 > hand.r2) return;
+    const d = Math.sqrt(d2) || 1;
+    const f = 1 - d / hand.r;
+    const k = f * f * hand.force * dt;
+    p.x += (dx / d) * k;
+    p.y += (dy / d) * k;
+}
+
 /* ---------- Embers: rise from the bottom, sway, flicker, burn out ---------- */
 
 function spawnEmber(w, h, anywhere = false) {
@@ -153,12 +180,13 @@ function spawnEmber(w, h, anywhere = false) {
     };
 }
 
-function drawEmbers(ctx, list, sprite, dt, w, h, strength, wind) {
+function drawEmbers(ctx, list, sprite, dt, w, h, strength, wind, hand) {
     for (let i = 0; i < list.length; i++) {
         const p = list[i];
         p.phase += dt * 1.6;
         p.y -= p.vy * dt;
         p.x += (Math.sin(p.phase) * p.sway + wind * 320) * dt;
+        if (hand) nudge(p, hand, dt);
         if (p.x < -20) p.x += w + 40;
         p.life -= p.burn * dt;
         if (p.life <= 0 || p.y < -10) {
@@ -186,11 +214,12 @@ function spawnDust(w, h) {
     };
 }
 
-function drawDust(ctx, list, sprite, dt, w, h, strength, wind) {
+function drawDust(ctx, list, sprite, dt, w, h, strength, wind, hand) {
     for (const p of list) {
         p.phase += dt * 0.6;
         p.x += (p.vx + wind * 420) * dt;
         p.y += Math.sin(p.phase) * p.bob * dt;
+        if (hand) nudge(p, hand, dt);
         if (p.x > w + 10) {
             p.x = -10;
             p.y = Math.random() * h;
@@ -219,7 +248,7 @@ function spawnFirefly(w, h) {
     };
 }
 
-function drawFireflies(ctx, list, sprite, dt, clock, w, h, strength) {
+function drawFireflies(ctx, list, sprite, dt, clock, w, h, strength, hand) {
     for (const p of list) {
         p.wander += (Math.random() - 0.5) * dt * 3;
         p.vx += Math.cos(p.wander) * dt * 9;
@@ -228,6 +257,7 @@ function drawFireflies(ctx, list, sprite, dt, clock, w, h, strength) {
         p.vy *= 1 - dt * 0.6;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
+        if (hand) nudge(p, hand, dt);
         if (p.x < -20) p.x = w + 20;
         if (p.x > w + 20) p.x = -20;
         if (p.y < h * 0.25 || p.y > h + 10) p.vy = -p.vy;
@@ -262,13 +292,18 @@ function spawnLeaf(w, h, anywhere = false) {
     };
 }
 
-function drawLeaves(ctx, list, sprites, dt, w, h, strength, gust, dayMix, dpr) {
+function drawLeaves(ctx, list, sprites, dt, w, h, strength, gust, dayMix, dpr, hand) {
     for (let i = 0; i < list.length; i++) {
         const p = list[i];
         const push = gust * (0.6 + p.depth * 0.8);
         p.flutter += dt * 2.2;
         p.x += (p.drift + push * 150) * dt;
         p.y += (p.fall + Math.sin(p.flutter) * 22 - push * 12) * dt;
+        if (hand) {
+            const before = p.x;
+            nudge(p, hand, dt);
+            p.spin += (p.x - before) * 0.08; // a leaf knocked aside tumbles
+        }
         p.spin += p.spinRate * (1 + push) * dt;
         p.angle += p.turn * (1 + push * 0.6) * dt;
         if (p.x > w + 40 || p.y > h + 40) {

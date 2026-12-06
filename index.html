@@ -53,8 +53,71 @@
     <!-- Fetch what the first screen needs early, in parallel -->
     <link rel="preload" href="assets/fonts/oswald-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 
-    <!-- Before first paint (blocking on purpose; it is tiny): day or night, theme, and the one hero photo needed -->
-    <script src="js/boot.js"></script>
+    <!--
+        Before first paint. Inline and blocking on purpose: it is tiny, and as a separate file it cost a
+        round trip before the hero photograph could even be asked for (Largest Contentful Paint).
+        It picks the time of day (saved choice, else day 06:00-17:59 visitor local time) and the theme
+        (?theme=ghost or ?theme=rdr wins, then the saved choice), preloads the one hero photograph that
+        will be shown, and decides whether this is a first visit (the title card, js/modules/title.js).
+        The full logic lives in js/modules/time-of-day.js and js/modules/theme.js.
+    -->
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var store = function (key) {
+                try {
+                    return localStorage.getItem(key);
+                } catch (e) {
+                    return null; // storage blocked: fall back to the defaults
+                }
+            };
+            var saved = store('time-of-day');
+            var hour = new Date().getHours();
+            var time = saved === 'day' || saved === 'night' ? saved : hour >= 6 && hour < 18 ? 'day' : 'night';
+            if (time === 'day') root.classList.add('day');
+            root.classList.add('has-' + time);
+
+            var asked = /[?&]theme=(ghost|rdr)(?:&|$)/.exec(location.search);
+            var theme = asked ? asked[1] : store('theme');
+            if (theme === 'ghost') root.setAttribute('data-theme', 'ghost');
+            else theme = 'rdr';
+
+            // Backdrops further down the page load as they come near (js/modules/scenery.js).
+            if ('IntersectionObserver' in window) root.classList.add('lazy-scenery');
+
+            // The same choice the hero rules in hero.css and ghost.css make (keep the three in step).
+            window.heroScene = function (forTheme, forTime) {
+                var name =
+                    forTheme === 'ghost'
+                        ? 'ghost/' + (forTime === 'day' ? 'ginkgo-day' : 'maple-moon')
+                        : 'scenery/' + (forTime === 'day' ? 'fields-day' : 'camp-night');
+                var size = matchMedia('(max-width: 760px) and (orientation: portrait)').matches
+                    ? 'portrait'
+                    : matchMedia('(min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px)').matches
+                      ? '2880'
+                      : '1920';
+                return 'assets/img/' + name + '-' + size + '.webp';
+            };
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.type = 'image/webp';
+            link.fetchPriority = 'high'; // it is the largest thing on the first screen
+            link.href = window.heroScene(theme, time);
+            document.head.appendChild(link);
+
+            // First visit: a title card asks in or in quietly (the click is what lets sound play).
+            // Not when a link points inside the page, not for crawlers, and only where modules run,
+            // since a module dismisses it. If that module never arrives, the card stands down anyway.
+            var crawler = /bot|crawl|spider|slurp|preview/i.test(navigator.userAgent);
+            if (!store('entered') && !location.hash && !crawler && 'noModule' in document.createElement('script')) {
+                root.classList.add('first-visit');
+                setTimeout(function () {
+                    if (!window.titleReady) root.classList.remove('first-visit');
+                }, 8000);
+            }
+        })();
+    </script>
 
     <!--
         Stylesheets, in cascade order: base, components, layout, sections.
@@ -82,6 +145,7 @@
     <!-- after dossier.css: the résumé preview reuses the dossier dialog and widens it -->
     <link rel="stylesheet" href="css/sections/papers.css">
     <link rel="stylesheet" href="css/components/motion.css">
+    <link rel="stylesheet" href="css/components/title.css">
     <!-- The surprise theme (js/modules/theme.js): its rules only apply under html[data-theme="ghost"] -->
     <link rel="stylesheet" href="css/themes/ghost.css">
 
@@ -96,6 +160,25 @@
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" />
         </filter>
     </svg>
+
+    <!-- First visit only (marked by the boot script above, dismissed by js/modules/title.js) -->
+    <div class="title-card" id="title-card" role="dialog" aria-modal="true" aria-labelledby="title-card-name"
+        aria-describedby="title-card-line">
+        <div class="title-card__inner">
+            <p class="title-card__mark" aria-hidden="true"><span class="title-card__rdr">&#9733;</span><span
+                    class="title-card__ghost">冥人</span></p>
+            <p class="title-card__name" id="title-card-name">Madhur Rishi Sikarwar</p>
+            <p class="title-card__line" id="title-card-line"><span class="title-card__rdr">Software developer. A
+                    portfolio out on the frontier.</span><span class="title-card__ghost">Software developer. A
+                    portfolio on the island of Tsushima.</span></p>
+            <span class="title-card__load" aria-hidden="true"><span></span></span>
+            <div class="title-card__choices">
+                <button class="btn btn--red" type="button" data-enter="sound">Enter with sound</button>
+                <button class="btn btn--light" type="button" data-enter="quiet">Enter quietly</button>
+            </div>
+            <p class="title-card__hint">or press any key</p>
+        </div>
+    </div>
 
     <a class="skip-link" href="#bounties">Skip to projects</a>
 
