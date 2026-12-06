@@ -31,11 +31,11 @@ function posterFor(project, index) {
             el('p', { class: 'bounty__tools' }, [project.tools.slice(0, 5).join(' · ')]),
             el('div', { class: 'bounty__actions' }, [
                 el('button', { class: 'btn btn--red', type: 'button', 'data-project': project.id }, [
-                    el('span', { 'data-got': 'Open the quest' }, ['Full account']),
+                    el('span', { 'data-ghost': 'Open the tale' }, ['Full account']),
                     el('span', { class: 'visually-hidden' }, [` of ${project.title}`]),
                 ]),
                 el('span', { class: 'bounty__links' }, [
-                    link(project.repo, 'Code', 'Inspect code', `${project.title} on GitHub`),
+                    link(project.repo, 'Code', 'Read the code', `${project.title} on GitHub`),
                     project.live ? link(project.live, 'Live demo', 'Live demo', `for ${project.title}`) : null,
                 ]),
             ]),
@@ -43,9 +43,9 @@ function posterFor(project, index) {
     ]);
 }
 
-function link(href, words, winterWords, spoken) {
+function link(href, words, islandWords, spoken) {
     return el('a', { class: 'bounty__link', href, target: '_blank', rel: 'noopener' }, [
-        el('span', { 'data-got': winterWords }, [words]),
+        el('span', { 'data-ghost': islandWords }, [words]),
         el('span', { class: 'visually-hidden' }, [` ${spoken}`]),
     ]);
 }

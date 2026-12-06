@@ -66,7 +66,7 @@
     <link rel="stylesheet" href="css/base/typography.css">
     <link rel="stylesheet" href="css/components/paper.css">
     <link rel="stylesheet" href="css/components/button.css">
-    <link rel="stylesheet" href="css/components/scenic.css">
+    <link rel="stylesheet" href="css/components/world.css">
     <link rel="stylesheet" href="css/components/banner.css">
     <link rel="stylesheet" href="css/layout/header.css">
     <link rel="stylesheet" href="css/layout/section.css">
@@ -82,8 +82,8 @@
     <!-- after dossier.css: the résumé preview reuses the dossier dialog and widens it -->
     <link rel="stylesheet" href="css/sections/papers.css">
     <link rel="stylesheet" href="css/components/motion.css">
-    <!-- The surprise theme (js/modules/theme.js): its rules only apply under html[data-theme="got"] -->
-    <link rel="stylesheet" href="css/themes/got.css">
+    <!-- The surprise theme (js/modules/theme.js): its rules only apply under html[data-theme="ghost"] -->
+    <link rel="stylesheet" href="css/themes/ghost.css">
 
     <script type="module" src="js/main.js"></script>
 </head>
@@ -103,37 +103,37 @@
         <nav class="nav" aria-label="Main">
             <a href="#top" class="nav__brand display">Madhur <span class="nav__brand-last">Sikarwar</span></a>
             <ul class="nav__links" id="nav-links">
-                <li><a href="#honours"><span class="nav__name" data-got="Honours">Medals</span>
+                <li><a href="#honours"><span class="nav__name" data-ghost="Feats">Medals</span>
                         <span class="nav__plain">Awards</span></a></li>
-                <li><a href="#bounties"><span class="nav__name" data-got="Quests">Bounties</span>
+                <li><a href="#bounties"><span class="nav__name" data-ghost="Tales">Bounties</span>
                         <span class="nav__plain">Projects</span></a></li>
-                <li><a href="#satchel"><span class="nav__name" data-got="Armory">Satchel</span>
+                <li><a href="#satchel"><span class="nav__name" data-ghost="Techniques">Satchel</span>
                         <span class="nav__plain">Skills</span></a></li>
-                <li><a href="#papers"><span class="nav__name" data-got="Scrolls">Papers</span>
+                <li><a href="#papers"><span class="nav__name" data-ghost="Scrolls">Papers</span>
                         <span class="nav__plain">Résumé</span></a></li>
-                <li><a href="#journal"><span class="nav__name" data-got="Chronicle">Journal</span>
+                <li><a href="#journal"><span class="nav__name" data-ghost="Story">Journal</span>
                         <span class="nav__plain">About</span></a></li>
-                <li><a href="#territory"><span class="nav__name" data-got="Realm">Map</span>
+                <li><a href="#territory"><span class="nav__name" data-ghost="Island">Map</span>
                         <span class="nav__plain">Explore</span></a></li>
-                <li><a href="#gazette"><span class="nav__name" data-got="Herald">Gazette</span>
+                <li><a href="#gazette"><span class="nav__name" data-ghost="Rumours">Gazette</span>
                         <span class="nav__plain">News</span></a></li>
-                <li><a href="#telegraph"><span class="nav__name" data-got="Rookery">Telegraph</span>
+                <li><a href="#telegraph"><span class="nav__name" data-ghost="Messenger">Telegraph</span>
                         <span class="nav__plain">Contact</span></a></li>
             </ul>
             <div class="nav__tools">
                 <button class="btn btn--ghost realm-btn" id="realm-toggle" type="button" aria-pressed="false"
-                    aria-label="Surprise: switch to the winter kingdom theme">
-                    <svg class="realm-btn__crown" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
-                        <path d="M5 16h14" />
+                    aria-label="Surprise: switch to the Ghost of Tsushima theme">
+                    <svg class="realm-btn__torii" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2.5 5.2c3 .9 6.2 1.3 9.5 1.3s6.5-.4 9.5-1.3" />
+                        <path d="M4.5 9.5h15M6.8 6.6V21M17.2 6.6V21M12 6.6v2.9" />
                     </svg>
                     <svg class="realm-btn__star" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 2.5l2.6 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.2l-5.4 3 1.2-6.1-4.5-4.2 6.1-.8z" />
                         <circle cx="12" cy="11.5" r="2.2" />
                     </svg>
-                    <span class="realm-btn__label" data-got="Frontier">Surprise</span>
+                    <span class="realm-btn__label" data-ghost="Frontier">Surprise</span>
                 </button>
                 <button class="btn btn--ghost sound-btn" id="sound-toggle" type="button" aria-pressed="false"
                     aria-label="Turn ambient sound on">
@@ -156,20 +156,25 @@
             also on <a href="https://github.com/MadhurSikarwar">GitHub</a>.</p>
     </noscript>
 
+    <!-- The world behind the page: one real place per section, crossfaded as you scroll (js/modules/world.js),
+         with drifting fog (js/modules/fog.js) and the embers, dust or leaves (js/modules/particles.js) over it -->
+    <div class="world" id="world" aria-hidden="true"></div>
+    <canvas class="fx fx--fog" id="fx-fog" aria-hidden="true"></canvas>
+    <canvas class="fx fx--particles" id="fx-particles" aria-hidden="true"></canvas>
+
     <main>
-        <!-- Hero: a wanted poster (winter theme: a sealed charter) over the scenery -->
+        <!-- Hero: a wanted poster (Tsushima theme: a hanging scroll) over the scenery -->
         <section class="hero" id="top" aria-label="Introduction">
             <div class="hero__scene hero__scene--night" aria-hidden="true"></div>
             <div class="hero__scene hero__scene--day" aria-hidden="true"></div>
-            <canvas class="hero__particles" id="hero-particles" aria-hidden="true"></canvas>
 
             <div class="poster-tilt" data-tilt>
                 <article class="poster paper">
                     <span class="poster__glare" aria-hidden="true"></span>
                     <span class="nail" aria-hidden="true"></span>
                     <span class="poster__seal" aria-hidden="true"></span>
-                    <p class="poster__title display" data-got="Decree">Wanted</p>
-                    <p class="poster__charge" data-got="Let it be known across the realm">For building software that works</p>
+                    <p class="poster__title display" data-ghost="The Ghost">Wanted</p>
+                    <p class="poster__charge" data-ghost="Sought across the island for building software that works">For building software that works</p>
 
                     <div class="poster__body">
                         <div class="poster__portrait">
@@ -183,23 +188,23 @@
                             <p class="poster__role">Software developer</p>
                             <p class="poster__alias">B.E. Information Science, R.V.&nbsp;College of Engineering (RVCE),
                                 class of&nbsp;2028</p>
-                            <p class="poster__available" data-got="Seeking an internship">Available for internships</p>
-                            <p class="poster__reward display" data-got="Tribute: an interview">Reward: An interview</p>
-                            <p class="poster__terms" data-got="Wields C, C++, Python and TypeScript">Last seen shipping
+                            <p class="poster__available" data-ghost="Seeking an internship">Available for internships</p>
+                            <p class="poster__reward display" data-ghost="Bounty: an interview">Reward: An interview</p>
+                            <p class="poster__terms" data-ghost="Trained in C, C++, Python and TypeScript">Last seen shipping
                                 C, C++, Python and TypeScript</p>
                         </div>
                     </div>
 
                     <div class="btn-row poster__actions">
-                        <a href="#bounties" class="btn btn--red" data-got="Explore quests">View bounties</a>
-                        <a href="#papers" class="btn" data-papers="open" data-got="View credentials">Résumé</a>
+                        <a href="#bounties" class="btn btn--red" data-ghost="Read the tales">View bounties</a>
+                        <a href="#papers" class="btn" data-papers="open" data-ghost="Unroll the scroll">Résumé</a>
                         <a href="https://github.com/MadhurSikarwar" target="_blank" rel="noopener" class="btn"
-                            data-got="Inspect the code">GitHub</a>
+                            data-ghost="Inspect the code">GitHub</a>
                     </div>
                 </article>
             </div>
 
-            <a class="hero__cue" href="#honours" data-got="Onward">Ride on
+            <a class="hero__cue" href="#honours" data-ghost="Follow the wind">Ride on
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                     stroke-linejoin="round" aria-hidden="true">
                     <path d="m6 9 6 6 6-6" />
@@ -208,10 +213,10 @@
         </section>
 
         <!-- Achievements, as listed on the résumé -->
-        <div class="realm-band realm-band--hall">
+        <div class="stage" data-scene="honours">
         <section class="section section--tight" id="honours" aria-labelledby="honours-title">
             <h2 class="section__title" id="honours-title">
-                    <span class="section__name display" data-got="Royal record">Commendations</span>
+                    <span class="section__name display" data-ghost="Feats of honour">Commendations</span>
                     <span class="section__plain">Achievements</span>
                 </h2>
             <ul class="honours">
@@ -232,21 +237,21 @@
                     <p class="honour__what">In Track 4 at <strong>Yugaantar DevForge</strong>, held at Scaler School of
                         Technology</p>
                     <button class="link-btn honour__link" type="button" data-project="latticelock"
-                        data-got="Read the LatticeLock quest">See the LatticeLock entry</button>
+                        data-ghost="Read the LatticeLock tale">See the LatticeLock entry</button>
                 </li>
             </ul>
         </section>
         </div>
 
-        <!-- Projects (rendered from js/data/projects.js), over the mountain-pass scenery -->
-        <div class="scenic scenic--mountains">
+        <!-- Projects (rendered from js/data/projects.js) -->
+        <div class="stage" data-scene="bounties">
             <section class="section" id="bounties" aria-labelledby="bounties-title">
                 <h2 class="section__title" id="bounties-title">
-                    <span class="section__name display" data-got="The quest board">The bounty board</span>
+                    <span class="section__name display" data-ghost="Tales of Tsushima">The bounty board</span>
                     <span class="section__plain">Projects</span>
                 </h2>
                 <p class="section__lede"
-                    data-got="Quests taken up and seen through. Open one for the full account, or go straight to the code.">Projects
+                    data-ghost="Tales taken up and seen through. Open one for the full account, or go straight to the code.">Projects
                     brought in. Open one for the full account, or go straight to the code.</p>
                 <div class="board">
                     <ul class="bounties" id="bounty-list"></ul>
@@ -255,13 +260,13 @@
         </div>
 
         <!-- Skills (rendered from js/data/satchel.js) -->
-        <div class="realm-band realm-band--vault">
+        <div class="stage" data-scene="satchel">
         <section class="section" id="satchel" aria-labelledby="satchel-title">
             <h2 class="section__title" id="satchel-title">
-                    <span class="section__name display" data-got="The armory">The satchel</span>
+                    <span class="section__name display" data-ghost="Techniques">The satchel</span>
                     <span class="section__plain">Skills</span>
                 </h2>
-            <p class="section__lede" data-got="The arms I bear, and where I've wielded them. Pick one to inspect it.">What I
+            <p class="section__lede" data-ghost="The arts I've trained, and where I've drawn them. Pick one to inspect it.">What I
                 carry, and where I've put it to use. Pick an item to inspect it.</p>
             <div class="satchel">
                 <ul class="satchel__grid" id="satchel-grid" aria-label="Skills"></ul>
@@ -274,20 +279,20 @@
         </section>
         </div>
 
-        <!-- Resume (files in docs/, made by tools/resume_preview.py), over the misty-woods scenery -->
-        <div class="scenic scenic--forest">
+        <!-- Resume (files in docs/, made by tools/resume_preview.py) -->
+        <div class="stage" data-scene="papers">
             <section class="section" id="papers" aria-labelledby="papers-title">
                 <h2 class="section__title" id="papers-title">
-                    <span class="section__name display" data-got="Scrolls of record">Papers on file</span>
+                    <span class="section__name display" data-ghost="Scrolls of record">Papers on file</span>
                     <span class="section__plain">Résumé</span>
                 </h2>
                 <p class="section__lede"
-                    data-got="My résumé, on one scroll. Read it here, or carry a copy to your maester.">My résumé,
+                    data-ghost="My résumé, on one scroll. Read it here, or carry a copy back to your lord.">My résumé,
                     on one page. Look it over here, or take a copy for the hiring office.</p>
 
                 <div class="papers">
                     <aside class="papers__tag papers__tag--left" aria-labelledby="papers-schooling">
-                        <h3 class="papers__tag-title display" id="papers-schooling" data-got="Learning">Schooling</h3>
+                        <h3 class="papers__tag-title display" id="papers-schooling" data-ghost="Training">Schooling</h3>
                         <p class="papers__tag-big display">CGPA 9.37</p>
                         <p>B.E. Information Science<br>R.V. College of Engineering<br>2024 – 2028</p>
                     </aside>
@@ -298,7 +303,7 @@
                             <source srcset="docs/resume-thumb.webp" type="image/webp">
                             <img src="docs/resume-thumb.png" width="760" height="984" loading="lazy" alt="">
                         </picture>
-                        <span class="papers__stamp display" aria-hidden="true" data-got="Sealed">On file</span>
+                        <span class="papers__stamp display" aria-hidden="true" data-ghost="Sealed">On file</span>
                         <span class="papers__hint" aria-hidden="true">
                             <span class="papers__hint-tag display">
                                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
@@ -306,21 +311,21 @@
                                     <circle cx="10.5" cy="10.5" r="6.5" />
                                     <path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" />
                                 </svg>
-                                <span data-got="Unroll it">View résumé</span>
+                                <span data-ghost="Unroll it">View résumé</span>
                             </span>
                         </span>
                         <span class="visually-hidden">Preview my résumé</span>
                     </button>
 
                     <aside class="papers__tag papers__tag--right" aria-labelledby="papers-open">
-                        <h3 class="papers__tag-title display" id="papers-open" data-got="Service">Availability</h3>
+                        <h3 class="papers__tag-title display" id="papers-open" data-ghost="Service">Availability</h3>
                         <p class="papers__tag-big display">Internships</p>
                         <p>Open to internships and good projects<br>Based in Bengaluru<br>Remote work welcome</p>
                     </aside>
                 </div>
 
                 <div class="btn-row papers__actions">
-                    <button class="btn btn--red" type="button" data-papers="open" data-got="Unroll the scroll">Preview papers</button>
+                    <button class="btn btn--red" type="button" data-papers="open" data-ghost="Unroll the scroll">Preview papers</button>
                     <a class="btn btn--light" href="docs/Madhur_Sikarwar_Resume.pdf"
                         download="Madhur_Sikarwar_Resume.pdf">Download PDF</a>
                 </div>
@@ -329,33 +334,35 @@
         </div>
 
         <!-- About -->
-        <div class="realm-band realm-band--stair">
+        <div class="stage" data-scene="journal">
         <section class="section" id="journal" aria-labelledby="journal-title">
             <h2 class="section__title" id="journal-title">
-                    <span class="section__name display" data-got="From the chronicle">From the journal</span>
+                    <span class="section__name display" data-ghost="In my own hand">From the journal</span>
                     <span class="section__plain">About</span>
                 </h2>
 
             <article class="journal paper">
-                <p class="journal__date" data-got="Bengaluru, written by candlelight">Bengaluru, written by lamplight</p>
+                <p class="journal__date" data-ghost="Bengaluru, brushed by lantern light">Bengaluru, written by lamplight</p>
                 <p>My name is Madhur. I study Information Science at <strong>R.V. College of Engineering</strong>
                     and graduate in 2028. What draws me to this work is simple: a program is a way to take a real
                     problem and make it smaller.</p>
                 <p>I like the low end, where radios and memory live, as much as the web end, where people use the
                     thing. I learn fastest by building, and I'm always glad of a good crew.</p>
+                <p class="journal__haiku theme-ghost" lang="en">Wind in the tall grass,<br>a small program, built with
+                    care,<br>makes the hard road short.</p>
                 <p class="journal__sign display">Madhur Sikarwar</p>
             </article>
         </section>
         </div>
 
         <!-- Map (pins from js/data/territory.js; project pins open the dossier) -->
-        <div class="realm-band realm-band--shore">
+        <div class="stage" data-scene="territory">
         <section class="section" id="territory" aria-labelledby="territory-title">
             <h2 class="section__title" id="territory-title">
-                    <span class="section__name display" data-got="Map of the realm">Map of the territory</span>
+                    <span class="section__name display" data-ghost="Map of the island">Map of the territory</span>
                     <span class="section__plain">Explore the work on a map</span>
                 </h2>
-            <p class="section__lede" data-got="Every road starts at the keep. Pick a landmark to read its quest.">Every trail starts at camp. Pick a landmark to read its bounty.</p>
+            <p class="section__lede" data-ghost="Every road starts at the castle. Pick a landmark to hear its tale.">Every trail starts at camp. Pick a landmark to read its bounty.</p>
             <div class="territory" id="territory-map">
                 <img class="territory__terrain" src="assets/img/territory-map.svg" width="1000" height="625"
                     alt="Hand-drawn map with mountains, a forest, a town and a bay around a central camp">
@@ -367,41 +374,41 @@
         <hr class="rule">
 
         <!-- News from the workshop (rendered from js/data/dispatches.js) -->
-        <div class="realm-band realm-band--wood">
+        <div class="stage" data-scene="gazette">
         <section class="section" id="gazette" aria-labelledby="gazette-title">
             <h2 class="section__title" id="gazette-title">
-                    <span class="section__name display" data-got="Ravens from the realm">Latest dispatches</span>
+                    <span class="section__name display" data-ghost="Rumours on the road">Latest dispatches</span>
                     <span class="section__plain">Development news</span>
                 </h2>
-            <p class="section__lede" data-got="What has changed lately, dated from the commits themselves.">What has changed
+            <p class="section__lede" data-ghost="What has changed lately, dated from the commits themselves.">What has changed
                 lately, dated from the commits themselves.</p>
             <div class="gazette paper">
                 <header class="gazette__masthead">
-                    <p class="gazette__name display" data-got="The Citadel Herald">The Frontier Gazette</p>
+                    <p class="gazette__name display" data-ghost="The Izuhara Courier">The Frontier Gazette</p>
                 </header>
-                <p class="gazette__strap"><span data-got="Bengaluru, by raven">Bengaluru edition</span><span data-got="Price: one silver stag (or a star on GitHub)">Price: one star on GitHub</span></p>
+                <p class="gazette__strap"><span data-ghost="Bengaluru, by courier">Bengaluru edition</span><span data-ghost="Price: three flowers (or a star on GitHub)">Price: one star on GitHub</span></p>
                 <div id="gazette-stories"></div>
             </div>
         </section>
         </div>
 
         <!-- Contact -->
-        <div class="realm-band realm-band--sky">
+        <div class="stage" data-scene="telegraph">
         <section class="section" id="telegraph" aria-labelledby="telegraph-title">
             <h2 class="section__title" id="telegraph-title">
-                    <span class="section__name display" data-got="The rookery">Telegraph office</span>
+                    <span class="section__name display" data-ghost="Send word">Telegraph office</span>
                     <span class="section__plain">Contact</span>
                 </h2>
-            <p class="section__lede" data-got="I'm looking for internships and good projects to join. Send me a raven.">I'm
+            <p class="section__lede" data-ghost="I'm looking for internships and good projects to join. Send word, and a golden bird will carry it.">I'm
                 looking for internships and good projects to join. Wire me a message.</p>
 
             <div class="telegraph">
                 <form class="telegram paper" id="telegram-form">
-                    <!-- Winter theme: waits here, then takes wing (js/modules/raven.js) -->
-                    <canvas class="telegram__raven theme-got" id="raven-perch" width="86" height="58"
+                    <!-- Tsushima theme: a golden bird waits here, then takes wing (js/modules/bird.js) -->
+                    <canvas class="telegram__bird theme-ghost" id="bird-perch" width="64" height="48"
                         aria-hidden="true"></canvas>
                     <div class="telegram__head">
-                        <span class="telegram__title display" data-got="Raven scroll">Telegram</span>
+                        <span class="telegram__title display" data-ghost="Letter">Telegram</span>
                         <span class="telegram__to">To: Madhur Rishi Sikarwar</span>
                     </div>
                     <label class="telegram__label" for="t-name">Your name</label>
@@ -409,12 +416,12 @@
                     <label class="telegram__label" for="t-msg">Message</label>
                     <textarea class="telegram__input" id="t-msg" name="message" required></textarea>
                     <p class="telegram__note" id="telegram-note"
-                        data-got="No raven leaves from this page. The seal opens a draft in your own mail app, and you dispatch it from there.">Nothing
+                        data-ghost="No bird leaves from this page. The seal opens a draft in your own mail app, and you send it from there.">Nothing
                         is sent from this page. The button opens a draft in your own mail app, and you send it from
                         there.</p>
                     <button class="btn btn--red" type="submit" aria-describedby="telegram-note"
-                        data-got="Seal the scroll">Draft telegram</button>
-                    <span class="telegram__stamp display" aria-hidden="true" data-got="Sealed">Drafted</span>
+                        data-ghost="Seal the letter">Draft telegram</button>
+                    <span class="telegram__stamp display" aria-hidden="true" data-ghost="Sealed">Drafted</span>
                     <p class="telegram__after" data-telegram="after" hidden>Not sent yet. If no mail app opened,
                         <button class="link-btn" type="button" data-telegram="copy">Copy the whole message</button></p>
                     <p class="telegram__hint">No mail app? <button class="link-btn" type="button"
@@ -422,7 +429,7 @@
                 </form>
 
                 <div class="trails">
-                    <h3 class="trails__title display" data-got="Other roads">Other trails</h3>
+                    <h3 class="trails__title display" data-ghost="Other roads">Other trails</h3>
                     <ul class="trails__list">
                         <li><a class="trails__link" href="mailto:madhur.sikarwar3095@gmail.com">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -466,30 +473,27 @@
 
     <footer class="site-footer">
         <p>&copy; <span id="year">2026</span> Madhur Rishi Sikarwar.
-            <span data-got="Written in the realm, sealed by hand.">Printed on the frontier, built by hand.</span></p>
+            <span data-ghost="Brushed on Tsushima, built by hand.">Printed on the frontier, built by hand.</span></p>
         <p class="site-footer__credit theme-rdr">Scenery: Red Dead Redemption 2 screenshots &copy; Rockstar Games,
-            used for non-commercial fan purposes. This site is not affiliated with Rockstar Games.</p>
-        <!-- Shown in the surprise theme. CC BY-SA requires the credit; details in assets/img/got/CREDITS.md -->
-        <p class="site-footer__credit theme-got">Winter theme: a fan tribute to Game of Thrones, not affiliated with
-            HBO or George R. R. Martin. Photos of filming locations from Wikimedia Commons:
-            <a href="https://commons.wikimedia.org/wiki/File:Dunluce_Castle_sunset_2_(149849950).jpg"
-                target="_blank" rel="noopener">Dunluce Castle at sunset</a> by Tony Hisgett (CC BY 2.0),
-            <a href="https://commons.wikimedia.org/wiki/File:Dunluce_Castle_on_a_cloudy_day.jpg"
-                target="_blank" rel="noopener">Dunluce Castle</a> by Digitura (CC0),
-            <a href="https://commons.wikimedia.org/wiki/File:Sv%C3%ADnafellsj%C3%B6kull_01.jpg" target="_blank"
-                rel="noopener">Svínafellsjökull</a> by Syrio (CC BY-SA 4.0) and
-            <a href="https://commons.wikimedia.org/wiki/File:Dark_Hedges_near_Armoy,_Co_Antrim.jpg" target="_blank"
-                rel="noopener">the Dark Hedges</a> by Colin Park (CC BY-SA 2.0). Doune Castle's
-            <a href="https://commons.wikimedia.org/wiki/File:DOUNE_CASTLE_An_intricately_carved_seat_in_the_Great_Hall.JPG"
-                target="_blank" rel="noopener">great hall</a>,
-            <a href="https://commons.wikimedia.org/wiki/File:DOUNE_CASTLE_The_kitchen.JPG" target="_blank"
-                rel="noopener">kitchen vault</a> and
-            <a href="https://commons.wikimedia.org/wiki/File:DOUNE_CASTLE_Stairway_to_the_Great_Hall.JPG" target="_blank"
-                rel="noopener">stair</a> by HARTLEPOOLMARINA2014 (CC BY-SA 4.0),
-            <a href="https://commons.wikimedia.org/wiki/File:Ballintoy_Harbour_(50338259477).jpg" target="_blank"
-                rel="noopener">Ballintoy Harbour</a> by Alex Liivet (CC0) and
-            <a href="https://commons.wikimedia.org/wiki/File:Track_in_Tollymore_Forest_Park_-_geograph.org.uk_-_6360658.jpg"
-                target="_blank" rel="noopener">Tollymore Forest</a> by Eric Jones (CC BY-SA 2.0); cropped and resized.</p>
+            used for non-commercial fan purposes. This site is not affiliated with Rockstar Games. Photographs of the
+            West from Wikimedia Commons:
+            <a href="https://commons.wikimedia.org/wiki/File:Tack_room_at_Stephens_Creek_Corral_(48015841306).jpg"
+                target="_blank" rel="noopener">a tack room in Yellowstone</a> (NPS, public domain),
+            <a href="https://commons.wikimedia.org/wiki/File:Sunrise,_Mormon_Row_barns,_Grand_Teton_National_Park.jpg"
+                target="_blank" rel="noopener">Mormon Row at sunrise</a> by DASH713 (CC BY-SA 4.0),
+            <a href="https://commons.wikimedia.org/wiki/File:Bodie_Ghost_Town_Storm.jpg" target="_blank"
+                rel="noopener">a storm over Bodie</a> by Photographersnature (CC BY-SA 3.0),
+            <a href="https://commons.wikimedia.org/wiki/File:Bodie_Ghost_town_California.JPG" target="_blank"
+                rel="noopener">Bodie</a> by Eric T Gunther (CC BY 3.0) and
+            <a href="https://commons.wikimedia.org/wiki/File:Free_dirty_distressed_scratched_leather_texture_for_layers_creative_commons_(3005071597).jpg"
+                target="_blank" rel="noopener">saddle leather</a> by Pink Sherbet Photography (CC BY 2.0); cropped
+            and resized.</p>
+        <!-- Shown in the surprise theme. CC BY-SA requires the credit; details in assets/img/textures/CREDITS.md -->
+        <p class="site-footer__credit theme-ghost">Tsushima theme: a fan tribute to Ghost of Tsushima. Scenery:
+            official screenshots &copy; Sony Interactive Entertainment, made by Sucker Punch Productions, used for
+            non-commercial fan purposes; this site is not affiliated with either.
+            <a href="https://commons.wikimedia.org/wiki/File:Exemple_shou-sugi-ban.jpg" target="_blank"
+                rel="noopener">Charred cedar</a> by Caroistda (CC BY-SA 4.0), cropped and resized.</p>
     </footer>
 
     <!-- Mission-style banner (js/modules/banner.js) -->
@@ -517,7 +521,7 @@
         <div class="dossier__bar dossier__bar--top" aria-hidden="true"></div>
         <div class="dossier__bar dossier__bar--bottom" aria-hidden="true"></div>
         <div class="dossier__inner paper papers-view__inner">
-            <h2 class="dossier__title display papers-view__title" id="papers-view-title" data-got="Scrolls of record">Papers on file</h2>
+            <h2 class="dossier__title display papers-view__title" id="papers-view-title" data-ghost="Scrolls of record">Papers on file</h2>
             <p class="dossier__for papers-view__for">Madhur Rishi Sikarwar · one page</p>
             <div class="btn-row papers-view__actions">
                 <a class="btn btn--red" href="docs/Madhur_Sikarwar_Resume.pdf"

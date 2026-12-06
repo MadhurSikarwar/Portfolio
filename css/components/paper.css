@@ -1,10 +1,18 @@
-/* Aged paper surface shared by the poster, journal, bounties, telegram and dossier */
+/*
+ * Aged paper surface shared by the poster, journal, bounties, telegram and dossier.
+ * The sheet is a photograph of real old paper, stains, fold and all (tools/paper.py);
+ * the noise on top keeps a fine tooth where the photo is enlarged.
+ */
 .paper {
     --paper-noise: url('../../assets/img/paper-noise.svg');
+    --paper-photo: url('../../assets/img/textures/paper-aged.webp');
     background-color: var(--parchment);
     background-image:
         radial-gradient(ellipse at center, transparent 55%, rgba(107, 68, 35, .35) 100%),
-        var(--paper-noise);
+        var(--paper-noise),
+        var(--paper-photo);
+    background-size: auto, auto, cover;
+    background-position: center;
     color: var(--ink);
     box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 18px 40px -12px rgba(0, 0, 0, .7);
 }

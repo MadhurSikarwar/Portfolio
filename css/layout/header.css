@@ -264,8 +264,8 @@
 }
 
 /*
- * The surprise switch (js/modules/theme.js): a crown that turns the site into
- * a winter kingdom, then a sheriff's star that brings it back. A slow glint
+ * The surprise switch (js/modules/theme.js): a torii gate that carries the site
+ * to Tsushima, then a sheriff's star that brings it back. A slow glint
  * runs across it now and then so it gets noticed.
  */
 .realm-btn {
@@ -285,11 +285,11 @@
 }
 
 .realm-btn__star,
-html[data-theme='got'] .realm-btn__crown {
+html[data-theme='ghost'] .realm-btn__torii {
     display: none;
 }
 
-html[data-theme='got'] .realm-btn__star {
+html[data-theme='ghost'] .realm-btn__star {
     display: block;
 }
 

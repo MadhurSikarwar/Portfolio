@@ -1,17 +1,25 @@
-/* Skills as a leather satchel: stitched slots with burned-in marks, detail strip below */
+/* Skills as a leather satchel: stitched slots with burned-in marks, detail strip below.
+   The hide is a photograph of worn leather (tools/textures.py), fetched as it comes near. */
 .satchel {
+    --leather: url('../../assets/img/textures/satchel-leather.webp');
     max-width: 52rem;
     margin: 0 auto;
     padding: 1.6rem;
     border-radius: 14px;
     background:
         radial-gradient(ellipse at 30% 20%, rgba(255, 220, 160, .12), transparent 60%),
-        repeating-linear-gradient(115deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 5px),
+        linear-gradient(rgba(72, 42, 18, .35), rgba(30, 16, 6, .45)),
+        var(--leather) center / cover,
         linear-gradient(#6a4325, #4b2e17);
     box-shadow: inset 0 0 0 2px #2f1c0d, inset 0 0 30px rgba(0, 0, 0, .55), 0 18px 40px -14px rgba(0, 0, 0, .8);
     /* the stitching */
     outline: 2px dashed rgba(233, 205, 150, .45);
     outline-offset: -10px;
+}
+
+/* Fetched as the satchel comes near (js/modules/scenery.js) */
+html.lazy-scenery .satchel:not(.is-near) {
+    --leather: none;
 }
 
 .satchel__grid {

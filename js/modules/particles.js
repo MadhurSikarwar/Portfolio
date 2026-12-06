@@ -2,73 +2,97 @@ import { TIME_EVENT, currentTime } from './time-of-day.js';
 import { THEME_EVENT, currentTheme } from './theme.js';
 
 /*
- * Ambient particles over the hero scenery: campfire embers rising at night,
- * dust motes drifting in the sun by day. Both sets always exist; a `mix`
- * value eases between them so the change matches the photo crossfade.
- * In the surprise theme (js/modules/theme.js) snow falls instead, day and night.
+ * What is in the air, over the whole page (behind the cards, in front of the
+ * scenery):
+ *   Frontier:  campfire embers rising at night, dust motes drifting by day.
+ *   Tsushima:  leaves on the wind, red maple at dusk and gold ginkgo by day,
+ *              thrown about by gusts the way the game's guiding wind moves them.
+ * Each set fades in and out with the time and theme, matching the photo
+ * crossfades. Over the hero everything is at full strength; further down it
+ * thins out so it never competes with reading.
  *
- * Costs nothing when it can't be seen: skipped entirely for reduced motion,
- * paused when the hero is off screen or the tab is hidden.
+ * Costs nothing when it can't be seen: skipped for reduced motion, paused
+ * while the tab is hidden.
  */
 
-const MIX_SPEED = 1 / 1.6; // full change in ~1.6s, same as --time-shift
+const FADE = 1 / 1.6; // full change in ~1.6s, same as --time-shift
 const MAX_DPR = 2;
+const CALM = 0.5; // strength away from the hero
 
-/** @param {HTMLCanvasElement} canvas */
-export function initParticles(canvas) {
+/**
+ * @param {HTMLCanvasElement} canvas  Fixed, full-screen.
+ * @param {HTMLElement} hero
+ */
+export function initParticles(canvas, hero) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const sprites = { ember: makeSprite('255, 150, 60'), dust: makeSprite('255, 238, 200'), snow: makeSprite('240, 246, 255') };
+    const sprites = {
+        ember: glow('255, 150, 60'),
+        dust: glow('255, 238, 200'),
+        maple: [maple('#b3261a', '#6e0f0a'), maple('#cf4a1c', '#7d1a0c'), maple('#9c1c22', '#560a10')],
+        ginkgo: [ginkgo('#e9b92c', '#a87412'), ginkgo('#f2cf4f', '#b8861a'), ginkgo('#d79b1d', '#8f5e0c')],
+    };
     let width = 0;
     let height = 0;
+    let dpr = 1;
     let embers = [];
     let dust = [];
-    let snow = [];
-    let mix = currentTime() === 'day' ? 1 : 0; // 0 = night, 1 = day
-    let target = mix;
-    let winter = currentTheme() === 'got' ? 1 : 0; // 0 = frontier, 1 = snow
-    let winterTarget = winter;
-    let onScreen = true;
+    let leaves = [];
+    const day = { now: currentTime() === 'day' ? 1 : 0, to: 0 };
+    const island = { now: currentTheme() === 'ghost' ? 1 : 0, to: 0 };
+    const near = { now: 1, to: 1 }; // 1 over the hero, CALM below
+    day.to = day.now;
+    island.to = island.now;
+    let clock = 0;
     let frame = 0;
     let last = 0;
 
     const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
         width = canvas.clientWidth;
         height = canvas.clientHeight;
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const count = Math.round(Math.min(70, Math.max(24, width / 22)));
         embers = Array.from({ length: count }, () => spawnEmber(width, height, true));
         dust = Array.from({ length: Math.round(count * 0.8) }, () => spawnDust(width, height));
-        snow = Array.from({ length: Math.round(count * 2.2) }, () => spawnSnow(width, height, true));
+        leaves = Array.from({ length: Math.round(Math.min(56, Math.max(18, width / 28))) }, () => spawnLeaf(width, height, true));
+    };
+
+    const ease = (v, dt) => {
+        v.now += Math.sign(v.to - v.now) * Math.min(Math.abs(v.to - v.now), dt * FADE);
     };
 
     const tick = (now) => {
-        const dt = Math.min((now - last) / 1000, 0.05); // seconds, clamped after tab switches
+        const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
-        mix += Math.sign(target - mix) * Math.min(Math.abs(target - mix), dt * MIX_SPEED);
-        winter += Math.sign(winterTarget - winter) * Math.min(Math.abs(winterTarget - winter), dt * MIX_SPEED);
+        clock += dt;
+        ease(day, dt);
+        ease(island, dt);
+        ease(near, dt);
 
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
-        ctx.globalCompositeOperation = 'lighter';
-        const frontier = 1 - winter;
-        if (frontier > 0 && mix < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, (1 - mix) * frontier);
-        if (frontier > 0 && mix > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, mix * frontier);
-        if (winter > 0) {
-            ctx.globalCompositeOperation = 'source-over'; // white flakes must show against a bright sky too
-            drawSnow(ctx, snow, sprites.snow, dt, width, height, winter);
+        const frontier = (1 - island.now) * near.now;
+        if (frontier > 0) {
+            ctx.globalCompositeOperation = 'lighter';
+            if (day.now < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, (1 - day.now) * frontier);
+            if (day.now > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, day.now * frontier);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+        if (island.now > 0) {
+            // Gusts: two slow waves multiplied, so calm spells and sudden pushes both happen.
+            const gust = Math.max(0, Math.sin(clock * 0.31) * Math.sin(clock * 0.83 + 1.3)) * 1.6 + 0.25;
+            drawLeaves(ctx, leaves, sprites, dt, width, height, island.now * near.now, gust, day.now, dpr);
         }
         ctx.globalAlpha = 1;
-
         frame = requestAnimationFrame(tick);
     };
 
     const start = () => {
-        if (frame || !onScreen || document.hidden) return;
+        if (frame || document.hidden) return;
         last = performance.now();
         frame = requestAnimationFrame(tick);
     };
@@ -79,15 +103,14 @@ export function initParticles(canvas) {
 
     new ResizeObserver(resize).observe(canvas);
     new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        onScreen ? start() : stop();
-    }).observe(canvas);
+        near.to = entry.isIntersecting ? 1 : CALM;
+    }).observe(hero);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
     document.addEventListener(TIME_EVENT, (event) => {
-        target = event.detail.time === 'day' ? 1 : 0;
+        day.to = event.detail.time === 'day' ? 1 : 0;
     });
     document.addEventListener(THEME_EVENT, (event) => {
-        winterTarget = event.detail.theme === 'got' ? 1 : 0;
+        island.to = event.detail.theme === 'ghost' ? 1 : 0;
     });
 
     resize();
@@ -156,40 +179,64 @@ function drawDust(ctx, list, sprite, dt, w, h, strength) {
     }
 }
 
-/* ---------- Snow: falls, drifts with the wind, sways ---------- */
+/* ---------- Leaves: carried left to right, falling, tumbling end over end ---------- */
 
-function spawnSnow(w, h, anywhere = false) {
-    const depth = Math.random(); // far flakes are small, slow and faint
+function spawnLeaf(w, h, anywhere = false) {
+    const depth = Math.random(); // far leaves are small, slow and soft
+    const fromSide = !anywhere && Math.random() < 0.7;
     return {
-        x: Math.random() * (w + 80) - 40,
-        y: anywhere ? Math.random() * h : -10,
-        vy: 22 + depth * 60,
-        vx: 6 + depth * 18,
-        sway: 6 + Math.random() * 14,
-        phase: Math.random() * Math.PI * 2,
-        size: 0.8 + depth * 2.6,
-        alpha: 0.35 + depth * 0.6,
+        x: anywhere ? Math.random() * w : fromSide ? -30 : Math.random() * w * 0.8,
+        y: anywhere ? Math.random() * h : fromSide ? Math.random() * h * 0.8 : -30,
+        depth,
+        drift: 30 + depth * 70, // own sideways speed
+        fall: 14 + depth * 34,
+        spin: Math.random() * Math.PI * 2, // flip about the leaf's long axis
+        spinRate: (1.6 + Math.random() * 3) * (Math.random() < 0.5 ? -1 : 1),
+        angle: Math.random() * Math.PI * 2,
+        turn: (Math.random() - 0.5) * 2.4,
+        flutter: Math.random() * Math.PI * 2,
+        size: 9 + depth * 15,
+        kind: Math.floor(Math.random() * 3),
     };
 }
 
-function drawSnow(ctx, list, sprite, dt, w, h, strength) {
+function drawLeaves(ctx, list, sprites, dt, w, h, strength, gust, dayMix, dpr) {
     for (let i = 0; i < list.length; i++) {
         const p = list[i];
-        p.phase += dt * 1.1;
-        p.y += p.vy * dt;
-        p.x += (p.vx + Math.sin(p.phase) * p.sway) * dt;
-        if (p.y > h + 10 || p.x > w + 40) {
-            list[i] = spawnSnow(w, h);
+        const push = gust * (0.6 + p.depth * 0.8);
+        p.flutter += dt * 2.2;
+        p.x += (p.drift + push * 150) * dt;
+        p.y += (p.fall + Math.sin(p.flutter) * 22 - push * 12) * dt;
+        p.spin += p.spinRate * (1 + push) * dt;
+        p.angle += p.turn * (1 + push * 0.6) * dt;
+        if (p.x > w + 40 || p.y > h + 40) {
+            list[i] = spawnLeaf(w, h);
             continue;
         }
-        ctx.globalAlpha = strength * p.alpha;
-        const s = p.size * 3;
-        ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+        const s = p.size;
+        const flip = Math.cos(p.spin); // edge-on when it nears 0
+        const shade = 0.72 + 0.28 * Math.abs(flip); // the leaf darkens as it turns away
+        const alpha = strength * (0.45 + p.depth * 0.55) * shade;
+        const cos = Math.cos(p.angle);
+        const sin = Math.sin(p.angle);
+        // rotate, then squash along the leaf's own axis for the flip
+        ctx.setTransform(dpr * cos * flip, dpr * sin * flip, -dpr * sin, dpr * cos, dpr * p.x, dpr * p.y);
+        if (dayMix < 1) {
+            ctx.globalAlpha = alpha * (1 - dayMix);
+            ctx.drawImage(sprites.maple[p.kind], -s / 2, -s / 2, s, s);
+        }
+        if (dayMix > 0) {
+            ctx.globalAlpha = alpha * dayMix;
+            ctx.drawImage(sprites.ginkgo[p.kind], -s / 2, -s / 2, s, s);
+        }
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-/** A soft glowing dot, rendered once and reused with drawImage (much cheaper than shadows). */
-function makeSprite(rgb) {
+/* ---------- Sprites, rendered once and reused with drawImage ---------- */
+
+/** A soft glowing dot (much cheaper than canvas shadows). */
+function glow(rgb) {
     const size = 32;
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = size;
@@ -201,4 +248,93 @@ function makeSprite(rgb) {
     g.fillStyle = gradient;
     g.fillRect(0, 0, size, size);
     return sprite;
+}
+
+function leafCanvas(draw) {
+    const size = 64;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.translate(size / 2, size / 2);
+    draw(g);
+    return c;
+}
+
+/** Japanese maple: five pointed lobes, a stem, and veins to each tip. */
+function maple(light, dark) {
+    return leafCanvas((g) => {
+        const lobes = 5;
+        const tips = [];
+        g.beginPath();
+        for (let i = 0; i <= lobes; i++) {
+            // lobes fan over 260 degrees, pointing away from the stem below
+            const a = -Math.PI / 2 + (i - (lobes - 1) / 2) * ((Math.PI * 1.45) / (lobes - 1));
+            if (i === lobes) break;
+            const long = i === 2 ? 27 : i === 1 || i === 3 ? 24 : 17;
+            const tip = [Math.cos(a) * long, Math.sin(a) * long];
+            tips.push(tip);
+            const half = 0.28;
+            const notch = 7;
+            const l = [Math.cos(a - half) * notch * 1.6, Math.sin(a - half) * notch * 1.6];
+            const r = [Math.cos(a + half) * notch * 1.6, Math.sin(a + half) * notch * 1.6];
+            if (i === 0) g.moveTo(l[0], l[1]);
+            else g.lineTo(l[0], l[1]);
+            g.quadraticCurveTo(Math.cos(a - 0.12) * long * 0.7, Math.sin(a - 0.12) * long * 0.7, tip[0], tip[1]);
+            g.quadraticCurveTo(Math.cos(a + 0.12) * long * 0.7, Math.sin(a + 0.12) * long * 0.7, r[0], r[1]);
+        }
+        g.lineTo(2, 6);
+        g.lineTo(-2, 6);
+        g.closePath();
+        const fill = g.createRadialGradient(-4, -6, 2, 0, 0, 28);
+        fill.addColorStop(0, light);
+        fill.addColorStop(1, dark);
+        g.fillStyle = fill;
+        g.fill();
+        g.strokeStyle = 'rgba(40, 6, 2, .45)';
+        g.lineWidth = 0.9;
+        g.beginPath();
+        for (const [x, y] of tips) {
+            g.moveTo(0, 3);
+            g.lineTo(x * 0.85, y * 0.85);
+        }
+        g.moveTo(0, 3);
+        g.lineTo(1, 16); // stem
+        g.stroke();
+    });
+}
+
+/** Ginkgo: a fan with a shallow notch in its outer edge, fine parallel veins. */
+function ginkgo(light, dark) {
+    return leafCanvas((g) => {
+        g.beginPath();
+        g.moveTo(0, 14);
+        g.bezierCurveTo(-6, 4, -24, -6, -25, -14);
+        g.bezierCurveTo(-18, -24, -6, -25, -1, -19); // the notch
+        g.lineTo(1, -19);
+        g.bezierCurveTo(6, -25, 18, -24, 25, -14);
+        g.bezierCurveTo(24, -6, 6, 4, 0, 14);
+        g.closePath();
+        const fill = g.createLinearGradient(0, 14, 0, -24);
+        fill.addColorStop(0, dark);
+        fill.addColorStop(1, light);
+        g.fillStyle = fill;
+        g.fill();
+        g.save();
+        g.clip();
+        g.strokeStyle = 'rgba(90, 55, 5, .28)';
+        g.lineWidth = 0.6;
+        g.beginPath();
+        for (let k = -6; k <= 6; k++) {
+            g.moveTo(0, 14);
+            g.lineTo(k * 4.4, -26);
+        }
+        g.stroke();
+        g.restore();
+        g.strokeStyle = 'rgba(110, 70, 10, .7)';
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(0, 13);
+        g.lineTo(0, 27); // stem
+        g.stroke();
+    });
 }

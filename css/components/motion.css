@@ -164,8 +164,7 @@ main {
 @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
 
-        .hero__scene,
-        .hero__particles {
+        .hero__scene {
             animation: hero-drift linear both;
             animation-timeline: scroll(root);
             animation-range: 0 100vh;
@@ -223,13 +222,99 @@ main {
     animation: weather-drift 2.4s cubic-bezier(.25, .5, .5, 1) both;
 }
 
-/* Cold mist off the northern sea */
-.realm-shift--to-got .realm-shift__bank {
+/*
+ * To Tsushima: ink-black smoke lit red by a low sun, in two halves cut along one
+ * diagonal. When it clears, a single katana stroke is drawn along the cut and
+ * the halves slide apart on the island behind (js/modules/theme.js builds them).
+ */
+@property --cut {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+.realm-shift--to-ghost .realm-shift__bank {
     background:
-        radial-gradient(ellipse 55% 32% at 24% 68%, rgba(205, 220, 234, .75), transparent 70%),
-        radial-gradient(ellipse 50% 36% at 78% 34%, rgba(150, 172, 194, .65), transparent 72%),
-        radial-gradient(ellipse 80% 30% at 50% 92%, rgba(222, 233, 242, .7), transparent 70%),
-        linear-gradient(rgba(22, 31, 42, .98), rgba(66, 83, 101, .98));
+        radial-gradient(ellipse 34% 30% at 68% 36%, rgba(196, 52, 30, .55), transparent 70%),
+        radial-gradient(ellipse 55% 30% at 22% 72%, rgba(120, 112, 104, .5), transparent 70%),
+        radial-gradient(ellipse 60% 36% at 80% 80%, rgba(70, 64, 60, .6), transparent 72%),
+        linear-gradient(rgba(9, 8, 8, .98), rgba(28, 24, 22, .98));
+    transition: translate .62s cubic-bezier(.7, 0, .2, 1) .1s, opacity .4s ease .4s;
+}
+
+.realm-shift__bank--a {
+    clip-path: polygon(0 0, 100% 0, 100% 37%, 0 63%);
+}
+
+.realm-shift__bank--b {
+    clip-path: polygon(0 63%, 100% 37%, 100% 100%, 0 100%);
+}
+
+.realm-shift__cut {
+    position: absolute;
+    inset: 0;
+    background: #fffaf0;
+    clip-path: polygon(0 calc(63% - 1px), 100% calc(37% - 1px), 100% calc(37% + 1.5px), 0 calc(63% + 1.5px));
+    -webkit-mask-image: linear-gradient(90deg, #000 var(--cut), transparent calc(var(--cut) + 6%));
+    mask-image: linear-gradient(90deg, #000 var(--cut), transparent calc(var(--cut) + 6%));
+    filter: drop-shadow(0 0 6px #fff);
+    opacity: 0;
+}
+
+.realm-shift--to-ghost.is-clearing {
+    animation: none;
+}
+
+.realm-shift--to-ghost.is-clearing .realm-shift__cut {
+    opacity: 1;
+    animation: katana-cut .16s cubic-bezier(.6, 0, .9, .6) forwards, fade-out .45s ease .25s forwards;
+}
+
+.realm-shift--to-ghost.is-clearing .realm-shift__bank--a {
+    translate: -6vw -62vh;
+    opacity: 0;
+}
+
+.realm-shift--to-ghost.is-clearing .realm-shift__bank--b {
+    translate: 6vw 62vh;
+    opacity: 0;
+}
+
+.realm-shift--to-ghost.is-clearing .realm-shift__line {
+    opacity: 0;
+    transition: opacity .12s;
+}
+
+@keyframes katana-cut {
+    to {
+        --cut: 106%;
+    }
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.realm-shift--to-ghost .realm-shift__line {
+    font-family: 'Shippori Mincho', Georgia, serif;
+    font-weight: 800;
+    letter-spacing: .24em;
+    color: #f4eee2;
+}
+
+.realm-shift--to-ghost .realm-shift__line::before {
+    content: '冥人';
+    content: '冥人' / '';
+    display: block;
+    margin-bottom: .2em;
+    font-family: 'Yuji Syuku', serif;
+    font-weight: 400;
+    font-size: 1.9em;
+    letter-spacing: .1em;
+    color: #c0301e;
+    text-shadow: 0 0 24px rgba(200, 40, 20, .5);
 }
 
 /* Warm dust kicked up on the trail home */
@@ -246,7 +331,7 @@ main {
     margin: 0;
     text-align: center;
     text-transform: uppercase;
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: Georgia, serif;
     font-weight: 600;
     font-size: clamp(1.5rem, 5vw, 3rem);
     line-height: 1.2;

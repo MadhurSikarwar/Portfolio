@@ -36,7 +36,7 @@ export function renderTerritory(map, caption, landmarks, openProject) {
                 style: `left:${(l.x / VIEW.width) * 100}%;top:${(l.y / VIEW.height) * 100}%`,
                 'data-id': l.id,
             },
-            [el('span', { class: 'territory__label', 'data-got': l.gotName }, [l.name])],
+            [el('span', { class: 'territory__label', 'data-ghost': l.ghostName }, [l.name])],
         ),
     );
 
@@ -50,7 +50,7 @@ export function renderTerritory(map, caption, landmarks, openProject) {
         if (!pin) return;
         const landmark = landmarks.find((l) => l.id === pin.dataset.id);
         if (landmark.project) openProject(landmark.project);
-        else caption.textContent = `${t(landmark.name, landmark.gotName)}: ${t(landmark.note, landmark.gotNote)}`;
+        else caption.textContent = `${t(landmark.name, landmark.ghostName)}: ${t(landmark.note, landmark.ghostNote)}`;
     });
 }
 

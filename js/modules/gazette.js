@@ -24,7 +24,7 @@ function story(dispatch, className) {
         el('h3', { class: 'gazette__headline display' }, [dispatch.headline]),
         el('p', { class: 'gazette__body' }, [dispatch.body]),
         el('a', { class: 'gazette__link', href: dispatch.link, target: '_blank', rel: 'noopener' }, [
-            el('span', { 'data-got': 'Read the record on GitHub' }, ['See the commit on GitHub']),
+            el('span', { 'data-ghost': 'Read the record on GitHub' }, ['See the commit on GitHub']),
             el('span', { class: 'visually-hidden' }, [` for ${dispatch.headline}`]),
         ]),
     ]);
@@ -32,7 +32,7 @@ function story(dispatch, className) {
 
 function notices(sideTrails) {
     return el('div', { class: 'gazette__notices' }, [
-        el('h3', { class: 'gazette__notices-title', 'data-got': 'Other campaigns' }, ['Other expeditions']),
+        el('h3', { class: 'gazette__notices-title', 'data-ghost': 'Other roads travelled' }, ['Other expeditions']),
         el(
             'ul',
             {},
@@ -49,9 +49,9 @@ function notices(sideTrails) {
 /** Old-newspaper classified ad, pointing readers to the contact section. */
 function advert() {
     return el('aside', { class: 'gazette__ad', 'aria-label': 'Advertisement' }, [
-        el('p', { class: 'gazette__ad-kicker', 'data-got': 'Sworn service sought' }, ['Situation wanted']),
-        el('p', { class: 'gazette__ad-title display', 'data-got': 'Able hand seeks a house to serve' }, ['Able hand seeks internship']),
+        el('p', { class: 'gazette__ad-kicker', 'data-ghost': 'A blade for hire' }, ['Situation wanted']),
+        el('p', { class: 'gazette__ad-title display', 'data-ghost': 'Able hand seeks a lord to serve' }, ['Able hand seeks internship']),
         el('p', { class: 'gazette__ad-body' }, ['Builds firmware, servers and front ends, and finishes what gets started.']),
-        el('a', { class: 'gazette__ad-link', href: '#telegraph', 'data-got': 'Write to the Rookery' }, ['Enquire at the Telegraph Office']),
+        el('a', { class: 'gazette__ad-link', href: '#telegraph', 'data-ghost': 'Send word to the Ghost' }, ['Enquire at the Telegraph Office']),
     ]);
 }

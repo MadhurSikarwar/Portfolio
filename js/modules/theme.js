@@ -2,33 +2,34 @@ import { STORAGE_KEYS } from '../config.js';
 import { preloadImage } from '../utils/images.js';
 
 /*
- * The surprise: one button turns the whole frontier into a winter kingdom
- * (css/themes/got.css) and back. <html data-theme="got"> drives every style;
- * js/boot.js sets it before first paint, from ?theme=got or the saved choice.
+ * The surprise: one button carries the frontier across the sea to Tsushima, a
+ * tribute to Ghost of Tsushima (css/themes/ghost.css), and back.
+ * <html data-theme="ghost"> drives every style; js/boot.js sets it before first
+ * paint, from ?theme=ghost or the saved choice.
  *
- * The change is weather, not a curtain call: a bank of cold mist (or warm dust
- * on the way home) rolls over the view, the new world is set behind it, and it
- * drifts off while the hero settles into place. It lets clicks through, and any
- * click or Escape skips to the end.
+ * The change is a cut, not a curtain call. Going to Tsushima, ink smoke rolls
+ * over the view, a line is read, and one katana stroke splits the smoke apart
+ * on the island behind it. Coming home, warm dust rolls in and drifts off. It
+ * lets clicks through, and any click or Escape skips to the end.
  *
- * Words change too. Any element with data-got="..." shows that text in the
- * kingdom; its own text is remembered and put back on the way home. Code that
- * builds text on the fly uses t('frontier words', 'kingdom words').
+ * Words change too. Any element with data-ghost="..." shows that text on the
+ * island; its own text is remembered and put back on the way home. Code that
+ * builds text on the fly uses t('frontier words', 'island words').
  */
 
-/** Fired on document after the theme changes: event.detail.theme is 'rdr' or 'got'. */
+/** Fired on document after the theme changes: event.detail.theme is 'rdr' or 'ghost'. */
 export const THEME_EVENT = 'themechange';
 
-export const currentTheme = () => (document.documentElement.dataset.theme === 'got' ? 'got' : 'rdr');
+export const currentTheme = () => (document.documentElement.dataset.theme === 'ghost' ? 'ghost' : 'rdr');
 
 /** Pick the words for the current theme. */
-export const t = (rdr, got) => (currentTheme() === 'got' ? got : rdr);
+export const t = (rdr, ghost) => (currentTheme() === 'ghost' ? ghost : rdr);
 
-const LINES = { got: 'Winter is coming', rdr: 'Back to the frontier' };
+const LINES = { ghost: 'Honour died on the beach', rdr: 'Back to the frontier' };
 // keep these in step with the .realm-shift animations in css/components/motion.css
 const COVER_MS = 480; // the weather closes in
 const HOLD_MS = 360; // the line is read
-const CLEAR_MS = 750; // it drifts away
+const CLEAR_MS = 750; // it drifts away (or is cut apart)
 const SKIP_MS = 160;
 const READY_CAP_MS = 1400; // never wait longer than this for the new photograph
 
@@ -40,14 +41,14 @@ export function initTheme(button) {
     let skipCurrent = null;
 
     const render = () => {
-        const got = currentTheme() === 'got';
-        button.setAttribute('aria-pressed', String(got));
-        button.setAttribute('aria-label', got ? 'Return to the frontier theme' : 'Surprise: switch to the winter kingdom theme');
-        button.title = got ? 'Back to the frontier' : 'Surprise';
+        const ghost = currentTheme() === 'ghost';
+        button.setAttribute('aria-pressed', String(ghost));
+        button.setAttribute('aria-label', ghost ? 'Return to the frontier theme' : 'Surprise: switch to the Ghost of Tsushima theme');
+        button.title = ghost ? 'Back to the frontier' : 'Surprise';
     };
 
     const apply = (theme) => {
-        if (theme === 'got') document.documentElement.dataset.theme = 'got';
+        if (theme === 'ghost') document.documentElement.dataset.theme = 'ghost';
         else delete document.documentElement.dataset.theme;
         swapCopy(theme);
         save(theme);
@@ -105,37 +106,50 @@ export function initTheme(button) {
 
     button.addEventListener('click', () => {
         skipCurrent?.(); // a second press never queues behind the first
-        change(currentTheme() === 'got' ? 'rdr' : 'got');
+        change(currentTheme() === 'ghost' ? 'rdr' : 'ghost');
     });
 
-    // Opened already in the kingdom (saved choice or ?theme=got): set the words now.
-    if (currentTheme() === 'got') swapCopy('got');
+    // Opened already on the island (saved choice or ?theme=ghost): set the words now.
+    if (currentTheme() === 'ghost') swapCopy('ghost');
     render();
 }
 
-/** Swap every [data-got] element's first text to the theme's words. */
+/** Swap every [data-ghost] element's first text to the theme's words. */
 function swapCopy(theme) {
-    for (const node of document.querySelectorAll('[data-got]')) {
+    for (const node of document.querySelectorAll('[data-ghost]')) {
         const text = [...node.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.data.trim());
         if (!text) continue;
         if (node.dataset.rdr === undefined) node.dataset.rdr = text.data.trim();
-        const words = theme === 'got' ? node.dataset.got : node.dataset.rdr;
+        const words = theme === 'ghost' ? node.dataset.ghost : node.dataset.rdr;
         // keep the surrounding whitespace, so inline icons stay spaced
         text.data = text.data.replace(text.data.trim(), words);
     }
 }
 
-/** The passing weather, built on demand. */
+/**
+ * The passing weather, built on demand. On the way to Tsushima the smoke comes
+ * in two halves, cut along one diagonal; the stroke is drawn as the halves part
+ * (css/components/motion.css).
+ */
 function showVeil(line, theme) {
     const veil = document.createElement('div');
     veil.className = `realm-shift realm-shift--to-${theme}`;
     veil.setAttribute('aria-hidden', 'true');
-    const bank = document.createElement('div');
-    bank.className = 'realm-shift__bank';
+    const halves = theme === 'ghost' ? ['realm-shift__bank realm-shift__bank--a', 'realm-shift__bank realm-shift__bank--b'] : ['realm-shift__bank'];
+    for (const name of halves) {
+        const bank = document.createElement('div');
+        bank.className = name;
+        veil.append(bank);
+    }
+    if (theme === 'ghost') {
+        const cut = document.createElement('div');
+        cut.className = 'realm-shift__cut';
+        veil.append(cut);
+    }
     const text = document.createElement('p');
     text.className = 'realm-shift__line';
     text.textContent = line;
-    veil.append(bank, text);
+    veil.append(text);
     document.body.append(veil);
     return veil;
 }
@@ -145,7 +159,10 @@ function ready(theme) {
     const time = document.documentElement.classList.contains('day') ? 'day' : 'night';
     const jobs = [preloadImage(window.heroScene(theme, time), READY_CAP_MS)];
     if (document.fonts) {
-        const faces = theme === 'got' ? ['700 1em Cinzel', '400 1em "EB Garamond"'] : ['700 1em Oswald', '400 1em "Libre Caslon Text"'];
+        const faces =
+            theme === 'ghost'
+                ? ['800 1em "Shippori Mincho"', '400 1em "Shippori Mincho"', '400 1em "Yuji Syuku"']
+                : ['700 1em Oswald', '400 1em "Libre Caslon Text"'];
         const fonts = Promise.allSettled(faces.map((face) => document.fonts.load(face)));
         jobs.push(Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, READY_CAP_MS))]));
     }

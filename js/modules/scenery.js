@@ -25,5 +25,5 @@ export function initScenery(hero) {
         },
         { rootMargin: '700px 0px' },
     );
-    document.querySelectorAll('.scenic, .board, .realm-band').forEach((node) => near.observe(node));
+    document.querySelectorAll('.board, .satchel').forEach((node) => near.observe(node));
 }

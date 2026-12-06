@@ -1,10 +1,11 @@
 """Build the bounty board's wall textures from real photographs.
 
-    board-planks   weathered shed planks  (the frontier theme)
-    board-stone    a rubble castle wall   (the winter theme, css/themes/got.css)
+    board-planks     weathered shed planks  (the frontier theme)
+    board-cedar      charred cedar boards   (the Tsushima theme, css/themes/ghost.css)
+    satchel-leather  worn leather           (the frontier theme's satchel)
 
-Both are CC0 photos from Wikimedia Commons; assets/img/textures/CREDITS.md lists
-them anyway. Each output is the cropped photo stacked on its own mirror image, so
+All are photos from Wikimedia Commons; assets/img/textures/CREDITS.md credits
+them. Each output is the cropped photo stacked on its own mirror image, so
 it repeats down the board without a visible seam on tall (phone) layouts, while on
 desktop one copy already covers the board.
 
@@ -31,7 +32,11 @@ TILE_RATIO = 1.30  # width / height of one copy: on a 1104px-wide board one copy
 # was shot in Greek midday sun, so it is dimmed and flattened to sit behind the cards like a northern wall.
 TEXTURES = {
     "board-planks": ("Planks on a shed in Holma marina.jpg", (0, 0, .62), .9, .8, 1, (62, 72)),
-    "board-stone": ("Wall texture, Karababa castle, Chalkida, Greece.jpg", (.1, .05, .6), .2, .5, .8, (48, 60)),
+    # Charred cedar (yakisugi), the wall of the quest board in the Tsushima theme
+    "board-cedar": ("Exemple shou-sugi-ban.jpg", (0, 0, 1), .55, .72, 1.05, (40, 52)),
+    # Worn saddle leather for the satchel
+    "satchel-leather": ("Free dirty distressed scratched leather texture for layers creative commons (3005071597).jpg",
+                        (0, .1, 1), 1.1, .62, 1.1, (48, 60)),
 }
 
 
@@ -90,7 +95,7 @@ for name, (title, (left, top, right), colour, brightness, contrast, (webp_q, jpe
     credits.append(f"- **{name}**: [{title}]({info['page']}) by {info['author']}, {info['license']}. "
                    "Cropped, toned, resized and mirrored into a repeating tile.")
 
-with open(os.path.join(OUT_DIR, "CREDITS.md"), "w", encoding="utf-8") as f:
+with open(os.path.join(OUT_DIR, "CREDITS.md"), "w", encoding="utf-8", newline="\n") as f:
     f.write("# Texture credits\n\nReal photographs from Wikimedia Commons, built by tools/textures.py.\n\n"
             + "\n".join(credits) + "\n")
 print("\n".join(credits))

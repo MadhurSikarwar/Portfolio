@@ -4,7 +4,7 @@
  * Saved choice wins; otherwise day from 06:00 to 17:59 visitor local time.
  * Keep this tiny: it blocks rendering. The full logic is js/modules/time-of-day.js.
  *
- * It also restores the theme (js/modules/theme.js): ?theme=got or ?theme=rdr in
+ * It also restores the theme (js/modules/theme.js): ?theme=ghost or ?theme=rdr in
  * the address wins, then the saved choice. Only the hero photograph that will
  * actually be shown is fetched early; the others wait until they are asked for.
  */
@@ -22,23 +22,23 @@
     root.classList.add('has-' + time);
 
     var theme = null;
-    var asked = /[?&]theme=(got|rdr)(?:&|$)/.exec(location.search);
+    var asked = /[?&]theme=(ghost|rdr)(?:&|$)/.exec(location.search);
     try {
         theme = asked ? asked[1] : localStorage.getItem('theme');
     } catch (e) {
         theme = asked ? asked[1] : null;
     }
-    if (theme === 'got') root.setAttribute('data-theme', 'got');
+    if (theme === 'ghost') root.setAttribute('data-theme', 'ghost');
     else theme = 'rdr';
 
     // Backdrops further down the page load as they come near (js/modules/scenery.js).
     if ('IntersectionObserver' in window) root.classList.add('lazy-scenery');
 
-    // The same choice the hero rules in hero.css and got.css make (keep the three in step).
+    // The same choice the hero rules in hero.css and ghost.css make (keep the three in step).
     window.heroScene = function (forTheme, forTime) {
         var name =
-            forTheme === 'got'
-                ? 'got/dunluce-' + (forTime === 'day' ? 'day' : 'dusk')
+            forTheme === 'ghost'
+                ? 'ghost/' + (forTime === 'day' ? 'ginkgo-day' : 'maple-dusk')
                 : 'scenery/' + (forTime === 'day' ? 'fields-day' : 'camp-night');
         var size = matchMedia('(max-width: 760px) and (orientation: portrait)').matches
             ? 'portrait'

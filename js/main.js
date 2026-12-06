@@ -19,12 +19,14 @@ import { initPapers } from './modules/papers.js';
 import { initReveal } from './modules/reveal.js';
 import { initTilt } from './modules/tilt.js';
 import { initTheme } from './modules/theme.js';
-import { initRaven } from './modules/raven.js';
+import { initBird } from './modules/bird.js';
 import { initScenery } from './modules/scenery.js';
+import { initWorld } from './modules/world.js';
+import { initFog } from './modules/fog.js';
 
 initTimeOfDay($('#time-toggle'));
 initAmbient($('#sound-toggle'));
-initParticles($('#hero-particles'));
+initParticles($('#fx-particles'), $('#top'));
 initNav($('#menu-btn'), $('#nav-links'));
 
 const openDossier = initDossier($('#dossier'), projects);
@@ -39,7 +41,7 @@ renderGazette($('#gazette-stories'), dispatches, sideTrails);
 renderSatchel($('#satchel-grid'), $('#satchel-detail'), satchel);
 initPapers($('#papers-view'));
 const showBanner = createBanner($('#banner'));
-initTelegraph($('#telegram-form'), showBanner, initRaven($('#raven-perch')));
+initTelegraph($('#telegram-form'), showBanner, initBird($('#bird-perch')));
 initCopyButtons(showBanner);
 // After rendering, so the themed words reach the bounties and the Gazette too.
 initTheme($('#realm-toggle'));
@@ -48,5 +50,7 @@ $('#year').textContent = String(new Date().getFullYear());
 
 // Motion last, once every section has been rendered.
 initScenery($('#top'));
+initWorld($('#world'));
+initFog($('#fx-fog'));
 initReveal();
 initTilt();

@@ -10,6 +10,8 @@ The sources are Rockstar's official screenshots on the game's Steam store page
     mountain     ss_668dafe477743f8b50b818d5bbfcec669e9ba93e   (behind the bounty board)
     forest       ss_4ce07ae360b166f0f650e9a895a3b4b7bf15e34f   (behind the papers)
 
+The hero shots are cropped again for two section backdrops (fields-sunset, bayou-lamps).
+
 Download them into one folder, then run (needs Pillow):
 
     python tools/scenery.py DOWNLOAD_DIR assets/img/scenery
@@ -77,3 +79,15 @@ for name, (h, focus) in HEROES.items():
 
 for name, (h, box) in BANDS.items():
     save(load(h).crop(box), name, jpeg=True)
+
+# Backdrops behind later sections (css/components/world.css): the parts of the hero
+# shots the hero never shows in full, the riders and the canoe left out of frame.
+SCENES = {
+    "fields-sunset": ("d1a8f5a69155c3186c65d1da90491fcfd43663d9", (1900, 0, 3840, 1600)),
+    "bayou-lamps": ("66b553f4c209476d3e4ce25fa4714002cc914c4f", (1500, 0, 3840, 1700)),
+}
+for name, (h, box) in SCENES.items():
+    im = load(h).crop(box)
+    im = im.resize((1920, round(im.height * 1920 / im.width)), Image.LANCZOS)
+    im.save(os.path.join(OUT_DIR, name + ".webp"), "WEBP", quality=64, method=6)
+    print(f"{im.size[0]}x{im.size[1]}  {name}.webp {os.path.getsize(os.path.join(OUT_DIR, name + '.webp')) // 1024} KB")

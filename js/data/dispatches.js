@@ -1,5 +1,5 @@
 /**
- * Stories for the Gazette (the Citadel Herald in the winter theme): dated
+ * Stories for the Gazette (the Izuhara Courier in the Tsushima theme): dated
  * development updates, newest first; the first is the lead story.
  *
  * Each one is a real change, dated from the commit it links to. Add a new entry

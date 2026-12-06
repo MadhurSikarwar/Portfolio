@@ -33,7 +33,7 @@ export function initTimeOfDay(button) {
     // Start fetching as soon as the pointer or keyboard reaches the button.
     const warm = () => {
         const other = currentTime() === 'day' ? 'night' : 'day';
-        preloadImage(window.heroScene(root.dataset.theme === 'got' ? 'got' : 'rdr', other), SCENE_CAP_MS);
+        preloadImage(window.heroScene(root.dataset.theme === 'ghost' ? 'ghost' : 'rdr', other), SCENE_CAP_MS);
     };
     button.addEventListener('pointerenter', warm, { once: true });
     button.addEventListener('focus', warm, { once: true });
@@ -43,7 +43,7 @@ export function initTimeOfDay(button) {
         const next = wanted;
         render(next);
         save(next);
-        await preloadImage(window.heroScene(root.dataset.theme === 'got' ? 'got' : 'rdr', next), SCENE_CAP_MS);
+        await preloadImage(window.heroScene(root.dataset.theme === 'ghost' ? 'ghost' : 'rdr', next), SCENE_CAP_MS);
         if (next !== wanted) return; // pressed again while loading
         root.classList.add(`has-${next}`);
         root.classList.toggle('day', next === 'day');

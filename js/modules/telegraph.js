@@ -2,7 +2,7 @@ import { CONTACT_EMAIL } from '../config.js';
 import { copyText } from '../utils/clipboard.js';
 import { t, currentTheme } from './theme.js';
 
-const STAMP_MS = 900; // let the stamp land (and the raven leap) before the mail app takes focus
+const STAMP_MS = 900; // let the stamp land (and the bird leap) before the mail app takes focus
 
 /**
  * Contact form. There is no server behind it: it opens a draft in the visitor's
@@ -12,9 +12,9 @@ const STAMP_MS = 900; // let the stamp land (and the raven leap) before the mail
  *
  * @param {HTMLFormElement} form
  * @param {(title: string, text: string) => void} showBanner
- * @param {{ launch: () => void }} raven
+ * @param {{ launch: () => void }} bird
  */
-export function initTelegraph(form, showBanner, raven) {
+export function initTelegraph(form, showBanner, bird) {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const after = form.querySelector('[data-telegram="after"]');
     const copyDraft = form.querySelector('[data-telegram="copy"]');
@@ -34,8 +34,8 @@ export function initTelegraph(form, showBanner, raven) {
         form.classList.add('is-stamped');
         after.hidden = false;
         copyDraft.textContent = 'Copy the whole message';
-        showBanner(t('Draft ready', 'Scroll sealed'), t('Not sent yet: finish it in your mail app', 'Not sent yet: dispatch it from your mail app'));
-        if (currentTheme() === 'got') raven.launch();
+        showBanner(t('Draft ready', 'Letter sealed'), t('Not sent yet: finish it in your mail app', 'Not sent yet: send it from your mail app'));
+        if (currentTheme() === 'ghost') bird.launch();
 
         clearTimeout(pending);
         pending = window.setTimeout(
@@ -69,7 +69,7 @@ export function initCopyButtons(showBanner) {
     });
 }
 
-const subjectFor = (name) => `${t('Telegram', 'Raven')} from ${name}`;
+const subjectFor = (name) => `${t('Telegram', 'Letter')} from ${name}`;
 const bodyFor = (name, message) => `${message}\n\n- ${name}`;
 
 export function buildMailto(name, message) {

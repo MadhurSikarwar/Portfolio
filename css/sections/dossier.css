@@ -1,7 +1,7 @@
 /*
  * Project detail dialog, opened like a cutscene: black letterbox bars draw in,
- * then the file is laid down between them. (The winter theme unrolls a scroll
- * instead, see css/themes/got.css.)
+ * then the file is laid down between them. (The Tsushima theme unrolls a
+ * hand scroll sideways instead, see css/themes/ghost.css.)
  * The dialog fills the screen (transparent) so the bars can sit at its edges;
  * clicking the empty area (the dialog itself) closes it.
  */

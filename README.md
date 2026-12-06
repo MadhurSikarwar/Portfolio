@@ -47,19 +47,22 @@ open to remote work.
 ## This repository
 
 The source of my portfolio site: plain HTML, CSS and JavaScript, no build step. It has two themes, a Red
-Dead Redemption 2 inspired frontier and a Game of Thrones inspired winter kingdom (`?theme=got`), each with
-day and night.
+Dead Redemption 2 inspired frontier and a Ghost of Tsushima inspired island (`?theme=ghost`), each with
+day and night. Every section has a real place behind it on one fixed backdrop that crossfades as you scroll,
+with WebGL fog, wind-blown embers or leaves, and synthesised ambient sound over it.
 
 Run it locally with `python -m http.server 8000`.
 
 | Where | What it holds |
 | --- | --- |
 | `js/data/` | Projects, news, map landmarks and skills: edit these to change what the site says |
-| `css/themes/got.css` | Everything that makes the winter theme |
+| `css/themes/ghost.css` | Everything that makes the Tsushima theme |
 | `tools/` | Pillow scripts that rebuild the photographs, textures and project screenshots |
 
-<sub>Frontier scenery: Red Dead Redemption 2 screenshots © Rockstar Games. Winter scenery: photographs of
-filming locations from Wikimedia Commons (`assets/img/got/CREDITS.md`). Board textures:
+<sub>Frontier scenery: Red Dead Redemption 2 screenshots © Rockstar Games. Photographs of the American West:
+Wikimedia Commons (`assets/img/frontier/CREDITS.md`). Tsushima scenery: Ghost of Tsushima screenshots
+© Sony Interactive Entertainment, developed by Sucker Punch Productions. Paper, wood and leather textures:
 `assets/img/textures/CREDITS.md`. Project screenshots: `assets/img/projects/CREDITS.md`. Fonts: Oswald,
-Libre Caslon Text, Cinzel and EB Garamond (SIL Open Font License, `assets/fonts/OFL.txt`). Fan work for
-non-commercial use, not affiliated with Rockstar Games or HBO.</sub>
+Libre Caslon Text, Shippori Mincho and Yuji Syuku (SIL Open Font License, `assets/fonts/OFL.txt`). Fan work
+for non-commercial use, not affiliated with Rockstar Games, Sony Interactive Entertainment or Sucker Punch
+Productions.</sub>

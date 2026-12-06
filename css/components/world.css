@@ -1,0 +1,144 @@
+/*
+ * The world behind the page (js/modules/world.js): one fixed layer holding a
+ * real place for each section, crossfading as you scroll, so no section ever
+ * sits on a flat colour. Over it, under every card: drifting fog
+ * (js/modules/fog.js) and the embers, dust or leaves (js/modules/particles.js).
+ *
+ * Stacking, back to front: the world (-3), the hero's own photographs (-2,
+ * hero.css), fog and particles (-1), then the page. None of the wrappers in
+ * between may start a stacking context, or the layers would separate.
+ */
+
+.world {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--night);
+}
+
+.world__scene {
+    position: absolute;
+    inset: -8vh 0; /* room for the drift */
+    background-position: var(--scene-position, center);
+    background-size: cover;
+    opacity: 0;
+    scale: 1.12;
+    filter: var(--scene-filter, brightness(.58) saturate(.85) contrast(1.05));
+    transition:
+        opacity 1.3s var(--ease-dawn),
+        scale 9s cubic-bezier(.2, .6, .3, 1),
+        filter var(--time-shift) var(--ease-dawn);
+}
+
+.world__scene.is-loaded {
+    background-image: var(--scene);
+}
+
+/* The scene in view: fades up and slowly settles, like a camera easing in */
+.world__scene.is-active {
+    opacity: 1;
+    scale: 1.03;
+    translate: 0 var(--drift, 0);
+}
+
+/* The grade: dark enough at the edges and behind the text for it to read, open in the middle */
+.world::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 75% 65% at 50% 50%, transparent 20%, color-mix(in srgb, var(--night) 70%, transparent) 100%),
+        linear-gradient(color-mix(in srgb, var(--night) 55%, transparent), color-mix(in srgb, var(--night) 20%, transparent) 30%, color-mix(in srgb, var(--night) 35%, transparent) 75%, color-mix(in srgb, var(--night) 75%, transparent));
+}
+
+html.day .world__scene {
+    --scene-filter: brightness(.66) saturate(.9) contrast(1.05);
+}
+
+/* ---------- Fog and particles: fixed, full-screen, between the scenery and the page ---------- */
+
+.fx {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.fx--fog {
+    opacity: 0;
+    transition: opacity 2s ease;
+}
+
+.fx--fog.is-on {
+    opacity: 1;
+}
+
+/* ---------- Sections over the world ---------- */
+
+.stage {
+    position: relative;
+}
+
+.stage .section__title,
+.stage .section__lede {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 18px rgba(0, 0, 0, .75);
+}
+
+.stage .section__lede {
+    color: var(--text-on-night);
+}
+
+/* ---------- The frontier's places ---------- */
+
+/* Sunset over the Heartlands, past where the riders are */
+.world__scene--honours {
+    --scene: url('../../assets/img/scenery/fields-sunset.webp');
+    --scene-position: 60% 40%;
+}
+
+/* The snowy pass in the Grizzlies */
+.world__scene--bounties {
+    --scene: image-set(url('../../assets/img/scenery/mountain-pass.webp') type('image/webp'),
+            url('../../assets/img/scenery/mountain-pass.jpg') type('image/jpeg'));
+    --scene-position: center 28%;
+}
+
+/* A real tack room: saddles and bridles on the wall */
+.world__scene--satchel {
+    --scene: url('../../assets/img/frontier/tack-room.webp');
+    --scene-position: center 45%;
+}
+
+/* Misty woods by a fence */
+.world__scene--papers {
+    --scene: image-set(url('../../assets/img/scenery/forest-fence.webp') type('image/webp'),
+            url('../../assets/img/scenery/forest-fence.jpg') type('image/jpeg'));
+    --scene-position: center 45%;
+}
+
+/* Lamplit cabins across the bayou at night */
+.world__scene--journal {
+    --scene: url('../../assets/img/scenery/bayou-lamps.webp');
+    --scene-position: 40% 40%;
+}
+
+/* Mormon Row under the Tetons at sunrise */
+.world__scene--territory {
+    --scene: url('../../assets/img/frontier/teton-barns.webp');
+    --scene-position: center 60%;
+}
+
+/* A storm over Bodie */
+.world__scene--gazette {
+    --scene: url('../../assets/img/frontier/bodie-storm.webp');
+}
+
+/* Bodie, the town and the telegraph poles out of it */
+.world__scene--telegraph {
+    --scene: url('../../assets/img/frontier/bodie-town.webp');
+    --scene-position: center 35%;
+}
