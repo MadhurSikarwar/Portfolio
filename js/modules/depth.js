@@ -163,12 +163,14 @@ function createView(scene, src) {
     let image = null;
     let rect = [0, 0, 1, 1];
     let size = { w: 1, h: 1 };
+    let height = 1; // the scene's height, measured on resize (never per frame: that would force a layout)
 
     const fit = () => {
         if (!image) return;
         const w = scene.clientWidth;
         const h = scene.clientHeight;
         if (!w || !h) return;
+        height = h;
         const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (w * h)));
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -198,7 +200,7 @@ function createView(scene, src) {
     return {
         draw(x, y) {
             if (!ready) return;
-            const reach = LEAN * scene.clientHeight;
+            const reach = LEAN * height;
             gl.uniform4fv(u.uRect, rect);
             // near things move with the lean (x right, y down), as if the eye moved the other way
             gl.uniform2f(u.uShift, (-x * reach) / size.w, (-y * reach) / size.h);
