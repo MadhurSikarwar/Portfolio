@@ -384,6 +384,184 @@ main {
     }
 }
 
+/*
+ * ---------- The journey between worlds (View Transitions, js/modules/theme.js) ----------
+ *
+ * The browser photographs the page as it was (old) and shows the page as it now
+ * is (new, still live, so the fog and leaves keep moving). The old world sits on
+ * top and is carried away behind a ragged edge (tools/wipes.py): streaks of wind
+ * from the left going to Tsushima, a billowing dust front from the right coming
+ * home. It dims and drifts with the wind as it goes. Underneath, the new world
+ * comes up out of the dark and settles, like a camera easing to a stop.
+ */
+html.is-travelling::view-transition-image-pair(root) {
+    isolation: auto;
+}
+
+html.is-travelling::view-transition-old(root),
+html.is-travelling::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+    display: block;
+}
+
+html.is-travelling::view-transition-old(root) {
+    z-index: 1;
+    /* 260% wide: the edge starts just off one side of the screen and ends just off the other */
+    -webkit-mask: var(--wipe) var(--wipe-from) 0 / 260% 100% no-repeat;
+    mask: var(--wipe) var(--wipe-from) 0 / 260% 100% no-repeat;
+    animation: world-away 1.8s cubic-bezier(.38, .04, .3, 1) both;
+}
+
+html.is-travelling::view-transition-new(root) {
+    animation: world-arrive 2.3s cubic-bezier(.2, .65, .25, 1) both;
+}
+
+html.is-travelling-to-ghost {
+    --wipe: url('../../assets/img/fx/wipe-wind.webp');
+    --wipe-from: 100%;
+    --wipe-to: 0%;
+    --wipe-drift: 3vw;
+}
+
+html.is-travelling-to-rdr {
+    --wipe: url('../../assets/img/fx/wipe-dust.webp');
+    --wipe-from: 0%;
+    --wipe-to: 100%;
+    --wipe-drift: -3vw;
+}
+
+@keyframes world-away {
+    to {
+        -webkit-mask-position: var(--wipe-to) 0;
+        mask-position: var(--wipe-to) 0;
+        translate: var(--wipe-drift) 0;
+        scale: 1.04;
+        filter: brightness(.55) saturate(.7);
+    }
+}
+
+@keyframes world-arrive {
+    from {
+        scale: 1.07;
+        filter: brightness(.35) saturate(.5) contrast(1.1);
+    }
+
+    55% {
+        filter: brightness(.85) saturate(.9) contrast(1.03);
+    }
+
+    to {
+        scale: 1;
+        filter: none;
+    }
+}
+
+/* The area title, as the games name a place on arrival: low on the left, clear of the hero's poster */
+.place-card {
+    position: fixed;
+    left: clamp(1.5rem, 5vw, 5rem);
+    bottom: 9vh;
+    z-index: 150;
+    display: grid;
+    justify-items: start;
+    gap: .35rem;
+    pointer-events: none;
+    color: #f4eee2;
+    text-align: left;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .85), 0 0 2px rgba(0, 0, 0, .9);
+    animation: place-card 3.2s cubic-bezier(.25, .6, .3, 1) .5s both;
+}
+
+.place-card__mark {
+    font-family: 'Yuji Syuku', serif;
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    line-height: 1;
+    color: #d8402a;
+}
+
+.place-card__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.6rem, 4.4vw, 2.7rem);
+    line-height: 1;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+/* a thin brushed rule between the name and the line under it */
+.place-card__name::after {
+    content: '';
+    display: block;
+    width: 80%;
+    height: 2px;
+    margin-top: .7rem;
+    background: linear-gradient(90deg, currentColor 60%, transparent);
+    opacity: .6;
+}
+
+.place-card__under {
+    font-family: var(--font-body);
+    font-size: clamp(.85rem, 1.6vw, 1rem);
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    opacity: .85;
+}
+
+.place-card--ghost .place-card__name {
+    font-weight: 800;
+    letter-spacing: .3em;
+}
+
+.place-card--rdr {
+    color: #f2e4c6;
+}
+
+.place-card--rdr .place-card__under {
+    font-style: italic;
+    text-transform: none;
+    letter-spacing: .04em;
+}
+
+@keyframes place-card {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+        translate: -12px 0;
+    }
+
+    18%,
+    72% {
+        opacity: 1;
+        filter: blur(0);
+        translate: 0 0;
+    }
+
+    to {
+        opacity: 0;
+        filter: blur(3px);
+        translate: 6px 0;
+    }
+}
+
+/* On a phone the hero's poster fills the screen: no room for a title over it */
+@media (max-width: 700px) {
+    .place-card {
+        display: none;
+    }
+}
+
+/* A switch press waiting on the other world's photograph (rarely seen: it is fetched on hover) */
+.realm-btn.is-pending {
+    animation: realm-wait .9s ease-in-out infinite alternate;
+}
+
+@keyframes realm-wait {
+    to {
+        opacity: .55;
+    }
+}
+
 /* ---------- Film grain over everything (still: it is the paper and lens, not noise) ---------- */
 
 body::after {

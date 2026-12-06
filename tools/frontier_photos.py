@@ -82,5 +82,8 @@ for name, (title, frac, place) in PHOTOS.items():
 
 with open(os.path.join(OUT_DIR, "CREDITS.md"), "w", encoding="utf-8", newline="\n") as f:
     f.write("# Photo credits (frontier theme)\n\nReal photographs of the American West from Wikimedia Commons. "
-            "Changes: cropped, smoothed and resized by tools/frontier_photos.py.\n\n" + "\n".join(credits) + "\n")
+            "Changes: cropped, smoothed and resized by tools/frontier_photos.py. The -night versions of the "
+            "Bodie town and Mormon Row photographs (bodie-town-night.webp, teton-barns-night.webp) are further "
+            "changed: darkened and recoloured to moonlight by tools/day_for_night.py.\n\n"
+            + "\n".join(credits) + "\n")
 print("\n".join(credits))

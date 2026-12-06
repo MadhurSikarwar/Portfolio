@@ -182,7 +182,7 @@ html[data-theme='ghost'] .btn--red:hover {
     transform: translateY(-1px);
 }
 
-/* ---------- Hero: the red maple at sunset by night, the gold ginkgo over the island by day ---------- */
+/* ---------- Hero: the red maple under the moon by night, the gold ginkgo over the island by day ---------- */
 
 html[data-theme='ghost'] .hero__scene::after {
     background:
@@ -190,8 +190,17 @@ html[data-theme='ghost'] .hero__scene::after {
         linear-gradient(to bottom, rgba(8, 6, 5, .3), transparent 25%);
 }
 
+/* the moon sits left of the scroll, the maple to its right: on wide screens the
+   picture is drawn a little larger and anchored right, so the moon clears the scroll */
 html[data-theme='ghost'] .hero__scene--night {
-    background-position: 62% center;
+    background-position: 100% center;
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 1000px) {
+    html[data-theme='ghost'] .hero__scene--night {
+        background-size: auto 122%;
+        background-position: 100% 45%;
+    }
 }
 
 html[data-theme='ghost'] .hero__scene--day {
@@ -199,8 +208,8 @@ html[data-theme='ghost'] .hero__scene--day {
 }
 
 html[data-theme='ghost']:is(.has-night, :not(.has-day)) .hero__scene--night {
-    background-image: image-set(url('../../assets/img/ghost/maple-dusk-1920.webp') type('image/webp'),
-            url('../../assets/img/ghost/maple-dusk-1920.jpg') type('image/jpeg'));
+    background-image: image-set(url('../../assets/img/ghost/maple-moon-1920.webp') type('image/webp'),
+            url('../../assets/img/ghost/maple-moon-1920.jpg') type('image/jpeg'));
 }
 
 html[data-theme='ghost'].has-day .hero__scene--day {
@@ -211,8 +220,8 @@ html[data-theme='ghost'].has-day .hero__scene--day {
 /* The same tiers as hero.css (window.heroScene in js/boot.js uses these queries too) */
 @media (min-width: 761px) and (min-resolution: 1.5dppx), (min-width: 1921px) {
     html[data-theme='ghost']:is(.has-night, :not(.has-day)) .hero__scene--night {
-        background-image: image-set(url('../../assets/img/ghost/maple-dusk-2880.webp') type('image/webp'),
-                url('../../assets/img/ghost/maple-dusk-1920.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/ghost/maple-moon-2880.webp') type('image/webp'),
+                url('../../assets/img/ghost/maple-moon-1920.jpg') type('image/jpeg'));
     }
 
     html[data-theme='ghost'].has-day .hero__scene--day {
@@ -223,8 +232,8 @@ html[data-theme='ghost'].has-day .hero__scene--day {
 
 @media (max-width: 760px) and (orientation: portrait) {
     html[data-theme='ghost']:is(.has-night, :not(.has-day)) .hero__scene--night {
-        background-image: image-set(url('../../assets/img/ghost/maple-dusk-portrait.webp') type('image/webp'),
-                url('../../assets/img/ghost/maple-dusk-1920.jpg') type('image/jpeg'));
+        background-image: image-set(url('../../assets/img/ghost/maple-moon-portrait.webp') type('image/webp'),
+                url('../../assets/img/ghost/maple-moon-1920.jpg') type('image/jpeg'));
     }
 
     html[data-theme='ghost'].has-day .hero__scene--day {
@@ -958,59 +967,82 @@ html[data-theme='ghost'] .banner {
 
 /* ---------- The world: Tsushima's places ---------- */
 
+/*
+ * Every place names both its pictures (css/components/world.css), so none of
+ * the frontier's night photographs can show through. By day the island is gold
+ * and smoke; by night the real night shots, and the daylight ones turned to
+ * moonlight by tools/day_for_night.py.
+ */
 html[data-theme='ghost'] .world__scene {
-    --scene-filter: brightness(.6) saturate(.95) contrast(1.06);
+    --day-grade: brightness(.68) saturate(1) contrast(1.05);
+    --night-grade: brightness(.78) saturate(.95) contrast(1.06);
 }
 
-html.day[data-theme='ghost'] .world__scene {
-    --scene-filter: brightness(.68) saturate(1) contrast(1.05);
-}
-
-/* The Mongol army's camp at night, torches below Komoda */
+/* By day the red maple at sunset; by night the Mongol army's camp, torches below Komoda */
 html[data-theme='ghost'] .world__scene--honours {
-    --scene: url('../../assets/img/ghost/mongol-camp.webp');
+    --scene: url('../../assets/img/ghost/maple-dusk.webp');
+    --scene-night: url('../../assets/img/ghost/mongol-camp.webp');
+    --night-grade: brightness(.9) saturate(1) contrast(1.06);
+    --scene-position: 60% 45%;
+}
+
+html[data-theme='ghost'] .world__scene--honours.world__scene--night {
     --scene-position: center 40%;
 }
 
 /* A castle on the coast, the invasion's smoke over the sea */
 html[data-theme='ghost'] .world__scene--bounties {
     --scene: url('../../assets/img/ghost/coast-castle.webp');
+    --scene-night: url('../../assets/img/ghost/coast-castle-night.webp');
+    --night-grade: brightness(1) contrast(1.04);
     --scene-position: center 45%;
 }
 
 /* A snowbound dojo in the north */
-html[data-theme='ghost'] .world__scene--techniques,
 html[data-theme='ghost'] .world__scene--satchel {
     --scene: url('../../assets/img/ghost/snow-dojo.webp');
+    --scene-night: url('../../assets/img/ghost/snow-dojo-night.webp');
+    --night-grade: brightness(.95) contrast(1.04);
     --scene-position: 70% center;
 }
 
-/* Bamboo-dark woods in morning mist */
+/* Bamboo-dark woods in mist */
 html[data-theme='ghost'] .world__scene--papers {
     --scene: url('../../assets/img/ghost/misty-grove.webp');
+    --scene-night: url('../../assets/img/ghost/misty-grove.webp');
+    --night-grade: brightness(.5) saturate(.7) contrast(1.08);
     --scene-position: center 40%;
 }
 
 /* The Ghost's mask, out of the dark */
 html[data-theme='ghost'] .world__scene--journal {
     --scene: url('../../assets/img/ghost/ghost-mask.webp');
+    --scene-night: url('../../assets/img/ghost/ghost-mask.webp');
+    --day-grade: brightness(.85) contrast(1.1);
+    --night-grade: brightness(.8) contrast(1.1);
     --scene-position: 65% 40%;
-    --scene-filter: brightness(.85) contrast(1.1);
 }
 
 /* The great tree at night */
 html[data-theme='ghost'] .world__scene--territory {
     --scene: url('../../assets/img/ghost/great-tree.webp');
+    --scene-night: url('../../assets/img/ghost/great-tree.webp');
+    --scene-position: center;
 }
 
-/* A shrine in the misty woods, a duel among the maples */
+/* A shrine in the misty woods, a duel among the trees */
 html[data-theme='ghost'] .world__scene--gazette {
     --scene: url('../../assets/img/ghost/shrine-mist.webp');
+    --scene-night: url('../../assets/img/ghost/shrine-mist.webp');
+    --night-grade: brightness(.5) saturate(.6) contrast(1.08);
+    --scene-position: center;
 }
 
-/* Under the ginkgo, sky enough for a golden bird to fly into */
+/* Under the ginkgo, sky enough for a golden bird to fly into; by night, the moon in it */
 html[data-theme='ghost'] .world__scene--telegraph {
     --scene: url('../../assets/img/ghost/ginkgo-sky.webp');
+    --scene-night: url('../../assets/img/ghost/ginkgo-sky-night.webp');
+    --night-grade: brightness(1) contrast(1.04);
     --scene-position: center 30%;
 }
 

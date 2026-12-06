@@ -10,8 +10,10 @@ Download them into one folder as full_<hash>.jpg, then run (needs Pillow):
 
     python tools/ghost_scenery.py DOWNLOAD_DIR assets/img/ghost
 
-    maple-dusk    the red maple at sunset          (hero, night)
+    maple-moon    the red maple under the moon      (hero, night: the sunset shot,
+                  turned to night by tools/day_for_night.py)
     ginkgo-day    the golden ginkgo over the island (hero, day)
+    maple-dusk    the red maple at sunset, as a backdrop by day
     the rest      one backdrop per section, shown behind the page as it scrolls
                   (css/components/world.css and css/themes/ghost.css)
 
@@ -23,15 +25,18 @@ import sys
 
 from PIL import Image, ImageFilter
 
+from day_for_night import day_for_night
+
 SRC_DIR, OUT_DIR = sys.argv[1], sys.argv[2]
 
 HEROES = {
-    # name: (source hash, horizontal focus 0..1 for the 9:16 phone crop)
-    "maple-dusk": ("21d0dcbd4c37f7d3fadfafad3c6cd729d616ec7d", .66),
-    "ginkgo-day": ("d60e16422fc1605181e0fedee3e2cfc1e02c750e", .42),
+    # name: (source hash, horizontal focus 0..1 for the 9:16 phone crop, turn to night)
+    "maple-moon": ("21d0dcbd4c37f7d3fadfafad3c6cd729d616ec7d", .66, True),
+    "ginkgo-day": ("d60e16422fc1605181e0fedee3e2cfc1e02c750e", .42, False),
 }
 SCENES = {
     # name: (source hash, crop box in the 3840x2160 frame, output width)
+    "maple-dusk": ("21d0dcbd4c37f7d3fadfafad3c6cd729d616ec7d", (0, 0, 3840, 2160), 1920),
     "mongol-camp": ("11409331d57966ef193d66ffcded569d02a4e034", (0, 0, 3840, 2160), 1920),
     "coast-castle": ("b94e296457324be29466facc1fd93a91b6189a9b", (1150, 0, 3840, 1513), 1920),
     "snow-dojo": ("bd593bab36968778b95ed4a1a12ec82d2350d351", (0, 0, 3840, 2160), 1920),
@@ -68,13 +73,21 @@ def save(im, name, quality=WEBP_Q, jpeg=False):
 
 
 os.makedirs(OUT_DIR, exist_ok=True)
-for name, (h, focus) in HEROES.items():
+for name, (h, focus, night) in HEROES.items():
     im = load(h)
+    if night:
+        im = day_for_night(im)
     save(shrink(im, 2880), f"{name}-2880")
     save(shrink(im, 1920), f"{name}-1920", jpeg=True)
     w = round(2160 * 9 / 16)
     left = min(max(0, round(3840 * focus - w / 2)), 3840 - w)
     save(shrink(im.crop((left, 0, left + w, 2160)), 1080), f"{name}-portrait")
 
+# Daylight backdrops get a moonlit twin for the night (name-night.webp)
+NIGHT = {"coast-castle", "snow-dojo", "ginkgo-sky"}
+
 for name, (h, box, width) in SCENES.items():
-    save(shrink(load(h).crop(box), width, sharpen=False), name, quality=SCENE_Q)
+    im = shrink(load(h).crop(box), width, sharpen=False)
+    save(im, name, quality=SCENE_Q)
+    if name in NIGHT:
+        save(day_for_night(im), name + "-night", quality=SCENE_Q)

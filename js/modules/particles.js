@@ -5,8 +5,12 @@ import { THEME_EVENT, currentTheme } from './theme.js';
  * What is in the air, over the whole page (behind the cards, in front of the
  * scenery):
  *   Frontier:  campfire embers rising at night, dust motes drifting by day.
- *   Tsushima:  leaves on the wind, red maple at dusk and gold ginkgo by day,
- *              thrown about by gusts the way the game's guiding wind moves them.
+ *   Tsushima:  leaves on the wind, red maple at night and gold ginkgo by day,
+ *              thrown about by gusts the way the game's guiding wind moves them,
+ *              and fireflies (hotaru) blinking in the dark.
+ * Crossing between the worlds throws one big gust through whatever is in the
+ * air: wind from the left going to Tsushima, a dust front from the right
+ * coming home (in step with the wipe in css/components/motion.css).
  * Each set fades in and out with the time and theme, matching the photo
  * crossfades. Over the hero everything is at full strength; further down it
  * thins out so it never competes with reading.
@@ -31,6 +35,7 @@ export function initParticles(canvas, hero) {
     const sprites = {
         ember: glow('255, 150, 60'),
         dust: glow('255, 238, 200'),
+        firefly: glow('214, 255, 130'),
         maple: [maple('#b3261a', '#6e0f0a'), maple('#cf4a1c', '#7d1a0c'), maple('#9c1c22', '#560a10')],
         ginkgo: [ginkgo('#e9b92c', '#a87412'), ginkgo('#f2cf4f', '#b8861a'), ginkgo('#d79b1d', '#8f5e0c')],
     };
@@ -40,6 +45,9 @@ export function initParticles(canvas, hero) {
     let embers = [];
     let dust = [];
     let leaves = [];
+    let fireflies = [];
+    let burst = 0; // the crossing's gust, 1 at the switch, dying away
+    let burstDir = 1;
     const day = { now: currentTime() === 'day' ? 1 : 0, to: 0 };
     const island = { now: currentTheme() === 'ghost' ? 1 : 0, to: 0 };
     const near = { now: 1, to: 1 }; // 1 over the hero, CALM below
@@ -59,6 +67,7 @@ export function initParticles(canvas, hero) {
         embers = Array.from({ length: count }, () => spawnEmber(width, height, true));
         dust = Array.from({ length: Math.round(count * 0.8) }, () => spawnDust(width, height));
         leaves = Array.from({ length: Math.round(Math.min(56, Math.max(18, width / 28))) }, () => spawnLeaf(width, height, true));
+        fireflies = Array.from({ length: Math.round(Math.min(30, Math.max(12, width / 50))) }, () => spawnFirefly(width, height));
     };
 
     const ease = (v, dt) => {
@@ -72,20 +81,27 @@ export function initParticles(canvas, hero) {
         ease(day, dt);
         ease(island, dt);
         ease(near, dt);
+        burst = Math.max(0, burst - dt * 0.55);
+        const wind = burst * burst * burstDir; // eased out: strong at first, then a long tail
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
         const frontier = (1 - island.now) * near.now;
         if (frontier > 0) {
             ctx.globalCompositeOperation = 'lighter';
-            if (day.now < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, (1 - day.now) * frontier);
-            if (day.now > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, day.now * frontier);
+            if (day.now < 1) drawEmbers(ctx, embers, sprites.ember, dt, width, height, (1 - day.now) * frontier, wind);
+            if (day.now > 0) drawDust(ctx, dust, sprites.dust, dt, width, height, day.now * frontier, wind);
             ctx.globalCompositeOperation = 'source-over';
         }
         if (island.now > 0) {
+            if (day.now < 1) {
+                ctx.globalCompositeOperation = 'lighter';
+                drawFireflies(ctx, fireflies, sprites.firefly, dt, clock, width, height, island.now * (1 - day.now) * (0.4 + 0.6 * near.now));
+                ctx.globalCompositeOperation = 'source-over';
+            }
             // Gusts: two slow waves multiplied, so calm spells and sudden pushes both happen.
-            const gust = Math.max(0, Math.sin(clock * 0.31) * Math.sin(clock * 0.83 + 1.3)) * 1.6 + 0.25;
-            drawLeaves(ctx, leaves, sprites, dt, width, height, island.now * near.now, gust, day.now, dpr);
+            const gust = Math.max(0, Math.sin(clock * 0.31) * Math.sin(clock * 0.83 + 1.3)) * 1.6 + 0.25 + Math.max(0, wind) * 4;
+            drawLeaves(ctx, leaves, sprites, dt, width, height, Math.min(1, island.now * (near.now + burst)), gust, day.now, dpr);
         }
         ctx.globalAlpha = 1;
         frame = requestAnimationFrame(tick);
@@ -110,7 +126,12 @@ export function initParticles(canvas, hero) {
         day.to = event.detail.time === 'day' ? 1 : 0;
     });
     document.addEventListener(THEME_EVENT, (event) => {
-        island.to = event.detail.theme === 'ghost' ? 1 : 0;
+        const ghost = event.detail.theme === 'ghost';
+        island.to = ghost ? 1 : 0;
+        burst = 1;
+        burstDir = ghost ? 1 : -1;
+        // the arriving world is already in the air, not fading in from nothing
+        island.now = ghost ? Math.max(island.now, 0.6) : Math.min(island.now, 0.4);
     });
 
     resize();
@@ -132,12 +153,13 @@ function spawnEmber(w, h, anywhere = false) {
     };
 }
 
-function drawEmbers(ctx, list, sprite, dt, w, h, strength) {
+function drawEmbers(ctx, list, sprite, dt, w, h, strength, wind) {
     for (let i = 0; i < list.length; i++) {
         const p = list[i];
         p.phase += dt * 1.6;
         p.y -= p.vy * dt;
-        p.x += Math.sin(p.phase) * p.sway * dt;
+        p.x += (Math.sin(p.phase) * p.sway + wind * 320) * dt;
+        if (p.x < -20) p.x += w + 40;
         p.life -= p.burn * dt;
         if (p.life <= 0 || p.y < -10) {
             list[i] = spawnEmber(w, h);
@@ -164,17 +186,57 @@ function spawnDust(w, h) {
     };
 }
 
-function drawDust(ctx, list, sprite, dt, w, h, strength) {
+function drawDust(ctx, list, sprite, dt, w, h, strength, wind) {
     for (const p of list) {
         p.phase += dt * 0.6;
-        p.x += p.vx * dt;
+        p.x += (p.vx + wind * 420) * dt;
         p.y += Math.sin(p.phase) * p.bob * dt;
         if (p.x > w + 10) {
             p.x = -10;
             p.y = Math.random() * h;
+        } else if (p.x < -10) {
+            p.x = w + 10;
+            p.y = Math.random() * h;
         }
         ctx.globalAlpha = strength * p.alpha * (0.7 + 0.3 * Math.sin(p.phase * 2));
         const s = p.size * 3;
+        ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+    }
+}
+
+/* ---------- Fireflies: low, slow wandering, each blinking on its own beat ---------- */
+
+function spawnFirefly(w, h) {
+    return {
+        x: Math.random() * w,
+        y: h * (0.35 + Math.random() * 0.65), // they keep low, near the grass
+        vx: (Math.random() - 0.5) * 16,
+        vy: (Math.random() - 0.5) * 10,
+        wander: Math.random() * Math.PI * 2,
+        beat: 0.35 + Math.random() * 0.5, // blinks per second
+        phase: Math.random() * Math.PI * 2,
+        size: 2.2 + Math.random() * 2.2,
+    };
+}
+
+function drawFireflies(ctx, list, sprite, dt, clock, w, h, strength) {
+    for (const p of list) {
+        p.wander += (Math.random() - 0.5) * dt * 3;
+        p.vx += Math.cos(p.wander) * dt * 9;
+        p.vy += Math.sin(p.wander) * dt * 6;
+        p.vx *= 1 - dt * 0.6;
+        p.vy *= 1 - dt * 0.6;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.x < -20) p.x = w + 20;
+        if (p.x > w + 20) p.x = -20;
+        if (p.y < h * 0.25 || p.y > h + 10) p.vy = -p.vy;
+        // a slow glow up, a short hold, then dark for a while
+        const pulse = Math.max(0, Math.sin(clock * p.beat * Math.PI * 2 + p.phase));
+        const light = pulse * pulse * pulse;
+        if (light < 0.02) continue;
+        ctx.globalAlpha = strength * light;
+        const s = p.size * 5;
         ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
     }
 }

@@ -49,7 +49,9 @@ open to remote work.
 The source of my portfolio site: plain HTML, CSS and JavaScript, no build step. It has two themes, a Red
 Dead Redemption 2 inspired frontier and a Ghost of Tsushima inspired island (`?theme=ghost`), each with
 day and night. Every section has a real place behind it on one fixed backdrop that crossfades as you scroll,
-with WebGL fog, wind-blown embers or leaves, and synthesised ambient sound over it.
+with its own daylight and moonlit picture, and WebGL fog, wind-blown embers or leaves, fireflies and
+synthesised ambient sound over it. Switching theme carries the old world off behind a ragged edge of wind
+or dust (a View Transition) and names the new place on arrival, as the games do.
 
 Run it locally with `python -m http.server 8000`.
 
@@ -57,7 +59,7 @@ Run it locally with `python -m http.server 8000`.
 | --- | --- |
 | `js/data/` | Projects, news, map landmarks and skills: edit these to change what the site says |
 | `css/themes/ghost.css` | Everything that makes the Tsushima theme |
-| `tools/` | Pillow scripts that rebuild the photographs, textures and project screenshots |
+| `tools/` | Pillow scripts that rebuild the photographs, textures and project screenshots; `day_for_night.py` turns a daylight shot to moonlight, `wipes.py` draws the theme-switch edges |
 
 <sub>Frontier scenery: Red Dead Redemption 2 screenshots © Rockstar Games. Photographs of the American West:
 Wikimedia Commons (`assets/img/frontier/CREDITS.md`). Tsushima scenery: Ghost of Tsushima screenshots

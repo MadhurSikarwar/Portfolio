@@ -38,7 +38,7 @@
     window.heroScene = function (forTheme, forTime) {
         var name =
             forTheme === 'ghost'
-                ? 'ghost/' + (forTime === 'day' ? 'ginkgo-day' : 'maple-dusk')
+                ? 'ghost/' + (forTime === 'day' ? 'ginkgo-day' : 'maple-moon')
                 : 'scenery/' + (forTime === 'day' ? 'fields-day' : 'camp-night');
         var size = matchMedia('(max-width: 760px) and (orientation: portrait)').matches
             ? 'portrait'

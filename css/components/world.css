@@ -25,15 +25,33 @@
     background-size: cover;
     opacity: 0;
     scale: 1.12;
-    filter: var(--scene-filter, brightness(.58) saturate(.85) contrast(1.05));
+    filter: var(--grade);
     transition:
         opacity 1.3s var(--ease-dawn),
         scale 9s cubic-bezier(.2, .6, .3, 1),
         filter var(--time-shift) var(--ease-dawn);
 }
 
-.world__scene.is-loaded {
+/*
+ * Each place comes twice (js/modules/world.js): by day it shows --scene, by
+ * night --scene-night when the place has one (a real night picture, or the day
+ * one turned to moonlight by tools/day_for_night.py), otherwise --scene again.
+ * Night pictures are dark already, so they take a lighter grade (--night-grade).
+ */
+.world__scene--day {
+    --grade: var(--day-grade, brightness(.66) saturate(.9) contrast(1.05));
+}
+
+.world__scene--night {
+    --grade: var(--night-grade, brightness(.58) saturate(.85) contrast(1.05));
+}
+
+.world__scene--day.is-loaded {
     background-image: var(--scene);
+}
+
+.world__scene--night.is-loaded {
+    background-image: var(--scene-night, var(--scene));
 }
 
 /* The scene in view: fades up and slowly settles, like a camera easing in */
@@ -51,10 +69,6 @@
     background:
         radial-gradient(ellipse 75% 65% at 50% 50%, transparent 20%, color-mix(in srgb, var(--night) 70%, transparent) 100%),
         linear-gradient(color-mix(in srgb, var(--night) 55%, transparent), color-mix(in srgb, var(--night) 20%, transparent) 30%, color-mix(in srgb, var(--night) 35%, transparent) 75%, color-mix(in srgb, var(--night) 75%, transparent));
-}
-
-html.day .world__scene {
-    --scene-filter: brightness(.66) saturate(.9) contrast(1.05);
 }
 
 /* ---------- Fog and particles: fixed, full-screen, between the scenery and the page ---------- */
@@ -94,9 +108,11 @@ html.day .world__scene {
 
 /* ---------- The frontier's places ---------- */
 
-/* Sunset over the Heartlands, past where the riders are */
+/* Sunset over the Heartlands, past where the riders are; by night, under the moon */
 .world__scene--honours {
     --scene: url('../../assets/img/scenery/fields-sunset.webp');
+    --scene-night: url('../../assets/img/scenery/fields-sunset-night.webp');
+    --night-grade: brightness(.95) contrast(1.04);
     --scene-position: 60% 40%;
 }
 
@@ -104,6 +120,8 @@ html.day .world__scene {
 .world__scene--bounties {
     --scene: image-set(url('../../assets/img/scenery/mountain-pass.webp') type('image/webp'),
             url('../../assets/img/scenery/mountain-pass.jpg') type('image/jpeg'));
+    --scene-night: url('../../assets/img/scenery/mountain-pass-night.webp');
+    --night-grade: brightness(.9) contrast(1.04);
     --scene-position: center 28%;
 }
 
@@ -126,9 +144,11 @@ html.day .world__scene {
     --scene-position: 40% 40%;
 }
 
-/* Mormon Row under the Tetons at sunrise */
+/* Mormon Row under the Tetons at sunrise, and by moonlight */
 .world__scene--territory {
     --scene: url('../../assets/img/frontier/teton-barns.webp');
+    --scene-night: url('../../assets/img/frontier/teton-barns-night.webp');
+    --night-grade: brightness(.95) contrast(1.04);
     --scene-position: center 60%;
 }
 
@@ -140,5 +160,7 @@ html.day .world__scene {
 /* Bodie, the town and the telegraph poles out of it */
 .world__scene--telegraph {
     --scene: url('../../assets/img/frontier/bodie-town.webp');
+    --scene-night: url('../../assets/img/frontier/bodie-town-night.webp');
+    --night-grade: brightness(1) contrast(1.04);
     --scene-position: center 35%;
 }

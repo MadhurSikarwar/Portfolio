@@ -1,3 +1,6 @@
+import { TIME_EVENT, currentTime } from './time-of-day.js';
+import { preloadImage } from '../utils/images.js';
+
 /*
  * The world behind the page. Every section wrapper marked data-scene="name" has
  * a real place behind it (css/components/world.css and the theme files pick the
@@ -7,7 +10,9 @@
  * than past a row of pictures.
  *
  * Only the scene in view and its neighbours are downloaded. The one in view
- * drifts slowly against the scroll, which gives the photograph depth.
+ * drifts slowly against the scroll, which gives the photograph depth. Every
+ * place has a day and a night picture; changing the time fetches the other one
+ * and crossfades, so the light changes over the whole country at once.
  */
 
 /** @param {HTMLElement} world */
@@ -15,31 +20,54 @@ export function initWorld(world) {
     const stages = [...document.querySelectorAll('[data-scene]')];
     if (!stages.length) return;
 
-    const scenes = stages.map((stage) => {
+    // Each place has a daylight and a night picture (the theme files choose them),
+    // so changing the time crossfades the scenery instead of swapping it.
+    const make = (stage, time) => {
         const scene = document.createElement('div');
-        scene.className = `world__scene world__scene--${stage.dataset.scene}`;
+        scene.className = `world__scene world__scene--${stage.dataset.scene} world__scene--${time}`;
         world.append(scene);
         return scene;
-    });
+    };
+    const scenes = stages.map((stage) => ({ day: make(stage, 'day'), night: make(stage, 'night') }));
 
+    let time = currentTime();
     let active = -1;
-    const load = (i) => scenes[i]?.classList.add('is-loaded');
+    const load = (i, when = time) => scenes[i]?.[when].classList.add('is-loaded');
+    const mark = () =>
+        scenes.forEach((pair, i) => {
+            pair.day.classList.toggle('is-active', i === active && time === 'day');
+            pair.night.classList.toggle('is-active', i === active && time === 'night');
+        });
     const show = (i) => {
         if (i === active) return;
-        scenes[active]?.classList.remove('is-active');
-        scenes[i].classList.add('is-active');
         active = i;
+        mark();
         load(i);
         load(i + 1);
         load(i - 1);
     };
 
     // The first place waits behind the hero, which fades into it at its foot.
-    scenes[0].classList.add('is-active');
     active = 0;
+    mark();
     const early = () => load(0);
     if (document.readyState === 'complete') early();
     else window.addEventListener('load', early, { once: true });
+
+    // Day to night (or back): fetch the other picture of the places near, then crossfade.
+    let turn = 0;
+    document.addEventListener(TIME_EVENT, async (event) => {
+        const next = event.detail.time;
+        const mine = ++turn;
+        [active - 1, active, active + 1].forEach((i) => load(i, next));
+        const url = /url\(["']?([^"')]+)/.exec(getComputedStyle(scenes[active][next]).backgroundImage)?.[1];
+        if (url) await preloadImage(url, 1200);
+        if (mine !== turn) return; // the time was changed again while this one loaded
+        time = next;
+        // the reader may have scrolled on meanwhile: make sure the place now in view has its picture
+        [active - 1, active, active + 1].forEach((i) => load(i));
+        mark();
+    });
 
     // A line across the middle of the screen: the section crossing it owns the backdrop.
     // (Measured on scroll rather than with an IntersectionObserver: a zero-height
