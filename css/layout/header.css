@@ -124,11 +124,22 @@
     text-overflow: ellipsis;
 }
 
-/* Sound toggle: speaker icon, waves drawn only while on */
-.sound-btn {
+/* Sound toggle: speaker icon, waves drawn only while on. Daylight: a moon by day, a sun by night */
+.sound-btn,
+.time-btn {
     display: inline-grid;
     place-items: center;
     padding: .3rem .55rem;
+}
+
+.time-btn svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.time-btn[aria-pressed='true'] .time-btn__sun,
+.time-btn[aria-pressed='false'] .time-btn__moon {
+    display: none;
 }
 
 .sound-btn svg {
@@ -147,6 +158,31 @@
 
 .sound-btn.is-on .mute {
     opacity: 0;
+}
+
+/*
+ * Wherever the bar carries links it is balanced on three columns: the name at the
+ * left edge, the links on the centre line of the page, the switches at the right
+ * edge. The outer columns share the room equally, so the links stay centred
+ * whatever is beside them.
+ */
+@media (min-width: 760px) {
+    .nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .nav__brand {
+        justify-self: start;
+    }
+
+    .nav__key {
+        margin: 0;
+    }
+
+    .nav__tools {
+        justify-self: end;
+    }
 }
 
 /* Tablets: Skills and About wait in the chapter select */
@@ -252,8 +288,8 @@
     overflow: hidden;
     display: inline-flex;
     align-items: center;
-    gap: .4rem;
-    padding: .3rem .7rem;
+    justify-content: center;
+    padding: .3rem .55rem; /* an icon alone, like its neighbours, so the switches balance the name */
 }
 
 .realm-btn svg {
@@ -292,17 +328,5 @@ html[data-theme='ghost'] .realm-btn__star {
 
     100% {
         transform: translateX(110%);
-    }
-}
-
-/* The label only where the bar has room for it; the accessible name stays on the button */
-@media (max-width: 1279px) {
-    .realm-btn__label {
-        display: none;
-    }
-
-    .realm-btn {
-        justify-content: center;
-        padding: .3rem .55rem;
     }
 }

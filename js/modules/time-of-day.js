@@ -23,9 +23,10 @@ export function initTimeOfDay(button) {
 
     const render = (time) => {
         const isDay = time === 'day';
-        button.textContent = isDay ? 'Night' : 'Day';
+        // The icon (a moon by day, a sun by night) follows aria-pressed in header.css.
         button.setAttribute('aria-pressed', String(isDay));
         button.setAttribute('aria-label', isDay ? 'Switch to night' : 'Switch to day');
+        button.title = isDay ? 'Night' : 'Day';
     };
 
     render(wanted);

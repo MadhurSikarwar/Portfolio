@@ -207,7 +207,6 @@
                         <path d="M12 2.5l2.6 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.2l-5.4 3 1.2-6.1-4.5-4.2 6.1-.8z" />
                         <circle cx="12" cy="11.5" r="2.2" />
                     </svg>
-                    <span class="realm-btn__label" data-ghost="Frontier">Surprise</span>
                 </button>
                 <button class="btn btn--ghost sound-btn" id="sound-toggle" type="button" aria-pressed="false"
                     aria-label="Turn ambient sound on">
@@ -218,7 +217,19 @@
                         <path class="mute" d="M17 9.5l5 5M22 9.5l-5 5" />
                     </svg>
                 </button>
-                <button class="btn btn--ghost" id="time-toggle" type="button" aria-pressed="false">Day</button>
+                <!-- Sun or moon: the time it will change to (js/modules/time-of-day.js names it) -->
+                <button class="btn btn--ghost time-btn" id="time-toggle" type="button" aria-pressed="false"
+                    aria-label="Switch to day">
+                    <svg class="time-btn__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4.2" />
+                        <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" />
+                    </svg>
+                    <svg class="time-btn__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z" />
+                    </svg>
+                </button>
                 <!-- Opens the chapter select below: the word with a caret where the bar has room,
                      three bars on a phone (header.css) -->
                 <button class="btn btn--ghost nav__menu-btn" id="menu-btn" type="button" aria-expanded="false"

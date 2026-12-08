@@ -142,7 +142,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden auto; /* up and down only: the chapter in view steps right without a sideways scrollbar */
     overscroll-behavior: contain;
     padding: 1.6rem 2rem 1.6rem 3rem;
     background:
@@ -552,7 +552,7 @@ html[data-theme='ghost'] .chapters__caption[data-chapter='telegraph'] { --kanji:
 
 @media (max-width: 480px) {
     html[data-theme='ghost'] .chapters__list .nav__name {
-        font-size: 1.22rem;
-        letter-spacing: .08em;
+        font-size: clamp(1rem, 5vw, 1.18rem);
+        letter-spacing: .05em;
     }
 }
