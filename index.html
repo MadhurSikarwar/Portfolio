@@ -179,12 +179,17 @@
     <header class="site-header">
         <nav class="nav" aria-label="Main">
             <a href="#top" class="nav__brand display">Madhur <span class="nav__brand-last">Sikarwar</span></a>
-            <!-- What most visitors came for, always in the bar where there is room (header.css) -->
+            <!-- The main sections, in the bar wherever there is room (header.css): all five on a
+                 desktop, the three most visitors came for on a tablet, none on a phone -->
             <ul class="nav__key">
                 <li><a href="#bounties"><span class="nav__name" data-ghost="Tales">Bounties</span>
                         <span class="nav__plain">Projects</span></a></li>
+                <li class="nav__key--wide"><a href="#satchel"><span class="nav__name" data-ghost="Techniques">Satchel</span>
+                        <span class="nav__plain">Skills</span></a></li>
                 <li><a href="#papers"><span class="nav__name" data-ghost="Scrolls">Papers</span>
                         <span class="nav__plain">Résumé</span></a></li>
+                <li class="nav__key--wide"><a href="#journal"><span class="nav__name" data-ghost="Story">Journal</span>
+                        <span class="nav__plain">About</span></a></li>
                 <li><a href="#telegraph"><span class="nav__name" data-ghost="Messenger">Telegraph</span>
                         <span class="nav__plain">Contact</span></a></li>
             </ul>
@@ -213,25 +218,27 @@
                     </svg>
                 </button>
                 <button class="btn btn--ghost" id="time-toggle" type="button" aria-pressed="false">Day</button>
+                <!-- "More" where the bar has the main sections, three bars on a phone (header.css);
+                     js/modules/nav.js names it to match -->
                 <button class="btn btn--ghost nav__menu-btn" id="menu-btn" type="button" aria-expanded="false"
-                    aria-controls="nav-drawer">Menu</button>
+                    aria-controls="nav-drawer">More</button>
             </div>
             <!-- Every section, and on phones the sound and daylight switches (moved here by js/modules/nav.js).
-                 The key links are hidden in here wherever the bar already shows them. -->
+                 Whatever the bar already shows is hidden in here: the main five first, then the side roads. -->
             <div class="nav__drawer" id="nav-drawer">
                 <ul class="nav__links" id="nav-links">
                     <li class="nav__item--key"><a href="#bounties"><span class="nav__name" data-ghost="Tales">Bounties</span>
                             <span class="nav__plain">Projects</span></a></li>
+                    <li class="nav__item--wide"><a href="#satchel"><span class="nav__name" data-ghost="Techniques">Satchel</span>
+                            <span class="nav__plain">Skills</span></a></li>
                     <li class="nav__item--key"><a href="#papers"><span class="nav__name" data-ghost="Scrolls">Papers</span>
                             <span class="nav__plain">Résumé</span></a></li>
+                    <li class="nav__item--wide"><a href="#journal"><span class="nav__name" data-ghost="Story">Journal</span>
+                            <span class="nav__plain">About</span></a></li>
                     <li class="nav__item--key"><a href="#telegraph"><span class="nav__name" data-ghost="Messenger">Telegraph</span>
                             <span class="nav__plain">Contact</span></a></li>
-                    <li><a href="#honours"><span class="nav__name" data-ghost="Feats">Medals</span>
+                    <li class="nav__item--side"><a href="#honours"><span class="nav__name" data-ghost="Feats">Medals</span>
                             <span class="nav__plain">Awards</span></a></li>
-                    <li><a href="#satchel"><span class="nav__name" data-ghost="Techniques">Satchel</span>
-                            <span class="nav__plain">Skills</span></a></li>
-                    <li><a href="#journal"><span class="nav__name" data-ghost="Story">Journal</span>
-                            <span class="nav__plain">About</span></a></li>
                     <li><a href="#territory"><span class="nav__name" data-ghost="Island">Map</span>
                             <span class="nav__plain">Explore</span></a></li>
                     <li><a href="#gazette"><span class="nav__name" data-ghost="Rumours">Gazette</span>

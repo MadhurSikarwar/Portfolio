@@ -50,6 +50,8 @@ function placeSettings(menuButton, settings) {
         if (narrow.matches) settings.append(...switches);
         else menuButton.before(...switches);
         settings.hidden = !narrow.matches;
+        // Three bars on a phone open every section; elsewhere the visible word "More" opens the rest.
+        menuButton.setAttribute('aria-label', narrow.matches ? 'Menu' : 'More sections');
     };
     place();
     narrow.addEventListener('change', place);

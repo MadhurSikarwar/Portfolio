@@ -155,18 +155,30 @@
     inset: .35rem 40% .35rem .8rem;
 }
 
-/* The bar already shows these */
+/*
+ * Whatever the bar already shows stays out of the drawer: the three key links from
+ * tablet width, Skills and About too on a desktop, where the drawer is only the side roads.
+ * Keep the widths in step with .nav__key--wide below and with js/modules/nav.js.
+ */
 @media (min-width: 760px) {
     .nav__item--key {
         display: none;
     }
 }
 
-/* The key links lead the drawer on phones, set apart from the rest by a hairline */
-.nav__item--key:nth-child(3) {
-    padding-bottom: .3rem;
-    margin-bottom: .3rem;
-    border-bottom: 1px solid var(--brass-line);
+@media (min-width: 1100px) {
+    .nav__item--wide {
+        display: none;
+    }
+}
+
+/* Below that the main sections lead the drawer, set apart from the side roads by a hairline */
+@media (max-width: 1099px) {
+    .nav__item--side {
+        padding-top: .3rem;
+        margin-top: .3rem;
+        border-top: 1px solid var(--brass-line);
+    }
 }
 
 .nav__settings {
@@ -229,10 +241,56 @@
     opacity: 0;
 }
 
+/* Tablets: Skills and About wait in the drawer */
+@media (max-width: 1099px) {
+    .nav__key--wide {
+        display: none;
+    }
+}
+
+/* "More", with a small caret, where the bar carries the main sections */
+@media (min-width: 760px) {
+    .nav__menu-btn::after {
+        content: '';
+        display: inline-block;
+        width: .38rem;
+        height: .38rem;
+        margin: 0 0 .2rem .45rem;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        rotate: 45deg;
+        transition: rotate .2s ease, translate .2s ease;
+    }
+
+    .nav__menu-btn[aria-expanded='true']::after {
+        rotate: 225deg;
+        translate: 0 .2rem;
+    }
+}
+
 /* Phones: the name, the theme switch and the menu; the drawer spans the screen */
 @media (max-width: 759px) {
     .nav__key {
         display: none;
+    }
+
+    /* "More" becomes three bars; nav.js names the button "Menu" here */
+    .nav__tools .nav__menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.4rem;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+    }
+
+    .nav__tools .nav__menu-btn::before {
+        content: '';
+        width: 1rem;
+        height: 2px;
+        background: currentColor;
+        box-shadow: 0 -5px currentColor, 0 5px currentColor;
     }
 
     .nav__tools {
@@ -271,23 +329,11 @@
         height: 1.05rem;
     }
 
-    /* "Menu" becomes three bars; the word stays as the button's accessible name */
+    /* after the rule above, so the three bars keep no padding and no word */
     .nav__tools .nav__menu-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
         width: 2.1rem;
         padding: 0;
-        overflow: hidden;
         font-size: 0;
-    }
-
-    .nav__tools .nav__menu-btn::before {
-        content: '';
-        width: 1rem;
-        height: 2px;
-        background: currentColor;
-        box-shadow: 0 -5px currentColor, 0 5px currentColor;
     }
 }
 
