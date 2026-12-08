@@ -144,6 +144,7 @@
     <link rel="stylesheet" href="css/sections/dossier.css">
     <!-- after dossier.css: the résumé preview reuses the dossier dialog and widens it -->
     <link rel="stylesheet" href="css/sections/papers.css">
+    <link rel="stylesheet" href="css/components/chapters.css">
     <link rel="stylesheet" href="css/components/motion.css">
     <link rel="stylesheet" href="css/components/title.css">
     <!-- The surprise theme (js/modules/theme.js): its rules only apply under html[data-theme="ghost"] -->
@@ -218,38 +219,83 @@
                     </svg>
                 </button>
                 <button class="btn btn--ghost" id="time-toggle" type="button" aria-pressed="false">Day</button>
-                <!-- "More" where the bar has the main sections, three bars on a phone (header.css);
-                     js/modules/nav.js names it to match -->
+                <!-- Opens the chapter select below: the word with a caret where the bar has room,
+                     three bars on a phone (header.css) -->
                 <button class="btn btn--ghost nav__menu-btn" id="menu-btn" type="button" aria-expanded="false"
-                    aria-controls="nav-drawer">More</button>
-            </div>
-            <!-- Every section, and on phones the sound and daylight switches (moved here by js/modules/nav.js).
-                 Whatever the bar already shows is hidden in here: the main five first, then the side roads. -->
-            <div class="nav__drawer" id="nav-drawer">
-                <ul class="nav__links" id="nav-links">
-                    <li class="nav__item--key"><a href="#bounties"><span class="nav__name" data-ghost="Tales">Bounties</span>
-                            <span class="nav__plain">Projects</span></a></li>
-                    <li class="nav__item--wide"><a href="#satchel"><span class="nav__name" data-ghost="Techniques">Satchel</span>
-                            <span class="nav__plain">Skills</span></a></li>
-                    <li class="nav__item--key"><a href="#papers"><span class="nav__name" data-ghost="Scrolls">Papers</span>
-                            <span class="nav__plain">Résumé</span></a></li>
-                    <li class="nav__item--wide"><a href="#journal"><span class="nav__name" data-ghost="Story">Journal</span>
-                            <span class="nav__plain">About</span></a></li>
-                    <li class="nav__item--key"><a href="#telegraph"><span class="nav__name" data-ghost="Messenger">Telegraph</span>
-                            <span class="nav__plain">Contact</span></a></li>
-                    <li class="nav__item--side"><a href="#honours"><span class="nav__name" data-ghost="Feats">Medals</span>
-                            <span class="nav__plain">Awards</span></a></li>
-                    <li><a href="#territory"><span class="nav__name" data-ghost="Island">Map</span>
-                            <span class="nav__plain">Explore</span></a></li>
-                    <li><a href="#gazette"><span class="nav__name" data-ghost="Rumours">Gazette</span>
-                            <span class="nav__plain">News</span></a></li>
-                </ul>
-                <div class="nav__settings" id="nav-settings" hidden>
-                    <p class="nav__settings-title" data-ghost="The air">Sound and light</p>
-                </div>
+                    aria-haspopup="dialog" aria-controls="chapters">Chapters</button>
             </div>
         </nav>
     </header>
+
+    <!--
+        The chapter select (js/modules/chapters.js, css/components/chapters.css): every section, like a
+        game's pause menu. A panel slides in over the page; beside it the chapter under the pointer
+        shows its own place, title and a line about it. On phones the sound and daylight switches
+        live at its foot (moved there by js/modules/nav.js).
+    -->
+    <dialog class="chapters" id="chapters" aria-labelledby="chapters-title">
+        <div class="chapters__stage" aria-hidden="true">
+            <div class="chapters__scenes"></div>
+            <div class="chapters__caption">
+                <p class="chapters__caption-num"></p>
+                <p class="chapters__caption-title display"></p>
+                <p class="chapters__caption-plain"></p>
+                <p class="chapters__caption-blurb"></p>
+            </div>
+        </div>
+        <div class="chapters__panel">
+            <div class="chapters__head">
+                <h2 class="chapters__title display" id="chapters-title" data-ghost="The journey">Chapters</h2>
+                <button class="btn btn--ghost chapters__close" type="button" data-chapters="close">Close<span
+                        class="visually-hidden"> chapters</span></button>
+            </div>
+            <ul class="nav__links chapters__list" id="nav-links">
+                <li><a href="#honours" data-chapter="honours" data-title="Commendations" data-ghost-title="Feats of honour">
+                        <span class="chapters__num" data-ghost="第一章">Chapter I</span>
+                        <span class="nav__name" data-ghost="Feats">Medals</span>
+                        <span class="nav__plain">Awards</span>
+                        <span class="chapters__blurb">Top 10 nationally at Hack4Soc, Rank 5 in Karnataka at BIT N BUILD, Top 2 at Yugaantar DevForge.</span></a></li>
+                <li><a href="#bounties" data-chapter="bounties" data-title="The bounty board" data-ghost-title="Tales of Tsushima">
+                        <span class="chapters__num" data-ghost="第二章">Chapter II</span>
+                        <span class="nav__name" data-ghost="Tales">Bounties</span>
+                        <span class="nav__plain">Projects</span>
+                        <span class="chapters__blurb">Five projects, from a mesh radio network for disasters to a survival horror game.</span></a></li>
+                <li><a href="#satchel" data-chapter="satchel" data-title="The satchel" data-ghost-title="Techniques">
+                        <span class="chapters__num" data-ghost="第三章">Chapter III</span>
+                        <span class="nav__name" data-ghost="Techniques">Satchel</span>
+                        <span class="nav__plain">Skills</span>
+                        <span class="chapters__blurb">The languages, frameworks and hardware I work with, and where I have used each.</span></a></li>
+                <li><a href="#papers" data-chapter="papers" data-title="Papers on file" data-ghost-title="Scrolls of record">
+                        <span class="chapters__num" data-ghost="第四章">Chapter IV</span>
+                        <span class="nav__name" data-ghost="Scrolls">Papers</span>
+                        <span class="nav__plain">Résumé</span>
+                        <span class="chapters__blurb">My résumé on one page: read it here or download the PDF.</span></a></li>
+                <li><a href="#journal" data-chapter="journal" data-title="From the journal" data-ghost-title="In my own hand">
+                        <span class="chapters__num" data-ghost="第五章">Chapter V</span>
+                        <span class="nav__name" data-ghost="Story">Journal</span>
+                        <span class="nav__plain">About</span>
+                        <span class="chapters__blurb">Who I am, and why I like the low end and the web end alike.</span></a></li>
+                <li><a href="#territory" data-chapter="territory" data-title="Map of the territory" data-ghost-title="Map of the island">
+                        <span class="chapters__num" data-ghost="第六章">Chapter VI</span>
+                        <span class="nav__name" data-ghost="Island">Map</span>
+                        <span class="nav__plain">Explore</span>
+                        <span class="chapters__blurb">The projects laid out as landmarks on a hand-drawn map.</span></a></li>
+                <li><a href="#gazette" data-chapter="gazette" data-title="Latest dispatches" data-ghost-title="Rumours on the road">
+                        <span class="chapters__num" data-ghost="第七章">Chapter VII</span>
+                        <span class="nav__name" data-ghost="Rumours">Gazette</span>
+                        <span class="nav__plain">News</span>
+                        <span class="chapters__blurb">What has changed lately, dated from the commits themselves.</span></a></li>
+                <li><a href="#telegraph" data-chapter="telegraph" data-title="Telegraph office" data-ghost-title="Send word">
+                        <span class="chapters__num" data-ghost="第八章">Chapter VIII</span>
+                        <span class="nav__name" data-ghost="Messenger">Telegraph</span>
+                        <span class="nav__plain">Contact</span>
+                        <span class="chapters__blurb">Email, LinkedIn and GitHub, or write me a message here.</span></a></li>
+            </ul>
+            <div class="nav__settings" id="nav-settings" hidden>
+                <p class="nav__settings-title" data-ghost="The air">Sound and light</p>
+            </div>
+        </div>
+    </dialog>
 
     <noscript>
         <p class="noscript">The projects, map, newspaper and skills on this page need JavaScript. Everything is

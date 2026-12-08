@@ -140,23 +140,6 @@ html[data-theme='ghost'] .nav__key .nav__plain {
     letter-spacing: .02em;
 }
 
-html[data-theme='ghost'] .nav__drawer {
-    background: #0b0a09;
-    border-color: rgba(214, 169, 76, .22);
-}
-
-html[data-theme='ghost'] .nav__links a {
-    font-size: .98rem;
-    font-weight: 600;
-    letter-spacing: .12em;
-    padding-inline: 1.5rem;
-}
-
-html[data-theme='ghost'] .nav__links .nav__plain {
-    font-size: .95rem;
-    letter-spacing: .02em;
-}
-
 /* ---------- Buttons: vermilion lacquer, ink outlines ---------- */
 
 html[data-theme='ghost'] .btn {

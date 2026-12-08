@@ -9,6 +9,7 @@ import { initTimeOfDay } from './modules/time-of-day.js';
 import { initParticles } from './modules/particles.js';
 import { initAmbient } from './modules/ambient.js';
 import { initNav } from './modules/nav.js';
+import { initChapters } from './modules/chapters.js';
 import { renderBounties } from './modules/bounties.js';
 import { initDossier } from './modules/dossier.js';
 import { renderTerritory } from './modules/territory.js';
@@ -31,7 +32,8 @@ initTimeOfDay($('#time-toggle'));
 initAmbient($('#sound-toggle'));
 initTitle($('#title-card')); // early: a first visit's arrival clears as soon as it can
 initParticles($('#fx-particles'), $('#top'));
-initNav($('#menu-btn'), $('#nav-drawer'));
+initNav($('#menu-btn'), $('#chapters'));
+initChapters($('#chapters'), $('#menu-btn'));
 
 // iPhones only let the hero's depth follow the phone's tilt after asking, from inside a tap.
 // Ask on a tap on the scenery itself, never on the way to a link or button.

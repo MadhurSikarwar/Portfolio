@@ -1,0 +1,558 @@
+/*
+ * The chapter select (js/modules/chapters.js): every section, like a game's
+ * pause menu. The page dims and blurs; a panel slides in on a torn edge with the
+ * chapters on it, each one coming in a beat after the last; beside it, the
+ * chapter under the pointer shows its own place (the photographs from world.css),
+ * its number, its title brushed in large, and a line about it.
+ *
+ * Phones: the panel fills the screen and the place shows through it.
+ */
+
+.chapters {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-on-night);
+    overflow: hidden;
+}
+
+.chapters {
+    --panel: min(34rem, 46vw);
+}
+
+/* The place fills the screen; the panel tears across its right side */
+.chapters[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--panel);
+}
+
+.chapters__stage,
+.chapters__panel {
+    grid-row: 1;
+}
+
+.chapters__stage {
+    grid-column: 1 / -1;
+}
+
+.chapters__panel {
+    grid-column: 2;
+}
+
+.chapters::backdrop {
+    background: rgba(8, 5, 3, .6);
+    -webkit-backdrop-filter: blur(7px) saturate(.7);
+    backdrop-filter: blur(7px) saturate(.7);
+}
+
+/* ---------- The stage: the place, and the chapter's title over it ---------- */
+
+.chapters__stage {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer; /* a click here closes, as on the dimmed page of any dialog */
+}
+
+.chapters__scenes {
+    position: absolute;
+    inset: 0;
+    background: var(--night);
+}
+
+/* The same scenes as the page behind (world.css), held still and lifted a little: no text sits on them here */
+.chapters__scenes .world__scene {
+    translate: none;
+    filter: var(--grade) brightness(1.3);
+}
+
+/* Dark where the words are: low on the left, and into the panel's shadow on the right */
+.chapters__stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(8, 5, 3, .55), transparent 35%, transparent 50%, rgba(8, 5, 3, .75) 70%),
+        linear-gradient(transparent 35%, rgba(8, 5, 3, .88));
+    pointer-events: none;
+}
+
+.chapters__caption {
+    position: absolute;
+    left: clamp(1.5rem, 5vw, 4.5rem);
+    right: calc(var(--panel) + clamp(1.5rem, 4vw, 3rem));
+    bottom: clamp(2rem, 9vh, 5.5rem);
+    z-index: 1;
+}
+
+.chapters__caption p {
+    margin: 0;
+}
+
+.chapters__caption-num {
+    font-family: var(--font);
+    font-size: 1rem;
+    letter-spacing: .4em;
+    text-transform: uppercase;
+    color: var(--brass);
+}
+
+.chapters__caption-title {
+    margin-top: .3rem !important;
+    font-size: clamp(2.8rem, 6.4vw, 6.4rem);
+    line-height: .95;
+    color: var(--parchment);
+    text-shadow: 0 6px 30px rgba(0, 0, 0, .75);
+}
+
+/* The red stroke under the title, as under every chapter heading on the page */
+.chapters__caption-title::after {
+    content: '';
+    display: block;
+    width: clamp(6rem, 12vw, 10rem);
+    height: .7rem;
+    margin-top: .8rem;
+    background: url('../../assets/img/brush-stroke.svg') left center / 100% 100% no-repeat;
+}
+
+.chapters__caption-plain {
+    margin-top: .7rem !important;
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: #f0e2c4;
+}
+
+.chapters__caption-blurb {
+    max-width: 34rem;
+    margin-top: .35rem !important;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: var(--text-on-night);
+}
+
+/* ---------- The panel: the chapters, on a torn edge ---------- */
+
+.chapters__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.6rem 2rem 1.6rem 3rem;
+    background:
+        radial-gradient(ellipse at 80% 0%, rgba(201, 163, 90, .12), transparent 60%),
+        linear-gradient(rgba(20, 12, 6, .9), rgba(10, 6, 3, .95)),
+        url('../../assets/img/textures/board-planks.webp') center / cover;
+    clip-path: polygon(100% 0, 100% 100%, 1.29rem 100%, .07rem 95.5%, 1.46rem 90.9%, .6rem 86.4%, .87rem 81.8%, 1.42rem 77.3%, .94rem 72.7%, .33rem 68.2%, .19rem 63.6%, 1.24rem 59.1%, .64rem 54.5%, .14rem 50%, .1rem 45.5%, .65rem 40.9%, .06rem 36.4%, .76rem 31.8%, .09rem 27.3%, .55rem 22.7%, .8rem 18.2%, .11rem 13.6%, .98rem 9.1%, .23rem 4.5%, .49rem 0);
+}
+
+.chapters__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: .6rem;
+    border-bottom: 1px solid var(--brass-line);
+}
+
+.chapters__title {
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: .32em;
+    color: var(--brass);
+}
+
+.chapters__list {
+    display: flex;
+    flex-direction: column;
+    margin: auto 0; /* centred in the panel's height */
+    padding: 0;
+    list-style: none;
+}
+
+.chapters__list a {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 5.6rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .9rem;
+    padding: .62rem .9rem .62rem .4rem;
+    text-decoration: none;
+    color: var(--text-on-night);
+    transition: translate .35s cubic-bezier(.2, .8, .2, 1), color .2s ease;
+}
+
+.chapters__num {
+    font-family: var(--font);
+    font-size: .74rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--brass);
+    opacity: .75;
+}
+
+.chapters__list .nav__name {
+    font-family: var(--font);
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+    line-height: 1.05;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.chapters__list .nav__plain {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: .98rem;
+    color: var(--muted-on-night);
+}
+
+/* Read out with the link, shown large on the stage instead */
+.chapters__list .chapters__blurb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The chapter in view: a red stroke behind it, and it steps forward */
+.chapters__list a::before {
+    content: '';
+    position: absolute;
+    inset: .2rem 18% .2rem 5.4rem; /* clear of the chapter number */
+    z-index: -1;
+    background: url('../../assets/img/brush-stroke.svg') center / 100% 100% no-repeat;
+    opacity: 0;
+    transform: scaleX(.15);
+    transform-origin: left center;
+    transition: opacity .15s ease, transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+
+.chapters__list a.is-previewed,
+.chapters__list a:focus-visible {
+    translate: .5rem 0;
+    color: #fff3dc;
+}
+
+.chapters__list a.is-previewed::before,
+.chapters__list a:focus-visible::before {
+    opacity: 1;
+    transform: none;
+}
+
+.chapters__list a.is-previewed .nav__plain,
+.chapters__list a:focus-visible .nav__plain {
+    color: #f6e9cf;
+}
+
+.chapters__list a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: -2px;
+}
+
+/* Where the reader is now: a brass marker before the number */
+.chapters__list a[aria-current]::after {
+    content: '';
+    position: absolute;
+    left: -.95rem;
+    top: 50%;
+    width: .45rem;
+    height: .45rem;
+    background: var(--brass);
+    rotate: 45deg;
+    translate: 0 -50%;
+    box-shadow: 0 0 10px rgba(201, 163, 90, .8);
+}
+
+.chapters__list a[aria-current] .chapters__num {
+    opacity: 1;
+}
+
+/* Sound and light, at the foot on phones (moved here by js/modules/nav.js) */
+.nav__settings {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: auto;
+    padding: 1rem 0 .2rem;
+    border-top: 1px solid var(--brass-line);
+}
+
+.nav__settings[hidden] {
+    display: none;
+}
+
+.nav__settings-title {
+    margin: 0 auto 0 0;
+    font-family: var(--font-body);
+    font-size: .95rem;
+    color: var(--muted-on-night);
+}
+
+/* ---------- Motion: in on a slide and a stagger, out quicker ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+    .chapters[open] .chapters__panel {
+        animation: chapters-panel-in .6s cubic-bezier(.16, .84, .24, 1) both;
+    }
+
+    .chapters[open] .chapters__stage {
+        animation: chapters-fade-in .7s ease both;
+    }
+
+    .chapters[open]::backdrop {
+        animation: chapters-fade-in .4s ease both;
+    }
+
+    .chapters[open] .chapters__list li,
+    .chapters[open] .chapters__head,
+    .chapters[open] .nav__settings {
+        animation: chapters-item-in .55s cubic-bezier(.2, .8, .2, 1) both;
+        animation-delay: calc(.12s + var(--i, 0) * .045s);
+    }
+
+    .chapters[open] .nav__settings {
+        --i: 9;
+    }
+
+    /* each new chapter's title is brushed on from the left, and its words rise after it */
+    .chapters__caption.is-changing .chapters__caption-title {
+        animation: chapters-brush .7s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .chapters__caption.is-changing :is(.chapters__caption-num, .chapters__caption-plain, .chapters__caption-blurb) {
+        animation: chapters-rise .6s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .chapters__caption.is-changing .chapters__caption-plain {
+        animation-delay: .12s;
+    }
+
+    .chapters__caption.is-changing .chapters__caption-blurb {
+        animation-delay: .2s;
+    }
+
+    /* Closing: quicker than it came; js/utils/cutscene.js waits for 'hold' (dossier.css) to end */
+    .chapters.is-closing .chapters__panel {
+        animation: chapters-panel-out .3s cubic-bezier(.5, 0, .75, 0) both;
+    }
+
+    .chapters.is-closing .chapters__stage,
+    .chapters.is-closing::backdrop {
+        animation: chapters-fade-out .3s ease both;
+    }
+
+    .chapters.is-closing {
+        animation: hold .3s linear both;
+    }
+}
+
+@keyframes chapters-panel-in {
+    from {
+        translate: 105% 0;
+    }
+}
+
+@keyframes chapters-panel-out {
+    to {
+        translate: 105% 0;
+    }
+}
+
+@keyframes chapters-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes chapters-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes chapters-item-in {
+    from {
+        opacity: 0;
+        translate: 2.2rem 0;
+    }
+}
+
+@keyframes chapters-brush {
+    from {
+        clip-path: inset(-20% 100% -40% 0);
+        translate: -.6rem 0;
+    }
+
+    to {
+        clip-path: inset(-20% -5% -40% 0);
+    }
+}
+
+@keyframes chapters-rise {
+    from {
+        opacity: 0;
+        translate: 0 .8rem;
+    }
+}
+
+/* ---------- Phones and narrow tablets: the panel fills the screen, the place shows through ---------- */
+
+@media (max-width: 900px) {
+    .chapters[open] {
+        grid-template-columns: 1fr;
+    }
+
+    .chapters__stage {
+        position: absolute;
+        inset: 0;
+    }
+
+    .chapters__caption {
+        display: none;
+    }
+
+    .chapters__panel {
+        grid-column: 1;
+        z-index: 1;
+        width: min(100%, 30rem);
+        margin-left: auto;
+        padding: 1.1rem 1.25rem 1.2rem 2.4rem;
+        background:
+            radial-gradient(ellipse at 80% 0%, rgba(201, 163, 90, .1), transparent 60%),
+            linear-gradient(rgba(20, 12, 6, .8), rgba(10, 6, 3, .9));
+    }
+
+    .chapters__list a {
+        grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+        gap: .6rem;
+        padding-block: .55rem;
+    }
+
+    .chapters__list .nav__name {
+        font-size: 1.35rem;
+    }
+
+    .chapters__list a::before {
+        inset-inline-start: 4.4rem;
+    }
+}
+
+/* Phones: the whole screen is the panel, so the chapters can be big, easy to tap */
+@media (max-width: 480px) {
+    .chapters__panel {
+        width: 100%;
+    }
+
+    .chapters__num {
+        font-size: .66rem;
+        letter-spacing: .1em;
+        white-space: nowrap;
+    }
+
+    .chapters__list a {
+        grid-template-columns: 4.7rem minmax(0, 1fr) auto;
+        padding-block: .78rem;
+    }
+
+    .chapters__list .nav__name {
+        font-size: 1.6rem;
+    }
+
+    .chapters__list a::before {
+        inset-inline-start: 4.5rem;
+    }
+}
+
+/* ---------- Tsushima: black lacquer and a gold hairline; the chapter's kanji behind its title ---------- */
+
+html[data-theme='ghost'] .chapters__panel {
+    background:
+        radial-gradient(ellipse at 80% 0%, rgba(214, 169, 76, .1), transparent 60%),
+        linear-gradient(rgba(12, 10, 9, .86), rgba(6, 5, 4, .94)),
+        url('../../assets/img/textures/board-cedar.webp') center / cover;
+}
+
+html[data-theme='ghost'] .chapters__head {
+    border-bottom-color: rgba(214, 169, 76, .3);
+}
+
+html[data-theme='ghost'] .chapters__title,
+html[data-theme='ghost'] .chapters__caption-num {
+    letter-spacing: .3em;
+    color: var(--vermilion-bright);
+}
+
+html[data-theme='ghost'] .chapters__num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: .82rem;
+    letter-spacing: .25em;
+    color: var(--vermilion-bright);
+}
+
+html[data-theme='ghost'] .chapters__list .nav__name {
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    letter-spacing: .12em;
+}
+
+html[data-theme='ghost'] .chapters__list .nav__plain,
+html[data-theme='ghost'] .chapters__caption-plain {
+    font-style: normal;
+}
+
+html[data-theme='ghost'] .chapters__caption-title {
+    font-size: clamp(2.4rem, 5.2vw, 5.2rem);
+    letter-spacing: .08em;
+}
+
+html[data-theme='ghost'] .chapters__caption::before {
+    content: var(--kanji, '');
+    position: absolute;
+    left: -1rem;
+    bottom: 1rem;
+    z-index: -1;
+    font-family: 'Yuji Syuku', serif;
+    font-size: clamp(12rem, 24vw, 22rem);
+    line-height: 1;
+    color: rgba(240, 230, 214, .1);
+    pointer-events: none;
+}
+
+html[data-theme='ghost'] .chapters__caption[data-chapter='honours'] { --kanji: '誉'; }
+html[data-theme='ghost'] .chapters__caption[data-chapter='bounties'] { --kanji: '話'; }
+html[data-theme='ghost'] .chapters__caption[data-chapter='satchel'] { --kanji: '技'; }
+html[data-theme='ghost'] .chapters__caption[data-chapter='papers'] { --kanji: '巻'; }
+html[data-theme='ghost'] .chapters__caption[data-chapter='journal'] { --kanji: '記'; }
+html[data-theme='ghost'] .chapters__caption[data-chapter='territory'] { --kanji: '図'; }
+html[data-theme='ghost'] .chapters__caption[data-chapter='gazette'] { --kanji: '噂'; }
+html[data-theme='ghost'] .chapters__caption[data-chapter='telegraph'] { --kanji: '文'; }
+
+@media (max-width: 900px) {
+    html[data-theme='ghost'] .chapters__panel {
+        background:
+            radial-gradient(ellipse at 80% 0%, rgba(214, 169, 76, .08), transparent 60%),
+            linear-gradient(rgba(12, 10, 9, .78), rgba(6, 5, 4, .9));
+    }
+
+    html[data-theme='ghost'] .chapters__list .nav__name {
+        font-size: 1.15rem;
+    }
+}
+
+@media (max-width: 480px) {
+    html[data-theme='ghost'] .chapters__list .nav__name {
+        font-size: 1.22rem;
+        letter-spacing: .08em;
+    }
+}

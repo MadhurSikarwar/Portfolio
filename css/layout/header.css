@@ -40,7 +40,7 @@
     color: var(--parchment);
 }
 
-/* The three key links, in the bar wherever there is room for them */
+/* The main sections in the bar: five on a desktop, three on a tablet, none on a phone */
 .nav__key {
     display: flex;
     gap: .1rem;
@@ -53,8 +53,7 @@
  * RDR2-style selection: a rough red brush stroke sweeps in behind the
  * hovered, focused or current (section on screen) item.
  */
-.nav__key a,
-.nav__links a {
+.nav__key a {
     position: relative;
     isolation: isolate;
     display: block;
@@ -71,8 +70,8 @@
 }
 
 /* The plain meaning under each in-world name */
-.nav__name,
-.nav__plain {
+.nav__key .nav__name,
+.nav__key .nav__plain {
     display: block;
 }
 
@@ -84,11 +83,11 @@
     color: var(--muted-on-night);
 }
 
-:is(.nav__key, .nav__links) a:is(:hover, :focus-visible, [aria-current]) .nav__plain {
+.nav__key a:is(:hover, :focus-visible, [aria-current]) .nav__plain {
     color: #f6e9cf;
 }
 
-:is(.nav__key, .nav__links) a::before {
+.nav__key a::before {
     content: '';
     position: absolute;
     inset: 0 -.15rem;
@@ -100,104 +99,13 @@
     transition: opacity .15s ease, transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 
-:is(.nav__key, .nav__links) a:is(:hover, :focus-visible, [aria-current]) {
+.nav__key a:is(:hover, :focus-visible, [aria-current]) {
     color: #f6e9cf;
 }
 
-:is(.nav__key, .nav__links) a:is(:hover, :focus-visible, [aria-current])::before {
+.nav__key a:is(:hover, :focus-visible, [aria-current])::before {
     opacity: 1;
     transform: none;
-}
-
-/* ---------- The drawer behind the menu button: every section, and on phones sound and light ---------- */
-
-.nav__drawer {
-    display: none;
-    position: absolute;
-    top: 100%;
-    right: 1.25rem;
-    width: min(21rem, calc(100vw - 2.5rem));
-    max-height: calc(100vh - var(--header-height));
-    overflow-y: auto;
-    background: #140e09;
-    border: 1px solid var(--brass-line);
-    border-top: 0;
-    box-shadow: 0 24px 40px -18px rgba(0, 0, 0, .9);
-}
-
-.nav__drawer.is-open {
-    display: block;
-}
-
-.nav__links {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-    margin: 0;
-    padding: .3rem 0;
-}
-
-.nav__links a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    min-height: 2.9rem;
-    padding: .5rem 1.5rem;
-    text-align: left;
-}
-
-.nav__links .nav__plain {
-    font-size: .9rem;
-}
-
-.nav__links a::before {
-    inset: .35rem 40% .35rem .8rem;
-}
-
-/*
- * Whatever the bar already shows stays out of the drawer: the three key links from
- * tablet width, Skills and About too on a desktop, where the drawer is only the side roads.
- * Keep the widths in step with .nav__key--wide below and with js/modules/nav.js.
- */
-@media (min-width: 760px) {
-    .nav__item--key {
-        display: none;
-    }
-}
-
-@media (min-width: 1100px) {
-    .nav__item--wide {
-        display: none;
-    }
-}
-
-/* Below that the main sections lead the drawer, set apart from the side roads by a hairline */
-@media (max-width: 1099px) {
-    .nav__item--side {
-        padding-top: .3rem;
-        margin-top: .3rem;
-        border-top: 1px solid var(--brass-line);
-    }
-}
-
-.nav__settings {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .8rem 1.5rem 1rem;
-    border-top: 1px solid var(--brass-line);
-}
-
-.nav__settings[hidden] {
-    display: none;
-}
-
-.nav__settings-title {
-    margin: 0 auto 0 0;
-    font-family: var(--font-body);
-    font-size: .9rem;
-    color: var(--muted-on-night);
 }
 
 .nav__tools {
@@ -241,40 +149,15 @@
     opacity: 0;
 }
 
-/* Tablets: Skills and About wait in the drawer */
-@media (max-width: 1099px) {
+/* Tablets: Skills and About wait in the chapter select */
+@media (max-width: 1179px) {
     .nav__key--wide {
         display: none;
     }
 }
 
-/* "More", with a small caret, where the bar carries the main sections */
-@media (min-width: 760px) {
-    .nav__menu-btn::after {
-        content: '';
-        display: inline-block;
-        width: .38rem;
-        height: .38rem;
-        margin: 0 0 .2rem .45rem;
-        border-right: 1.5px solid currentColor;
-        border-bottom: 1.5px solid currentColor;
-        rotate: 45deg;
-        transition: rotate .2s ease, translate .2s ease;
-    }
-
-    .nav__menu-btn[aria-expanded='true']::after {
-        rotate: 225deg;
-        translate: 0 .2rem;
-    }
-}
-
-/* Phones: the name, the theme switch and the menu; the drawer spans the screen */
-@media (max-width: 759px) {
-    .nav__key {
-        display: none;
-    }
-
-    /* "More" becomes three bars; nav.js names the button "Menu" here */
+/* Tablets and phones: "Chapters" becomes three bars; the word stays as its accessible name */
+@media (max-width: 959px) {
     .nav__tools .nav__menu-btn {
         display: inline-flex;
         align-items: center;
@@ -292,16 +175,16 @@
         background: currentColor;
         box-shadow: 0 -5px currentColor, 0 5px currentColor;
     }
+}
+
+/* Phones: the name, the theme switch and the menu */
+@media (max-width: 759px) {
+    .nav__key {
+        display: none;
+    }
 
     .nav__tools {
         margin-left: auto;
-    }
-
-    .nav__drawer {
-        left: 0;
-        right: 0;
-        width: auto;
-        border-inline: 0;
     }
 }
 
@@ -353,7 +236,7 @@
 
 /* Fingers need room */
 @media (pointer: coarse) {
-    :is(.nav__tools, .nav__settings) .btn--ghost {
+    :is(.nav__tools, .nav__settings, .chapters__head) .btn--ghost {
         min-width: 2.75rem;
         min-height: 2.75rem;
     }

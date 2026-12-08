@@ -1,5 +1,6 @@
 import { soundOn, audioContext } from './ambient.js';
 import { THEME_EVENT } from './theme.js';
+import { CHAPTERS_EVENT } from './chapters.js';
 
 /*
  * Foley: short sounds for what the visitor does, synthesised like the ambience
@@ -9,6 +10,7 @@ import { THEME_EVENT } from './theme.js';
  *   Riding home:                      two steps on boards, spur rowels jingling.
  *   Sending a message:                a telegraph sounder clicking out a few letters.
  *   Picking a skill or a map pin:     a soft wooden knock.
+ *   Opening the chapter select:       a sweep of air as the panel slides in, and a low thud as it lands.
  * Only while the sound is on; quiet otherwise. Everything goes through one gentle
  * compressor so sounds that overlap never clip.
  */
@@ -42,6 +44,7 @@ export function initFoley() {
         if (target.closest('[data-project], [data-papers="open"]')) play(paper);
         else if (target.closest('.satchel__slot, .territory__pin')) play(knock);
     });
+    document.addEventListener(CHAPTERS_EVENT, () => play(sweep));
     document.addEventListener(THEME_EVENT, (event) => play(event.detail.theme === 'ghost' ? katana : spurs));
     document.addEventListener('submit', (event) => {
         if (event.target instanceof HTMLFormElement && event.target.id === 'telegram-form') play(telegraph);
@@ -131,6 +134,27 @@ function spurs(ctx, out, t) {
             }
         }
     }
+}
+
+/** The chapter select sliding in: air rushing past, rising from right to centre, then a soft landing. */
+function sweep(ctx, out, t) {
+    const pan = ctx.createStereoPanner();
+    pan.pan.setValueAtTime(0.7, t);
+    pan.pan.linearRampToValueAtTime(0, t + 0.45);
+    pan.connect(out);
+
+    const air = noiseSource(ctx, t, 0.6);
+    const band = filter(ctx, 'bandpass', 420, 1.1);
+    band.frequency.exponentialRampToValueAtTime(2600, t + 0.38);
+    air.connect(band).connect(envelope(ctx, t, [[0.22, 0.2], [0.55, 0]])).connect(pan);
+
+    const land = t + 0.42;
+    const thud = ctx.createOscillator();
+    thud.frequency.setValueAtTime(95, land);
+    thud.frequency.exponentialRampToValueAtTime(48, land + 0.18);
+    thud.connect(envelope(ctx, land, [[0.008, 0.2], [0.24, 0]], true)).connect(out);
+    thud.start(land);
+    thud.stop(land + 0.3);
 }
 
 /** A telegraph sounder: the armature slaps down sharply and lifts back softer. */
