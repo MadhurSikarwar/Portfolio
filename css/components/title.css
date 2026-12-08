@@ -1,9 +1,9 @@
 /*
- * The title card, first visit only (the boot script in index.html marks
- * html.first-visit; js/modules/title.js dismisses it). Like a game's title
- * screen: the world already alive behind a dark glass, the name, the place,
- * and a choice to go in with sound or quietly. That click is what lets the
- * browser play sound at all.
+ * The arrival, first visit only (the boot script in index.html marks
+ * html.first-visit; js/modules/title.js clears it). Like a game's title
+ * screen, but brief: the world already alive behind a dark glass, the name and
+ * the place for a moment, then the poster. It asks nothing and takes no
+ * clicks; the page underneath can be scrolled at once.
  *
  * Never shown without the mark, so without JavaScript (or on a return visit)
  * it does not exist for the reader.
@@ -13,11 +13,8 @@
     display: none;
 }
 
-html.first-visit {
-    overflow: hidden; /* the page waits behind the glass */
-}
-
 html.first-visit .title-card {
+    pointer-events: none;
     position: fixed;
     inset: 0;
     z-index: 300;
@@ -71,50 +68,6 @@ html.first-visit .title-card {
     font-style: italic;
     font-size: clamp(1rem, 2.4vw, 1.2rem);
     color: #d6c4a0;
-}
-
-/* The world loading behind: a thin line that fills, then the way in appears */
-.title-card__load {
-    display: block;
-    width: 12rem;
-    height: 2px;
-    margin: .4rem 0 .6rem;
-    background: rgba(239, 227, 200, .14);
-    overflow: hidden;
-}
-
-.title-card__load span {
-    display: block;
-    height: 100%;
-    background: var(--brass);
-    transform-origin: left;
-    scale: .08 1;
-    transition: scale 3.5s cubic-bezier(.1, .7, .2, 1);
-}
-
-.title-card.is-loading .title-card__load span {
-    scale: .82 1;
-}
-
-.title-card.is-ready .title-card__load span {
-    scale: 1 1;
-    transition-duration: .5s;
-}
-
-.title-card__choices {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .8rem;
-}
-
-.title-card__hint {
-    margin: .2rem 0 0;
-    font-family: var(--font);
-    font-size: .78rem;
-    letter-spacing: .3em;
-    text-transform: uppercase;
-    color: #a8977a;
 }
 
 /*
@@ -193,10 +146,6 @@ html[data-theme='ghost'] .title-card {
 
     html.first-visit .title-card__inner > :nth-child(3) {
         animation-delay: .24s;
-    }
-
-    html.first-visit .title-card__inner > :nth-child(n + 4) {
-        animation-delay: .4s;
     }
 }
 

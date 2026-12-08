@@ -1,61 +1,74 @@
 /**
- * Header navigation: the mobile menu toggle, and marking the link for the
- * section currently on screen (it gets the red brush stroke, see header.css).
+ * Header navigation (markup in index.html, style in header.css): the drawer
+ * behind the menu button, the sound and daylight switches that move into it on
+ * phones, and marking the link for the section currently on screen (it gets
+ * the red brush stroke).
  *
  * @param {HTMLButtonElement} button
- * @param {HTMLElement} links
+ * @param {HTMLElement} drawer
  */
-export function initNav(button, links) {
+export function initNav(button, drawer) {
+    const nav = button.closest('nav');
     const setOpen = (open) => {
-        links.classList.toggle('is-open', open);
+        drawer.classList.toggle('is-open', open);
         button.setAttribute('aria-expanded', String(open));
     };
 
-    button.addEventListener('click', () => setOpen(!links.classList.contains('is-open')));
+    button.addEventListener('click', () => setOpen(!drawer.classList.contains('is-open')));
 
-    links.addEventListener('click', (event) => {
+    drawer.addEventListener('click', (event) => {
         if (event.target.closest('a')) setOpen(false);
     });
 
-    // The links come before the button in the page, so Tab is steered into the open menu and back.
-    const first = () => links.querySelector('a');
-    button.addEventListener('keydown', (event) => {
-        if (event.key !== 'Tab' || event.shiftKey || !links.classList.contains('is-open')) return;
-        event.preventDefault();
-        first().focus();
-    });
-    links.addEventListener('keydown', (event) => {
-        if (event.key !== 'Tab' || !event.shiftKey || event.target !== first()) return;
-        if (!links.classList.contains('is-open')) return;
-        event.preventDefault();
-        button.focus();
-    });
-
     document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || !links.classList.contains('is-open')) return;
+        if (event.key !== 'Escape' || !drawer.classList.contains('is-open')) return;
         setOpen(false);
         button.focus(); // don't leave focus on a link that has just vanished
     });
 
-    // A tap elsewhere, or tabbing past the last link, puts the menu away.
+    // A tap elsewhere, or tabbing past the drawer, puts it away.
     const away = (event) => {
-        if (!links.contains(event.target) && !button.contains(event.target)) setOpen(false);
+        if (!drawer.contains(event.target) && !button.contains(event.target)) setOpen(false);
     };
     document.addEventListener('pointerdown', away);
     document.addEventListener('focusin', away);
 
-    trackCurrentSection(links);
+    placeSettings(button, nav.querySelector('#nav-settings'));
+    trackCurrentSection(nav);
 }
 
-function trackCurrentSection(links) {
-    const anchors = [...links.querySelectorAll('a[href^="#"]')];
-    const byId = new Map(anchors.map((a) => [a.getAttribute('href').slice(1), a]));
+/**
+ * On phones the bar keeps only the name, the theme switch and the menu; sound and
+ * daylight go into the drawer. The same two buttons move, so their state never splits.
+ * Keep the width in step with header.css.
+ */
+function placeSettings(menuButton, settings) {
+    const switches = ['#sound-toggle', '#time-toggle'].map((id) => document.querySelector(id)).filter(Boolean);
+    if (!settings || !switches.length) return;
+    const narrow = matchMedia('(max-width: 759px)');
+    const place = () => {
+        if (narrow.matches) settings.append(...switches);
+        else menuButton.before(...switches);
+        settings.hidden = !narrow.matches;
+    };
+    place();
+    narrow.addEventListener('change', place);
+}
+
+function trackCurrentSection(nav) {
+    const byId = new Map();
+    for (const anchor of nav.querySelectorAll('a[href^="#"]:not(.nav__brand)')) {
+        const id = anchor.getAttribute('href').slice(1);
+        byId.set(id, [...(byId.get(id) ?? []), anchor]);
+    }
     const sections = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
 
     const mark = (id) => {
-        for (const [key, anchor] of byId) {
-            if (key === id) anchor.setAttribute('aria-current', 'location');
-            else anchor.removeAttribute('aria-current');
+        for (const [key, anchors] of byId) {
+            for (const anchor of anchors) {
+                if (key === id) anchor.setAttribute('aria-current', 'location');
+                else anchor.removeAttribute('aria-current');
+            }
         }
     };
 

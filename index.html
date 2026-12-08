@@ -106,15 +106,15 @@
             link.href = window.heroScene(theme, time);
             document.head.appendChild(link);
 
-            // First visit: a title card asks in or in quietly (the click is what lets sound play).
+            // First visit: the name over the place for a moment, then the poster (js/modules/title.js).
             // Not when a link points inside the page, not for crawlers, and only where modules run,
-            // since a module dismisses it. If that module never arrives, the card stands down anyway.
+            // since a module clears it. If that module never arrives, the card stands down anyway.
             var crawler = /bot|crawl|spider|slurp|preview/i.test(navigator.userAgent);
             if (!store('entered') && !location.hash && !crawler && 'noModule' in document.createElement('script')) {
                 root.classList.add('first-visit');
                 setTimeout(function () {
                     if (!window.titleReady) root.classList.remove('first-visit');
-                }, 8000);
+                }, 4000);
             }
         })();
     </script>
@@ -161,22 +161,16 @@
         </filter>
     </svg>
 
-    <!-- First visit only (marked by the boot script above, dismissed by js/modules/title.js) -->
-    <div class="title-card" id="title-card" role="dialog" aria-modal="true" aria-labelledby="title-card-name"
-        aria-describedby="title-card-line">
+    <!-- First visit only (marked by the boot script above, cleared by js/modules/title.js): a brief
+         arrival over the place, which never waits for an answer. The poster below says the same. -->
+    <div class="title-card" id="title-card" aria-hidden="true">
         <div class="title-card__inner">
-            <p class="title-card__mark" aria-hidden="true"><span class="title-card__rdr">&#9733;</span><span
+            <p class="title-card__mark"><span class="title-card__rdr">&#9733;</span><span
                     class="title-card__ghost">冥人</span></p>
-            <p class="title-card__name" id="title-card-name">Madhur Rishi Sikarwar</p>
-            <p class="title-card__line" id="title-card-line"><span class="title-card__rdr">Software developer. A
+            <p class="title-card__name">Madhur Rishi Sikarwar</p>
+            <p class="title-card__line"><span class="title-card__rdr">Software developer. A
                     portfolio out on the frontier.</span><span class="title-card__ghost">Software developer. A
                     portfolio on the island of Tsushima.</span></p>
-            <span class="title-card__load" aria-hidden="true"><span></span></span>
-            <div class="title-card__choices">
-                <button class="btn btn--red" type="button" data-enter="sound">Enter with sound</button>
-                <button class="btn btn--light" type="button" data-enter="quiet">Enter quietly</button>
-            </div>
-            <p class="title-card__hint">or press any key</p>
         </div>
     </div>
 
@@ -185,21 +179,12 @@
     <header class="site-header">
         <nav class="nav" aria-label="Main">
             <a href="#top" class="nav__brand display">Madhur <span class="nav__brand-last">Sikarwar</span></a>
-            <ul class="nav__links" id="nav-links">
-                <li><a href="#honours"><span class="nav__name" data-ghost="Feats">Medals</span>
-                        <span class="nav__plain">Awards</span></a></li>
+            <!-- What most visitors came for, always in the bar where there is room (header.css) -->
+            <ul class="nav__key">
                 <li><a href="#bounties"><span class="nav__name" data-ghost="Tales">Bounties</span>
                         <span class="nav__plain">Projects</span></a></li>
-                <li><a href="#satchel"><span class="nav__name" data-ghost="Techniques">Satchel</span>
-                        <span class="nav__plain">Skills</span></a></li>
                 <li><a href="#papers"><span class="nav__name" data-ghost="Scrolls">Papers</span>
                         <span class="nav__plain">Résumé</span></a></li>
-                <li><a href="#journal"><span class="nav__name" data-ghost="Story">Journal</span>
-                        <span class="nav__plain">About</span></a></li>
-                <li><a href="#territory"><span class="nav__name" data-ghost="Island">Map</span>
-                        <span class="nav__plain">Explore</span></a></li>
-                <li><a href="#gazette"><span class="nav__name" data-ghost="Rumours">Gazette</span>
-                        <span class="nav__plain">News</span></a></li>
                 <li><a href="#telegraph"><span class="nav__name" data-ghost="Messenger">Telegraph</span>
                         <span class="nav__plain">Contact</span></a></li>
             </ul>
@@ -229,7 +214,32 @@
                 </button>
                 <button class="btn btn--ghost" id="time-toggle" type="button" aria-pressed="false">Day</button>
                 <button class="btn btn--ghost nav__menu-btn" id="menu-btn" type="button" aria-expanded="false"
-                    aria-controls="nav-links">Menu</button>
+                    aria-controls="nav-drawer">Menu</button>
+            </div>
+            <!-- Every section, and on phones the sound and daylight switches (moved here by js/modules/nav.js).
+                 The key links are hidden in here wherever the bar already shows them. -->
+            <div class="nav__drawer" id="nav-drawer">
+                <ul class="nav__links" id="nav-links">
+                    <li class="nav__item--key"><a href="#bounties"><span class="nav__name" data-ghost="Tales">Bounties</span>
+                            <span class="nav__plain">Projects</span></a></li>
+                    <li class="nav__item--key"><a href="#papers"><span class="nav__name" data-ghost="Scrolls">Papers</span>
+                            <span class="nav__plain">Résumé</span></a></li>
+                    <li class="nav__item--key"><a href="#telegraph"><span class="nav__name" data-ghost="Messenger">Telegraph</span>
+                            <span class="nav__plain">Contact</span></a></li>
+                    <li><a href="#honours"><span class="nav__name" data-ghost="Feats">Medals</span>
+                            <span class="nav__plain">Awards</span></a></li>
+                    <li><a href="#satchel"><span class="nav__name" data-ghost="Techniques">Satchel</span>
+                            <span class="nav__plain">Skills</span></a></li>
+                    <li><a href="#journal"><span class="nav__name" data-ghost="Story">Journal</span>
+                            <span class="nav__plain">About</span></a></li>
+                    <li><a href="#territory"><span class="nav__name" data-ghost="Island">Map</span>
+                            <span class="nav__plain">Explore</span></a></li>
+                    <li><a href="#gazette"><span class="nav__name" data-ghost="Rumours">Gazette</span>
+                            <span class="nav__plain">News</span></a></li>
+                </ul>
+                <div class="nav__settings" id="nav-settings" hidden>
+                    <p class="nav__settings-title" data-ghost="The air">Sound and light</p>
+                </div>
             </div>
         </nav>
     </header>
@@ -269,20 +279,19 @@
                         <div class="poster__facts">
                             <h1 class="poster__name display">Madhur Rishi Sikarwar</h1>
                             <p class="poster__role">Software developer</p>
+                            <p class="poster__focus">Building systems across firmware, backend and web</p>
                             <p class="poster__alias">B.E. Information Science, R.V.&nbsp;College of Engineering (RVCE),
                                 class of&nbsp;2028</p>
                             <p class="poster__available" data-ghost="Seeking an internship">Available for internships</p>
                             <p class="poster__reward display" data-ghost="Bounty: an interview">Reward: An interview</p>
-                            <p class="poster__terms" data-ghost="Trained in C, C++, Python and TypeScript">Last seen shipping
-                                C, C++, Python and TypeScript</p>
                         </div>
                     </div>
 
+                    <!-- Plain words in both worlds, so they stay on one line on a phone -->
                     <div class="btn-row poster__actions">
-                        <a href="#bounties" class="btn btn--red" data-ghost="Read the tales">View bounties</a>
-                        <a href="#papers" class="btn" data-papers="open" data-ghost="Unroll the scroll">Résumé</a>
-                        <a href="https://github.com/MadhurSikarwar" target="_blank" rel="noopener" class="btn"
-                            data-ghost="Inspect the code">GitHub</a>
+                        <a href="#bounties" class="btn btn--red">View projects</a>
+                        <a href="#papers" class="btn" data-papers="open">Résumé</a>
+                        <a href="https://github.com/MadhurSikarwar" target="_blank" rel="noopener" class="btn">GitHub</a>
                     </div>
                 </article>
             </div>
@@ -373,6 +382,13 @@
                     data-ghost="My résumé, on one scroll. Read it here, or carry a copy back to your lord.">My résumé,
                     on one page. Look it over here, or take a copy for the hiring office.</p>
 
+                <div class="btn-row papers__actions">
+                    <button class="btn btn--red" type="button" data-papers="open" data-ghost="Unroll the scroll">Preview papers</button>
+                    <a class="btn btn--light" href="docs/Madhur_Sikarwar_Resume.pdf"
+                        download="Madhur_Sikarwar_Resume.pdf">Download PDF</a>
+                </div>
+                <p class="papers__meta">One page · PDF · 254 KB</p>
+
                 <div class="papers">
                     <aside class="papers__tag papers__tag--left" aria-labelledby="papers-schooling">
                         <h3 class="papers__tag-title display" id="papers-schooling" data-ghost="Training">Schooling</h3>
@@ -406,13 +422,6 @@
                         <p>Open to internships and good projects<br>Based in Bengaluru<br>Remote work welcome</p>
                     </aside>
                 </div>
-
-                <div class="btn-row papers__actions">
-                    <button class="btn btn--red" type="button" data-papers="open" data-ghost="Unroll the scroll">Preview papers</button>
-                    <a class="btn btn--light" href="docs/Madhur_Sikarwar_Resume.pdf"
-                        download="Madhur_Sikarwar_Resume.pdf">Download PDF</a>
-                </div>
-                <p class="papers__meta">One page · PDF · 254 KB</p>
             </section>
         </div>
 

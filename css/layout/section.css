@@ -105,12 +105,43 @@ main {
     opacity: .75;
 }
 
+/*
+ * Phones: less air between chapters, and a smaller chapter card everywhere but the
+ * two that matter most (projects and contact), so the page is quicker to get through.
+ */
 @media (max-width: 520px) {
     .section {
-        padding: 3.8rem 1.1rem;
+        padding: 2.6rem 1.1rem;
     }
 
     .section--tight {
-        padding-block: 2.2rem 1rem;
+        padding-block: 1.8rem .6rem;
+    }
+
+    .section__title {
+        margin-bottom: .6rem;
+    }
+
+    .section__title::before {
+        margin-bottom: .35rem;
+        font-size: .78rem;
+    }
+
+    .section__title::after {
+        margin-top: .45rem;
+    }
+
+    .section:not(#bounties, #telegraph) .section__title {
+        font-size: min(var(--step-2), 8.6vw);
+    }
+
+    .section__plain {
+        margin-top: .25rem;
+        font-size: .95rem;
+    }
+
+    .section__lede {
+        margin-bottom: 1.6rem;
+        font-size: 1rem;
     }
 }

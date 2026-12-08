@@ -101,7 +101,7 @@ html[data-theme='ghost'] .display {
     letter-spacing: .12em;
 }
 
-html[data-theme='ghost'] :is(.section__plain, .nav__plain, .section__lede, .site-footer, .poster__alias, .poster__terms,
+html[data-theme='ghost'] :is(.section__plain, .nav__plain, .section__lede, .site-footer, .poster__alias,
     .photo figcaption, .dossier__for, .telegram__to, .gazette__strap) {
     font-style: normal;
 }
@@ -128,31 +128,33 @@ html[data-theme='ghost'] .nav__brand {
     letter-spacing: .16em;
 }
 
-html[data-theme='ghost'] .nav__links a {
+html[data-theme='ghost'] .nav__key a {
     font-size: .8rem;
     font-weight: 600;
     letter-spacing: .12em;
     padding-inline: .5rem;
 }
 
-html[data-theme='ghost'] .nav__plain {
+html[data-theme='ghost'] .nav__key .nav__plain {
     font-size: .74rem;
     letter-spacing: .02em;
 }
 
-@media (max-width: 1180px) {
-    html[data-theme='ghost'] .nav__links {
-        background: #0b0a09;
-    }
+html[data-theme='ghost'] .nav__drawer {
+    background: #0b0a09;
+    border-color: rgba(214, 169, 76, .22);
+}
 
-    html[data-theme='ghost'] .nav__links a {
-        font-size: .98rem;
-        padding-inline: 1.5rem;
-    }
+html[data-theme='ghost'] .nav__links a {
+    font-size: .98rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    padding-inline: 1.5rem;
+}
 
-    html[data-theme='ghost'] .nav__plain {
-        font-size: .95rem;
-    }
+html[data-theme='ghost'] .nav__links .nav__plain {
+    font-size: .95rem;
+    letter-spacing: .02em;
 }
 
 /* ---------- Buttons: vermilion lacquer, ink outlines ---------- */
@@ -418,7 +420,7 @@ html[data-theme='ghost'] .poster__portrait::after {
 }
 
 html[data-theme='ghost'] .poster__name {
-    font-size: 2rem;
+    font-size: 2.3rem;
     line-height: 1.15;
     letter-spacing: .08em;
 }
@@ -455,8 +457,11 @@ html[data-theme='ghost'] .poster__reward {
     color: var(--ink);
 }
 
-html[data-theme='ghost'] .poster__terms {
-    font-size: .96rem;
+html[data-theme='ghost'] .poster__focus {
+    max-width: 24rem;
+    margin: .4rem auto 0;
+    font-size: 1rem;
+    font-weight: 600;
 }
 
 html[data-theme='ghost'] .poster__actions {
@@ -474,13 +479,13 @@ html[data-theme='ghost'] .poster .btn-row {
     gap: .5rem;
 }
 
-/* The owner's seal, stamped low on the right: 冥人 in white on vermilion */
+/* The owner's seal, stamped up beside the title, clear of the buttons: 冥人 in white on vermilion */
 html[data-theme='ghost'] .poster__seal {
     display: grid;
     place-items: center;
     position: absolute;
-    right: 1.5rem;
-    bottom: 1.35rem;
+    top: 1.2rem;
+    right: 1.2rem;
     z-index: 2;
     width: 2.6rem;
     height: 3.6rem;
@@ -546,27 +551,78 @@ html[data-theme='ghost'] .poster__seal::after {
     }
 
     html[data-theme='ghost'] .poster__title::before {
-        font-size: 3.4rem;
+        font-size: 2.7rem;
+    }
+
+    html[data-theme='ghost'] .poster__charge {
+        margin: .5rem auto .8rem;
+        font-size: .9rem;
+    }
+
+    /* Phones: a grid like the frontier poster's, so the scroll is shorter */
+    html[data-theme='ghost'] .poster__body {
+        display: grid;
+        grid-template-columns: 5.4rem minmax(0, 1fr);
+        gap: 0 1rem;
+        align-items: center;
+        text-align: left;
+    }
+
+    html[data-theme='ghost'] .poster__facts {
+        display: contents;
     }
 
     html[data-theme='ghost'] .poster__portrait {
-        width: 6.2rem;
+        grid-row: 2 / span 2;
+        width: 5.4rem;
+        margin-left: .35rem; /* room for the enso's brush */
     }
 
+    /* the name across the scroll; the likeness beside the role and schooling under it */
     html[data-theme='ghost'] .poster__name {
-        font-size: clamp(1.25rem, 6vw, 1.7rem);
+        grid-column: 1 / -1;
+        grid-row: 1;
+        margin-bottom: .6rem;
+        text-align: center;
+        font-size: clamp(1.25rem, 6vw, 1.55rem);
+        letter-spacing: .05em;
+    }
+
+    html[data-theme='ghost'] .poster__role {
+        grid-row: 2;
+        align-self: end;
+        margin-top: 0;
+        font-size: .74rem;
+        letter-spacing: .1em;
     }
 
     html[data-theme='ghost'] .poster__alias {
-        font-size: .92rem;
+        align-self: start;
+        margin: .25rem 0 0;
+        font-size: .86rem;
+        line-height: 1.4;
     }
 
-    html[data-theme='ghost'] .poster__terms {
-        display: none; /* the techniques are listed again further down */
+    html[data-theme='ghost'] .poster__reward {
+        font-size: 1rem;
+        letter-spacing: .04em;
+    }
+
+    html[data-theme='ghost'] .poster__focus {
+        margin-top: .8rem;
+        font-size: .95rem;
+    }
+
+    html[data-theme='ghost'] .poster__available {
+        margin: .7rem 0 .4rem;
+    }
+
+    html[data-theme='ghost'] .poster__actions {
+        margin-top: .9rem;
     }
 
     html[data-theme='ghost'] .poster .btn {
-        font-size: .72rem;
+        font-size: .8rem;
         padding-inline: .4rem;
     }
 
@@ -607,11 +663,7 @@ html[data-theme='ghost'] .poster__seal::after {
     }
 
     html[data-theme='ghost'] .poster__name {
-        font-size: 1.7rem;
-    }
-
-    html[data-theme='ghost'] .poster__terms {
-        display: none;
+        font-size: 1.9rem;
     }
 }
 
@@ -1049,5 +1101,17 @@ html[data-theme='ghost'] .world__scene--telegraph {
 @media (max-width: 640px) {
     html[data-theme='ghost'] .world__scene--journal {
         --scene-position: 62% center;
+    }
+}
+
+/* Phones: the island's ledes come down to the frontier's size (section.css) */
+@media (max-width: 520px) {
+    html[data-theme='ghost'] .section__lede {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    html[data-theme='ghost'] .papers__tag-big {
+        font-size: 1.05rem;
     }
 }

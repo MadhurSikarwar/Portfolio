@@ -40,11 +40,12 @@
     color: var(--parchment);
 }
 
-.nav__links {
+/* The three key links, in the bar wherever there is room for them */
+.nav__key {
     display: flex;
     gap: .1rem;
     list-style: none;
-    margin: 0;
+    margin: 0 0 0 auto;
     padding: 0;
 }
 
@@ -52,6 +53,7 @@
  * RDR2-style selection: a rough red brush stroke sweeps in behind the
  * hovered, focused or current (section on screen) item.
  */
+.nav__key a,
 .nav__links a {
     position: relative;
     isolation: isolate;
@@ -82,13 +84,11 @@
     color: var(--muted-on-night);
 }
 
-.nav__links a:hover .nav__plain,
-.nav__links a:focus-visible .nav__plain,
-.nav__links a[aria-current] .nav__plain {
+:is(.nav__key, .nav__links) a:is(:hover, :focus-visible, [aria-current]) .nav__plain {
     color: #f6e9cf;
 }
 
-.nav__links a::before {
+:is(.nav__key, .nav__links) a::before {
     content: '';
     position: absolute;
     inset: 0 -.15rem;
@@ -100,17 +100,92 @@
     transition: opacity .15s ease, transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 
-.nav__links a:hover,
-.nav__links a:focus-visible,
-.nav__links a[aria-current] {
+:is(.nav__key, .nav__links) a:is(:hover, :focus-visible, [aria-current]) {
     color: #f6e9cf;
 }
 
-.nav__links a:hover::before,
-.nav__links a:focus-visible::before,
-.nav__links a[aria-current]::before {
+:is(.nav__key, .nav__links) a:is(:hover, :focus-visible, [aria-current])::before {
     opacity: 1;
     transform: none;
+}
+
+/* ---------- The drawer behind the menu button: every section, and on phones sound and light ---------- */
+
+.nav__drawer {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 1.25rem;
+    width: min(21rem, calc(100vw - 2.5rem));
+    max-height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+    background: #140e09;
+    border: 1px solid var(--brass-line);
+    border-top: 0;
+    box-shadow: 0 24px 40px -18px rgba(0, 0, 0, .9);
+}
+
+.nav__drawer.is-open {
+    display: block;
+}
+
+.nav__links {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: .3rem 0;
+}
+
+.nav__links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2.9rem;
+    padding: .5rem 1.5rem;
+    text-align: left;
+}
+
+.nav__links .nav__plain {
+    font-size: .9rem;
+}
+
+.nav__links a::before {
+    inset: .35rem 40% .35rem .8rem;
+}
+
+/* The bar already shows these */
+@media (min-width: 760px) {
+    .nav__item--key {
+        display: none;
+    }
+}
+
+/* The key links lead the drawer on phones, set apart from the rest by a hairline */
+.nav__item--key:nth-child(3) {
+    padding-bottom: .3rem;
+    margin-bottom: .3rem;
+    border-bottom: 1px solid var(--brass-line);
+}
+
+.nav__settings {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .8rem 1.5rem 1rem;
+    border-top: 1px solid var(--brass-line);
+}
+
+.nav__settings[hidden] {
+    display: none;
+}
+
+.nav__settings-title {
+    margin: 0 auto 0 0;
+    font-family: var(--font-body);
+    font-size: .9rem;
+    color: var(--muted-on-night);
 }
 
 .nav__tools {
@@ -127,10 +202,6 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.nav__menu-btn {
-    display: none;
 }
 
 /* Sound toggle: speaker icon, waves drawn only while on */
@@ -158,49 +229,21 @@
     opacity: 0;
 }
 
-/* Below this the links don't fit beside the four tool buttons */
-@media (max-width: 1180px) {
-    .nav__menu-btn {
-        display: inline-block;
+/* Phones: the name, the theme switch and the menu; the drawer spans the screen */
+@media (max-width: 759px) {
+    .nav__key {
+        display: none;
     }
 
-    .nav__links {
-        display: none;
-        position: absolute;
-        top: 100%;
+    .nav__tools {
+        margin-left: auto;
+    }
+
+    .nav__drawer {
         left: 0;
         right: 0;
-        flex-direction: column;
-        gap: 0;
-        background: #140e09;
-        border-bottom: 1px solid var(--brass-line);
-    }
-
-    .nav__links.is-open {
-        display: flex;
-    }
-
-    .nav__links {
-        max-height: calc(100vh - var(--header-height));
-        overflow-y: auto;
-    }
-
-    .nav__links a {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 1rem;
-        min-height: 2.9rem;
-        padding: .5rem 1.5rem;
-        text-align: left;
-    }
-
-    .nav__plain {
-        font-size: .9rem;
-    }
-
-    .nav__links a::before {
-        inset: .35rem 40% .35rem .8rem;
+        width: auto;
+        border-inline: 0;
     }
 }
 
@@ -248,8 +291,15 @@
     }
 }
 
+/* Tablets: the key links take the room, so the first name alone */
+@media (min-width: 760px) and (max-width: 960px) {
+    .nav__brand-last {
+        display: none;
+    }
+}
+
 /* Narrowest phones: the first name alone, so the tools keep full-size targets */
-@media (max-width: 430px) {
+@media (max-width: 340px) {
     .nav__brand-last {
         display: none;
     }
@@ -257,7 +307,7 @@
 
 /* Fingers need room */
 @media (pointer: coarse) {
-    .nav__tools .btn--ghost {
+    :is(.nav__tools, .nav__settings) .btn--ghost {
         min-width: 2.75rem;
         min-height: 2.75rem;
     }

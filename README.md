@@ -56,8 +56,9 @@ or dust (a View Transition) and names the new place on arrival, as the games do.
 The opening scene has depth: each hero photograph has a depth map (made locally with Depth Anything V2),
 and a small WebGL shader lets near things slide over far ones as the mouse moves, the phone tilts or the page
 scrolls. At night the mouse carries a lantern over the scenery, and the fog, embers and leaves move out of
-its way. A first visit opens on a title card (in with sound, or quietly), and with sound on, opening a
-project, crossing worlds or sending a message each has its own synthesised sound.
+its way. A first visit opens with the name over the place for a moment (it never waits for an answer), and
+with sound on (the speaker in the header), opening a project, crossing worlds or sending a message each
+has its own synthesised sound.
 
 To share the Tsushima theme, link to `/tsushima/`: it carries the island's link preview and goes straight on
 to `?theme=ghost`.

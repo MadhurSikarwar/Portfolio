@@ -232,12 +232,13 @@
     color: var(--muted-on-night);
 }
 
+/* The two things most visitors want, straight after the introduction */
 .papers__actions {
-    margin-top: 3rem;
+    margin-top: 0;
 }
 
 .papers__meta {
-    margin: 1rem 0 0;
+    margin: .8rem 0 3rem;
     text-align: center;
     font-family: var(--font);
     font-size: .9rem;
@@ -261,10 +262,45 @@
     }
 }
 
+/* Phones: a smaller sheet, and the two plaques as one short record strip beneath it */
 @media (max-width: 520px) {
+    .papers__meta {
+        margin-bottom: 2.4rem;
+    }
+
     .papers {
-        grid-template-columns: 1fr;
-        grid-template-areas: 'sheet' 'left' 'right';
+        gap: 2rem .6rem;
+    }
+
+    .papers__sheet {
+        width: min(16rem, 78%);
+    }
+
+    .papers__tag {
+        padding: 1rem .7rem .9rem;
+    }
+
+    .papers__tag::before,
+    .papers__tag::after {
+        top: .45rem;
+        width: .35rem;
+        height: .35rem;
+    }
+
+    .papers__tag-title {
+        font-size: .75rem;
+        letter-spacing: .16em;
+    }
+
+    .papers__tag-big {
+        margin: .3rem 0 .4rem;
+        padding-bottom: .4rem;
+        font-size: 1.2rem;
+    }
+
+    .papers__tag p:last-child {
+        font-size: .82rem;
+        line-height: 1.45;
     }
 }
 

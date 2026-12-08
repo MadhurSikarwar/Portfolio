@@ -4,6 +4,7 @@ import { satchel } from './data/satchel.js';
 import { dispatches, sideTrails } from './data/dispatches.js';
 import { landmarks } from './data/territory.js';
 import { $ } from './utils/dom.js';
+import { askForTilt } from './utils/pointer.js';
 import { initTimeOfDay } from './modules/time-of-day.js';
 import { initParticles } from './modules/particles.js';
 import { initAmbient } from './modules/ambient.js';
@@ -28,9 +29,18 @@ import { initLantern } from './modules/lantern.js';
 
 initTimeOfDay($('#time-toggle'));
 initAmbient($('#sound-toggle'));
-initTitle($('#title-card')); // early: a first visit's title card answers as soon as it can
+initTitle($('#title-card')); // early: a first visit's arrival clears as soon as it can
 initParticles($('#fx-particles'), $('#top'));
-initNav($('#menu-btn'), $('#nav-links'));
+initNav($('#menu-btn'), $('#nav-drawer'));
+
+// iPhones only let the hero's depth follow the phone's tilt after asking, from inside a tap.
+// Ask on a tap on the scenery itself, never on the way to a link or button.
+const askOnSceneTap = (event) => {
+    if (event.target instanceof Element && event.target.closest('a, button')) return;
+    $('#top').removeEventListener('click', askOnSceneTap);
+    askForTilt();
+};
+$('#top').addEventListener('click', askOnSceneTap);
 
 const openDossier = initDossier($('#dossier'), projects);
 renderBounties($('#bounty-list'), projects);
